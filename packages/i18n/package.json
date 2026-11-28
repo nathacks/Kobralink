@@ -1,6 +1,6 @@
 {
     "name": "@kobralink/i18n",
-    "version": "1.4.3",
+    "version": "1.4.4",
     "private": true,
     "type": "module",
     "main": "./dist/index.cjs",
