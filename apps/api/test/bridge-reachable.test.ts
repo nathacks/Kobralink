@@ -22,18 +22,18 @@ afterAll(() => {
     server.close();
 });
 
-function reachable(port: number) {
+function probe(port: number) {
     const config = { id: 'p1', name: 'Kobra 4', ip: '127.0.0.1', mqttPort: port, settings: {} } as BridgePrinterConfig;
     const bridge = new PrinterBridge(config, {} as GcodeService, { cert: Buffer.alloc(0), key: Buffer.alloc(0) });
-    return (bridge as unknown as { printerReachable: () => Promise<boolean> }).printerReachable();
+    return (bridge as unknown as { probePrinter: () => Promise<unknown> }).probePrinter();
 }
 
-describe('printerReachable', () => {
-    it('is true when the MQTT port accepts a connection', async () => {
-        expect(await reachable(open)).toBe(true);
+describe('probePrinter', () => {
+    it('finds no error when the MQTT port accepts a connection', async () => {
+        expect(await probe(open)).toBeNull();
     });
 
-    it('is false, without throwing, when the port refuses it', async () => {
-        expect(await reachable(closed)).toBe(false);
+    it('reports a closed MQTT port, not an unreachable printer, when the port refuses it', async () => {
+        expect(await probe(closed)).toEqual({ code: 'mqtt_refused', ip: '127.0.0.1' });
     });
 });

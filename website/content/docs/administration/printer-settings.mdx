@@ -72,10 +72,24 @@ It takes effect once [detection](/en/docs/guide/failure-detection) is enabled gl
 | Offline for | 0 min (off) |
 | Spool almost empty | 0 g (off) |
 
-## Plug (Home Assistant)
+## Smart plug [#smart-plug]
 
-Shown once the [Home Assistant API](/en/docs/integrations/home-assistant#smart-plug-and-energy) is set up: plug switch and energy
-meter.
+Switches the printer from the dashboard and the automations, and measures the energy of each print.
+
+| Type | What to fill in | Energy |
+| --- | --- | --- |
+| Home Assistant | Plug switch and energy meter, once the [Home Assistant API](/en/docs/integrations/home-assistant#smart-plug-and-energy) is set up | The chosen kWh sensor |
+| Shelly (Gen2+) | Plug address (IP or host name) | The plug's total counter |
+| Tasmota | Plug address | `ENERGY.Total` of the plug |
+| TP-Link Tapo (experimental) | Plug address, TP-Link account e-mail and password | The plug's monthly counter |
+| HTTP URLs | Turn-on, turn-off and status URLs, called with GET | None (estimated) |
+
+**Test** checks the plug with the values typed, before saving. Kobralink talks to Shelly, Tasmota and Tapo plugs directly
+on the local network, without Home Assistant.
+
+Shelly plugs with an access password are not supported. The Tapo connection is unofficial: a TP-Link firmware update can
+break it. The TP-Link password is stored by Kobralink and never sent back to the browser. A Tapo plug only counts energy
+per month, so a print running across two months gets no measured energy.
 
 ## Visible brands
 

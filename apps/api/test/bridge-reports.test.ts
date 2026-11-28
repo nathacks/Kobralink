@@ -203,9 +203,9 @@ describe('connecting', () => {
             queryLight,
             queryPeripherals,
         };
-        const internals = h.b as unknown as { client: typeof client; printerReachable: () => Promise<boolean> };
+        const internals = h.b as unknown as { client: typeof client; probePrinter: () => Promise<null> };
         internals.client = client;
-        internals.printerReachable = async () => true;
+        internals.probePrinter = async () => null;
         h.b.start();
         for (let i = 0; i < 50 && !client.queryInfo.mock.calls.length; i++) await new Promise((r) => setTimeout(r, 5));
         expect(client.connect).toHaveBeenCalledTimes(1);
@@ -229,9 +229,9 @@ describe('connecting', () => {
             queryLight: mock(() => undefined),
             queryPeripherals: mock(() => undefined),
         };
-        const internals = h.b as unknown as { client: typeof client; printerReachable: () => Promise<boolean> };
+        const internals = h.b as unknown as { client: typeof client; probePrinter: () => Promise<null> };
         internals.client = client;
-        internals.printerReachable = async () => true;
+        internals.probePrinter = async () => null;
         h.b.start();
         for (let i = 0; i < 50 && !client.queryInfo.mock.calls.length; i++) await new Promise((r) => setTimeout(r, 5));
         const light = (status: number) =>

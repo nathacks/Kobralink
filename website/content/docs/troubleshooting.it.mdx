@@ -10,7 +10,8 @@ nomi di file che vuoi tenere privati prima di pubblicarlo.
 
 | Messaggio | Causa | Soluzione |
 | --- | --- | --- |
-| Porta MQTT chiusa | La modalità LAN è disattivata | Attivala nelle impostazioni della stampante |
+| Porta MQTT chiusa | La stampante risponde ma il suo broker MQTT non è in ascolto: modalità LAN disattivata o broker bloccato | Attiva la modalità LAN; altrimenti riavvia la stampante |
+| Rifiuta la sessione MQTT | La stampante è ancora in avvio o il suo broker è bloccato | Attendi qualche minuto (nuovo tentativo automatico), altrimenti riavviala |
 | Credenziali MQTT rifiutate | Le credenziali sono cambiate | Impostazioni della stampante → **Aggiorna credenziali** |
 | Stampante non raggiungibile in rete | IP errato, stampante spenta, altra rete | Controlla l'IP; prenotalo nel router |
 | Limite di connessioni (codice 19002) | Un altro client LAN è collegato | Chiudi Anycubic Slicer Next, le integrazioni di Home Assistant… |

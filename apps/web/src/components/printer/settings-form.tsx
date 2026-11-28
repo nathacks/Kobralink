@@ -1,4 +1,6 @@
 import {
+    PLUG_TYPES,
+    type PlugType,
     type Printer,
     type PrinterLiveState,
     type PrinterProfile,
@@ -6,7 +8,7 @@ import {
     printerSettingsFormSchema,
     supportsPrintOption,
 } from '@kobralink/shared';
-import { useForm } from '@tanstack/react-form';
+import { type AnyFieldMeta, useForm } from '@tanstack/react-form';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
@@ -114,6 +116,25 @@ export function PrinterSettingsForm({
                 .mutateAsync(value)
                 .then(() => formApi.reset(value))
                 .catch(() => undefined),
+    });
+
+    const plugTest = useMutation({
+        mutationFn: () =>
+            api.printers.powerTest(printer.id, {
+                plugType: form.getFieldValue('settings.plugType'),
+                plugHost: form.getFieldValue('settings.plugHost'),
+                plugUsername: form.getFieldValue('settings.plugUsername'),
+                plugPassword: form.getFieldValue('settings.plugPassword'),
+            }),
+        onSuccess: (r) => {
+            if (!r.ok) {
+                toast.error(r.message);
+                return;
+            }
+            const state = r.state === 'on' ? m.controls_plug_on() : r.state === 'off' ? m.controls_plug_off() : '';
+            const kwh = r.kwh === null ? '' : m.energy_kwh({ kwh: r.kwh.toFixed(2) });
+            toast.success([m.plug_test_ok(), state, kwh].filter(Boolean).join(' · '));
+        },
     });
 
     return (
@@ -526,22 +547,119 @@ export function PrinterSettingsForm({
                 </CardContent>
             </Card>
 
-            {haConfigured && (
-                <Card className="rounded-3xl border-0 shadow-none">
-                    <CardHeader>
-                        <CardTitle>{m.plug_title()}</CardTitle>
-                        <CardDescription>{m.plug_hint()}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid gap-4">
-                        <form.Field name="settings.plugSwitch">
-                            {(field) => <PlugSwitchField value={field.state.value} onChange={field.handleChange} />}
-                        </form.Field>
-                        <form.Field name="settings.energySensor">
-                            {(field) => <EnergySensorField value={field.state.value} onChange={field.handleChange} />}
-                        </form.Field>
-                    </CardContent>
-                </Card>
-            )}
+            <Card className="rounded-3xl border-0 shadow-none">
+                <CardHeader>
+                    <CardTitle>{m.plug_title()}</CardTitle>
+                    <CardDescription>{m.plug_hint()}</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4">
+                    <form.Field name="settings.plugType">
+                        {(field) => (
+                            <div className="grid gap-2">
+                                <Label>{m.plug_type()}</Label>
+                                <Select
+                                    value={field.state.value}
+                                    onValueChange={(v) => field.handleChange(v as PlugType)}
+                                >
+                                    <SelectTrigger className="w-full rounded-full" aria-label={m.plug_type()}>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {PLUG_TYPES.map((t) => (
+                                            <SelectItem key={t} value={t}>
+                                                {PLUG_TYPE_LABELS[t]()}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
+                    </form.Field>
+                    <form.Subscribe selector={(s) => s.values.settings.plugType}>
+                        {(type) =>
+                            type === 'home_assistant' ? (
+                                haConfigured ? (
+                                    <>
+                                        <form.Field name="settings.plugSwitch">
+                                            {(field) => (
+                                                <PlugSwitchField
+                                                    value={field.state.value}
+                                                    onChange={field.handleChange}
+                                                />
+                                            )}
+                                        </form.Field>
+                                        <form.Field name="settings.energySensor">
+                                            {(field) => (
+                                                <EnergySensorField
+                                                    value={field.state.value}
+                                                    onChange={field.handleChange}
+                                                />
+                                            )}
+                                        </form.Field>
+                                    </>
+                                ) : (
+                                    <p className="px-4 text-sm text-muted-foreground">{m.plug_ha_missing()}</p>
+                                )
+                            ) : type === 'url' ? (
+                                <>
+                                    {(
+                                        [
+                                            ['settings.powerOnUrl', m.plug_on_url()],
+                                            ['settings.powerOffUrl', m.plug_off_url()],
+                                            ['settings.powerStatusUrl', m.plug_status_url()],
+                                        ] as const
+                                    ).map(([name, label]) => (
+                                        <form.Field key={name} name={name}>
+                                            {(field) => <TextField field={field} label={label} type="url" />}
+                                        </form.Field>
+                                    ))}
+                                    <p className="px-4 text-xs text-muted-foreground">{m.plug_url_hint()}</p>
+                                </>
+                            ) : (
+                                <>
+                                    <form.Field name="settings.plugHost">
+                                        {(field) => (
+                                            <TextField field={field} label={m.plug_host()} hint={m.plug_host_hint()} />
+                                        )}
+                                    </form.Field>
+                                    {type === 'tapo' && (
+                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                            <form.Field name="settings.plugUsername">
+                                                {(field) => (
+                                                    <TextField field={field} label={m.plug_username()} type="email" />
+                                                )}
+                                            </form.Field>
+                                            <form.Field name="settings.plugPassword">
+                                                {(field) => (
+                                                    <TextField
+                                                        field={field}
+                                                        label={m.plug_password()}
+                                                        type="password"
+                                                    />
+                                                )}
+                                            </form.Field>
+                                        </div>
+                                    )}
+                                    <p className="px-4 text-xs text-muted-foreground">
+                                        {type === 'tapo' ? m.plug_tapo_hint() : m.plug_energy_device()}
+                                    </p>
+                                    <div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="rounded-full"
+                                            disabled={plugTest.isPending}
+                                            onClick={() => plugTest.mutate()}
+                                        >
+                                            {m.plug_test()}
+                                        </Button>
+                                    </div>
+                                </>
+                            )
+                        }
+                    </form.Subscribe>
+                </CardContent>
+            </Card>
 
             <Card className="rounded-3xl border-0 shadow-none">
                 <CardHeader>
@@ -578,6 +696,50 @@ export function PrinterSettingsForm({
                 </Button>
             </div>
         </form>
+    );
+}
+
+const PLUG_TYPE_LABELS: Record<PlugType, () => string> = {
+    home_assistant: m.plug_type_home_assistant,
+    shelly: m.plug_type_shelly,
+    tasmota: m.plug_type_tasmota,
+    tapo: m.plug_type_tapo,
+    url: m.plug_type_url,
+};
+
+function TextField({
+    field,
+    label,
+    hint,
+    type = 'text',
+}: {
+    field: {
+        name: string;
+        state: { value: string; meta: AnyFieldMeta };
+        handleBlur: () => void;
+        handleChange: (v: string) => void;
+    };
+    label: string;
+    hint?: string;
+    type?: 'text' | 'url' | 'email' | 'password';
+}) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={field.name}>{label}</Label>
+            <Input
+                id={field.name}
+                name={field.name}
+                type={type}
+                autoComplete={type === 'password' ? 'new-password' : 'off'}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                aria-invalid={fieldInvalid(field.state.meta)}
+                className="rounded-full px-4"
+            />
+            {hint && <p className="px-4 text-xs text-muted-foreground">{hint}</p>}
+            <FieldError meta={field.state.meta} />
+        </div>
     );
 }
 

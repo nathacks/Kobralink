@@ -1,11 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, mock } from 'bun:test';
 import { EventEmitter } from 'node:events';
-import { type AppSettings, appSettingsSchema } from '@kobralink/shared';
+import { type AppSettings, appSettingsSchema, printerSettingsSchema } from '@kobralink/shared';
 import { BadGatewayException } from '@nestjs/common';
 import type { PrinterBridge } from '../src/bridge/printer-bridge';
 import { EnergyService } from '../src/home-assistant/energy.service';
 import { HaApiService } from '../src/home-assistant/ha-api.service';
 import { HomeAssistantController } from '../src/home-assistant/home-assistant.controller';
+import { PowerService } from '../src/home-assistant/power.service';
 import { installI18n, m } from '../src/i18n/locale';
 import type { SettingsService } from '../src/settings/settings.service';
 import { seedJob, seedPrinter, type TestDb, testDb } from './helpers/db';
@@ -132,14 +133,14 @@ describe('EnergyService', () => {
         return Object.assign(new EventEmitter(), {
             id: 'p1',
             config: { name: 'Kobra 4' },
-            settings: { energySensor },
+            settings: printerSettingsSchema.parse({ energySensor }),
         }) as unknown as PrinterBridge;
     }
 
     beforeAll(async () => {
         db = await testDb();
         await seedPrinter(db.client, 'p1');
-        svc = new EnergyService(db.prisma, fakeHa as unknown as HaApiService);
+        svc = new EnergyService(db.prisma, new PowerService(fakeHa as unknown as HaApiService));
     });
 
     afterAll(() => db.close());

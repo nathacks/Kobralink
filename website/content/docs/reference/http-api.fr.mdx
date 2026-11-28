@@ -27,6 +27,7 @@ Les corps de requête sont validés par les schémas Zod de `packages/shared`. L
 | `/printers`, `/printers/:id` | Lister, ajouter, modifier, supprimer |
 | `/printers/:id/{connect,disconnect,reconnect,refresh-credentials}` | Connexion |
 | `/printers/:id/power` | Prise connectée |
+| `/printers/:id/power/test` | Tester une prise |
 | `/printers/:id/{state,samples}` | État en direct et températures récentes |
 | `/printers/:id/{temperature,fan,light,speed,axis,axis/off}` | Commandes |
 | `/printers/:id/{ams/slot,ams/feed,ace/auto-feed,ace/dry}` | Filament |

@@ -34,8 +34,7 @@ Costo = filamento + energia.
 **Filamento.** Il prezzo viene dalla bobina Spoolman. Senza, si applica il *prezzo del filamento predefinito*
 (**Impostazioni → Generale**). Il filamento senza alcun prezzo è indicato come *senza prezzo*.
 
-**Energia.** Misurata dal contatore della presa quando [Home Assistant](/it/docs/integrations/home-assistant#smart-plug-and-energy)
-è configurato. Altrimenti stimata:
+**Energia.** Misurata dalla [presa smart](/it/docs/administration/printer-settings#smart-plug) quando ha un contatore. Altrimenti stimata:
 
 ```text
 potenza media (W) ÷ 1000 × ore × prezzo al kWh

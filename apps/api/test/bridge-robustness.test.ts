@@ -336,6 +336,22 @@ describe('connection', () => {
         expect(h.bridge.snapshot().manualOffline).toBe(false);
     });
 
+    it('does not cut a handshake already in progress on reconnect', async () => {
+        const h = harness();
+        let disconnects = 0;
+        Object.assign(h.bridge.client, {
+            disconnect: async () => {
+                disconnects++;
+            },
+        });
+        Object.assign(h.bridge, { connecting: true });
+        await h.bridge.reconnectNow();
+        expect(disconnects).toBe(0);
+        Object.assign(h.bridge, { connecting: false });
+        await h.bridge.reconnectNow();
+        expect(disconnects).toBe(1);
+    });
+
     it('names the refused command so the dashboard shows it once', async () => {
         const h = harness();
         const refused: string[] = [];

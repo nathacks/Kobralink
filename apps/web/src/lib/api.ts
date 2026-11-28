@@ -35,6 +35,8 @@ import type {
     McpInfoDto,
     McpToolDto,
     MoveAxisInput,
+    PlugTestInput,
+    PlugTestResultDto,
     PowerState,
     Printer,
     PrinterDetectionDto,
@@ -144,6 +146,8 @@ export const api = {
             request<{ state: PowerState }>(`/api/v1/printers/${id}/power`, json({ action })),
         powerStatus: (id: string) =>
             request<{ state: PowerState; configured: boolean }>(`/api/v1/printers/${id}/power`),
+        powerTest: (id: string, input: PlugTestInput) =>
+            request<PlugTestResultDto>(`/api/v1/printers/${id}/power/test`, json(input)),
         refreshCredentials: (id: string) =>
             request<Printer>(`/api/v1/printers/${id}/refresh-credentials`, { method: 'POST' }),
         state: (id: string) => request<PrinterLiveState>(`/api/v1/printers/${id}/state`),

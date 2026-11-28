@@ -10,7 +10,8 @@ private before posting it.
 
 | Message | Cause | Fix |
 | --- | --- | --- |
-| MQTT port closed | LAN mode is off | Turn it on in the printer settings |
+| MQTT port closed | The printer answers but its MQTT broker is not listening: LAN mode off or broker crashed | Turn LAN mode on; otherwise restart the printer |
+| Rejects the MQTT session | The printer is still booting, or its broker is stuck | Wait a few minutes (automatic retry), otherwise restart it |
 | MQTT credentials refused | The credentials changed | Printer settings → **Refresh credentials** |
 | Printer unreachable on the network | Wrong IP, printer off, other network | Check the IP; reserve it in your router |
 | Connection limit (code 19002) | Another LAN client is connected | Close Anycubic Slicer Next, Home Assistant integrations… |

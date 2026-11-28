@@ -72,10 +72,25 @@ Prend effet une fois la [détection](/fr/docs/guide/failure-detection) activée 
 | Hors ligne depuis | 0 min (désactivé) |
 | Bobine presque vide | 0 g (désactivé) |
 
-## Prise (Home Assistant)
+## Prise connectée [#smart-plug]
 
-Affiché une fois l'[API Home Assistant](/fr/docs/integrations/home-assistant#smart-plug-and-energy) configurée : interrupteur de
-la prise et compteur d'énergie.
+Allume et éteint l'imprimante depuis le tableau de bord et les automatisations, et mesure l'énergie de chaque impression.
+
+| Type | À renseigner | Énergie |
+| --- | --- | --- |
+| Home Assistant | Interrupteur de la prise et compteur d'énergie, une fois l'[API Home Assistant](/fr/docs/integrations/home-assistant#smart-plug-and-energy) configurée | Le capteur en kWh choisi |
+| Shelly (Gen2+) | Adresse de la prise (IP ou nom d'hôte) | Le compteur total de la prise |
+| Tasmota | Adresse de la prise | `ENERGY.Total` de la prise |
+| TP-Link Tapo (expérimental) | Adresse de la prise, e-mail et mot de passe du compte TP-Link | Le compteur du mois de la prise |
+| URL HTTP | URL d'allumage, d'extinction et d'état, appelées en GET | Aucune (estimée) |
+
+**Tester** vérifie la prise avec les valeurs saisies, avant d'enregistrer. Kobralink parle directement aux prises Shelly,
+Tasmota et Tapo sur le réseau local, sans Home Assistant.
+
+Les prises Shelly protégées par un mot de passe ne sont pas prises en charge. La connexion Tapo n'est pas officielle : une
+mise à jour du firmware TP-Link peut la casser. Le mot de passe TP-Link est stocké par Kobralink et jamais renvoyé au
+navigateur. Une prise Tapo ne compte l'énergie que par mois : une impression à cheval sur deux mois n'a pas d'énergie
+mesurée.
 
 ## Marques visibles
 

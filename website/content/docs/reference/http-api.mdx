@@ -26,6 +26,7 @@ Bodies are validated by the Zod schemas of `packages/shared`. Viewers can only r
 | `/printers`, `/printers/:id` | List, add, update, delete |
 | `/printers/:id/{connect,disconnect,reconnect,refresh-credentials}` | Connection |
 | `/printers/:id/power` | Smart plug |
+| `/printers/:id/power/test` | Test a plug |
 | `/printers/:id/{state,samples}` | Live state and recent temperatures |
 | `/printers/:id/{temperature,fan,light,speed,axis,axis/off}` | Controls |
 | `/printers/:id/{ams/slot,ams/feed,ace/auto-feed,ace/dry}` | Filament |

@@ -72,10 +72,24 @@ Vale depois que a [detecção](/pt-br/docs/guide/failure-detection) é ativada g
 | Offline há | 0 min (desativado) |
 | Carretel quase vazio | 0 g (desativado) |
 
-## Tomada (Home Assistant)
+## Tomada inteligente [#smart-plug]
 
-Aparece depois que a [API do Home Assistant](/pt-br/docs/integrations/home-assistant#smart-plug-and-energy) é configurada:
-interruptor da tomada e medidor de energia.
+Liga e desliga a impressora pelo painel e pelas automações, e mede a energia de cada impressão.
+
+| Tipo | O que preencher | Energia |
+| --- | --- | --- |
+| Home Assistant | Interruptor da tomada e medidor de energia, depois que a [API do Home Assistant](/pt-br/docs/integrations/home-assistant#smart-plug-and-energy) é configurada | O sensor em kWh escolhido |
+| Shelly (Gen2+) | Endereço da tomada (IP ou nome do host) | O contador total da tomada |
+| Tasmota | Endereço da tomada | `ENERGY.Total` da tomada |
+| TP-Link Tapo (experimental) | Endereço da tomada, e-mail e senha da conta TP-Link | O contador mensal da tomada |
+| URLs HTTP | URLs para ligar, desligar e de status, chamadas com GET | Nenhuma (estimada) |
+
+**Testar** verifica a tomada com os valores digitados, antes de salvar. O Kobralink fala direto com tomadas Shelly,
+Tasmota e Tapo na rede local, sem Home Assistant.
+
+Tomadas Shelly com senha de acesso não são compatíveis. A conexão Tapo não é oficial: uma atualização de firmware da TP-Link
+pode quebrá-la. A senha da TP-Link fica guardada no Kobralink e nunca volta ao navegador. Uma tomada Tapo só conta a energia
+por mês, então uma impressão entre dois meses não tem energia medida.
 
 ## Marcas visíveis
 

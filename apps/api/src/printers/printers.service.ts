@@ -5,6 +5,7 @@ import {
     type Printer as PrinterDto,
     type PrinterSettings,
     printerSettingsSchema,
+    SECRET_MASK,
     type UpdatePrinterInput,
 } from '@kobralink/shared';
 import { ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
@@ -28,6 +29,10 @@ export class PrintersService {
         }
     }
 
+    static maskSecrets(s: PrinterSettings): PrinterSettings {
+        return s.plugPassword ? { ...s, plugPassword: SECRET_MASK } : s;
+    }
+
     static toDto(p: Printer): PrinterDto {
         return {
             id: p.id,
@@ -39,7 +44,7 @@ export class PrintersService {
             modeId: p.modeId,
             model: p.model,
             httpPort: p.httpPort,
-            settings: PrintersService.parseSettings(p.settings),
+            settings: PrintersService.maskSecrets(PrintersService.parseSettings(p.settings)),
             maintenance: p.maintenance,
             awaitingBedClear: p.awaitingBedClear,
             createdAt: p.createdAt.toISOString(),
@@ -131,8 +136,10 @@ export class PrintersService {
             });
             if (clash) throw new ConflictException(m.api_port_in_use({ port: input.httpPort, name: clash.name }));
         }
-        const settings = input.settings
-            ? printerSettingsSchema.parse(mergePatch(PrintersService.parseSettings(current.settings), input.settings))
+        const keepPassword = input.settings?.plugPassword === SECRET_MASK;
+        const patch = keepPassword ? { ...input.settings, plugPassword: undefined } : input.settings;
+        const settings = patch
+            ? printerSettingsSchema.parse(mergePatch(PrintersService.parseSettings(current.settings), patch))
             : undefined;
         return this.prisma.client.printer.update({
             where: { id },

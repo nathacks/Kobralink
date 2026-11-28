@@ -1,9 +1,13 @@
 import {
     type AddPrinterInput,
     addPrinterSchema,
+    type PlugTestInput,
+    type PlugTestResultDto,
     type PowerActionInput,
     type PowerState,
+    plugTestSchema,
     powerActionSchema,
+    SECRET_MASK,
     type UpdatePrinterInput,
     updatePrinterSchema,
 } from '@kobralink/shared';
@@ -94,6 +98,17 @@ export class PrintersController {
             throw new ServiceUnavailableException((e as Error).message);
         }
         return { state: body.action };
+    }
+
+    @Post(':id/power/test')
+    @HttpCode(200)
+    async powerTest(
+        @Param('id') id: string,
+        @Body(new ZodPipe(plugTestSchema)) body: PlugTestInput,
+    ): Promise<PlugTestResultDto> {
+        const settings = this.registry.get(id).settings;
+        const plugPassword = body.plugPassword === SECRET_MASK ? settings.plugPassword : body.plugPassword;
+        return this.powerService.test({ ...settings, ...body, plugPassword });
     }
 
     @Get(':id/power')

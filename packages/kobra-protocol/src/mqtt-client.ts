@@ -104,7 +104,7 @@ export class KobraMqttClient extends EventEmitter<KobraMqttEvents> {
     async connect(): Promise<void> {
         if (this.client) await this.disconnect();
         this.wantConnected = true;
-        const timeoutMs = this.opts.connectTimeoutMs ?? 8000;
+        const timeoutMs = this.opts.connectTimeoutMs ?? 20000;
 
         const options: IClientOptions = {
             protocol: 'mqtts',

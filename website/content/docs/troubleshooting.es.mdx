@@ -10,7 +10,8 @@ IP y los nombres de archivo que quieras mantener privados antes de publicarlo.
 
 | Mensaje | Causa | Solución |
 | --- | --- | --- |
-| Puerto MQTT cerrado | El modo LAN está desactivado | Actívalo en los ajustes de la impresora |
+| Puerto MQTT cerrado | La impresora responde pero su broker MQTT no escucha: modo LAN desactivado o broker caído | Activa el modo LAN; si no, reinicia la impresora |
+| Rechaza la sesión MQTT | La impresora aún está arrancando o su broker está bloqueado | Espera unos minutos (reintento automático); si no, reiníciala |
 | Credenciales MQTT rechazadas | Las credenciales han cambiado | Ajustes de la impresora → **Actualizar credenciales** |
 | Impresora inaccesible en la red | IP incorrecta, impresora apagada, otra red | Revisa la IP; resérvala en tu router |
 | Límite de conexiones (código 19002) | Hay otro cliente LAN conectado | Cierra Anycubic Slicer Next, las integraciones de Home Assistant… |

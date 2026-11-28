@@ -55,6 +55,7 @@ export type FilamentMode = 'toolhead' | 'ace_direct' | 'ace_hub';
 export type ConnectionErrorCode =
     | 'mqtt_auth'
     | 'mqtt_refused'
+    | 'mqtt_handshake'
     | 'unreachable'
     | 'unreachable_ip'
     | 'lost'

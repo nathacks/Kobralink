@@ -1,5 +1,6 @@
 import {
     type PrintJobDto,
+    plugMeasuresEnergy,
     round2,
     type StatsBucket,
     type StatsDto,
@@ -52,7 +53,7 @@ export class StatsService {
                         p.id,
                         {
                             powerW: parsed.profile.powerW,
-                            measuresEnergy: Boolean(parsed.energySensor),
+                            measuresEnergy: plugMeasuresEnergy(parsed),
                         },
                     ];
                 }),

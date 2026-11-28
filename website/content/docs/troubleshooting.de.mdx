@@ -10,7 +10,8 @@ teilen müssen. Entfernen Sie vor dem Veröffentlichen IP-Adressen und Dateiname
 
 | Meldung | Ursache | Lösung |
 | --- | --- | --- |
-| MQTT-Port geschlossen | Der LAN-Modus ist aus | In den Druckereinstellungen einschalten |
+| MQTT-Port geschlossen | Der Drucker antwortet, aber sein MQTT-Broker lauscht nicht: LAN-Modus aus oder Broker abgestürzt | LAN-Modus einschalten; sonst Drucker neu starten |
+| Lehnt die MQTT-Sitzung ab | Der Drucker startet noch oder sein Broker hängt | Einige Minuten warten (automatischer Neuversuch), sonst neu starten |
 | MQTT-Zugangsdaten abgelehnt | Die Zugangsdaten haben sich geändert | Druckereinstellungen → **Zugangsdaten aktualisieren** |
 | Drucker im Netzwerk nicht erreichbar | Falsche IP, Drucker aus, anderes Netzwerk | IP prüfen; im Router reservieren |
 | Verbindungslimit (Code 19002) | Ein anderer LAN-Client ist verbunden | Anycubic Slicer Next, Home-Assistant-Integrationen … schließen |

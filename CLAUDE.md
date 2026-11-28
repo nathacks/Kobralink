@@ -8,7 +8,7 @@ La Kobra X n'expose que ce que son MQTT propose : pas de M220/M221 réels,
 l'interroge chaque seconde pendant l'impression (`POSITION_POLL_MS`) → `LiveState.position` (null hors impression, Z estimé
 depuis les couches à défaut) ; l'aperçu 3D en suivi anime la buse le long du gcode entre deux mesures et ne dessine la pièce que jusqu'au point sous la buse
 (`track` dans `lib/nozzle-path.ts` : abscisse curviligne le long du parcours, candidat le plus probable selon XY + position attendue
-(vitesse médiane), Z corrigé d'un décalage appris, z-hop ignoré, saut de couche / retour arrière / saut improbable confirmés par une
+(vitesse médiane), Z corrigé d'un décalage appris, z-hop ignoré, première accroche / saut de couche / retour arrière / saut improbable confirmés par une
 2e mesure, resynchro sur `currLayer` après 5 ratés).
 Modèles : Kobra X et Kobra 4 testés ; Kobra 3/3 V2/3 Max/S1/S1 Max acceptés mais non testés (même protocole). Pas de `if modeId`
 dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor(modeId, profile.buildVolumeMm)` (profil > fiche).
@@ -86,6 +86,10 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
   pas demander ; rien à valider dans le dashboard. Protocole 2026 sans session, clients 2025 = une session en mémoire par
   `initialize` (max 50, liée à la clé). Tout nouvel outil = l'ajouter à
   `MCP_TOOL_NAMES` (shared), une clé `mcp_tool_<nom>` dans les 7 langues et les compteurs de `mcp-http.test.ts`.
+- Prise connectée : `settings.plugType` (`home_assistant|shelly|tasmota|tapo|url`), `PowerService` choisit le pilote
+  (`home-assistant/plugs.ts` = Shelly Gen2 RPC + Tasmota, `home-assistant/tapo.ts` = protocole local KLAP v2) pour
+  on/off/état et `readKwh` (lu par `EnergyService` en début/fin d'impression). `plugPassword` masqué (`SECRET_MASK`) dans le DTO,
+  conservé si le masque revient au PATCH ; `POST /printers/:id/power/test` teste les valeurs non enregistrées.
 - Web push : `notifications/push.service.ts` (lib `web-push`, clés VAPID générées dans `dataDir/.vapid.json`, table
   `push_subscription` par utilisateur), envoyé comme les autres canaux par `NotificationService`. Front : `public/sw.js` +
   `manifest.webmanifest`, `src/lib/push.ts` ; HTTPS ou localhost obligatoire, désactivé dans Electron.

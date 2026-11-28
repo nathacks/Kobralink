@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
     save: vi.fn(),
     settingsUpdate: vi.fn(),
     printerUpdate: vi.fn(),
+    powerTest: vi.fn(),
 }));
 
 vi.mock('@/hooks/use-save-settings', () => ({
@@ -44,6 +45,7 @@ vi.mock('@/lib/api', () => {
             reconnect: vi.fn(),
             refreshCredentials: vi.fn(),
             remove: vi.fn(),
+            powerTest: mocks.powerTest,
         },
         spoolman: { health: vi.fn().mockResolvedValue({ reachable: true, configured: true }) },
         detection: {
@@ -342,7 +344,7 @@ describe('editing the new settings', () => {
         });
     });
 
-    it('shows the plug card only when Home Assistant is set up', async () => {
+    it('shows the Home Assistant plug fields only when Home Assistant is set up', async () => {
         const printer = {
             id: 'p1',
             name: 'Kobra 4',
@@ -359,8 +361,9 @@ describe('editing the new settings', () => {
         const without = await renderWithProviders(
             <PrinterSettingsForm printer={printer} live={null} onSaved={vi.fn()} onDeleted={vi.fn()} />,
         );
-        expect(screen.queryByText(m.plug_title())).toBeNull();
-        expect(screen.queryByText('http://192.168.1.50/cm?cmnd=Power%20On')).toBeNull();
+        expect(screen.getByText(m.plug_title())).toBeTruthy();
+        expect(screen.getByText(m.plug_ha_missing())).toBeTruthy();
+        expect(screen.queryByRole('combobox', { name: m.plug_switch() })).toBeNull();
         without.unmount();
         const qc = testQueryClient();
         qc.setQueryData(
@@ -376,6 +379,43 @@ describe('editing the new settings', () => {
         expect(screen.getByText(m.plug_title())).toBeTruthy();
         expect(screen.getByRole('combobox', { name: m.plug_switch() })).toBeTruthy();
         expect(screen.getByRole('combobox', { name: m.energy_sensor() })).toBeTruthy();
+    });
+
+    it('asks a Tapo plug for its address and account, and tests it with the saved password', async () => {
+        mocks.powerTest.mockResolvedValue({ ok: true, state: 'on', kwh: 1.5, message: '' });
+        const printer = {
+            id: 'p1',
+            name: 'Kobra 4',
+            ip: '192.168.1.235',
+            httpPort: 7125,
+            deviceId: 'abcdef123456',
+            modeId: '20028',
+            username: 'user',
+            createdAt: '2026-10-20T00:00:00.000Z',
+            model: 'Anycubic Kobra 4',
+            settings: printerSettingsSchema.parse({
+                plugType: 'tapo',
+                plugHost: '192.168.1.42',
+                plugUsername: 'me@example.com',
+                plugPassword: '********',
+            }),
+            live: null,
+        } as unknown as PrinterWithLive;
+        await renderWithProviders(
+            <PrinterSettingsForm printer={printer} live={null} onSaved={vi.fn()} onDeleted={vi.fn()} />,
+        );
+        expect(screen.getByLabelText(m.plug_host())).toHaveProperty('value', '192.168.1.42');
+        expect(screen.getByLabelText(m.plug_password())).toHaveProperty('type', 'password');
+        expect(screen.getByText(m.plug_tapo_hint())).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: m.plug_test() }));
+        await waitFor(() =>
+            expect(mocks.powerTest).toHaveBeenCalledWith('p1', {
+                plugType: 'tapo',
+                plugHost: '192.168.1.42',
+                plugUsername: 'me@example.com',
+                plugPassword: '********',
+            }),
+        );
     });
 
     it('shows the save bar on a printer change and discards it', async () => {

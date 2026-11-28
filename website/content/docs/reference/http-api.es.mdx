@@ -26,6 +26,7 @@ Los cuerpos de las peticiones se validan con los esquemas Zod de `packages/share
 | `/printers`, `/printers/:id` | Listar, añadir, modificar, eliminar |
 | `/printers/:id/{connect,disconnect,reconnect,refresh-credentials}` | Conexión |
 | `/printers/:id/power` | Enchufe inteligente |
+| `/printers/:id/power/test` | Probar un enchufe |
 | `/printers/:id/{state,samples}` | Estado en directo y temperaturas recientes |
 | `/printers/:id/{temperature,fan,light,speed,axis,axis/off}` | Controles |
 | `/printers/:id/{ams/slot,ams/feed,ace/auto-feed,ace/dry}` | Filamento |

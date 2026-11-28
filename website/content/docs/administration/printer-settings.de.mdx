@@ -72,10 +72,24 @@ Wirkt erst, wenn die [Erkennung](/de/docs/guide/failure-detection) global aktivi
 | Offline seit | 0 min (aus) |
 | Spule fast leer | 0 g (aus) |
 
-## Steckdose (Home Assistant)
+## Smarte Steckdose [#smart-plug]
 
-Wird angezeigt, sobald die [Home-Assistant-API](/de/docs/integrations/home-assistant#smart-plug-and-energy) eingerichtet ist:
-Schalter der Steckdose und Energiezähler.
+Schaltet den Drucker aus dem Dashboard und den Automatisierungen und misst die Energie jedes Drucks.
+
+| Typ | Einzutragen | Energie |
+| --- | --- | --- |
+| Home Assistant | Schalter der Steckdose und Energiezähler, sobald die [Home-Assistant-API](/de/docs/integrations/home-assistant#smart-plug-and-energy) eingerichtet ist | Der gewählte kWh-Sensor |
+| Shelly (Gen2+) | Adresse der Steckdose (IP oder Hostname) | Der Gesamtzähler der Steckdose |
+| Tasmota | Adresse der Steckdose | `ENERGY.Total` der Steckdose |
+| TP-Link Tapo (experimentell) | Adresse der Steckdose, E-Mail und Passwort des TP-Link-Kontos | Der Monatszähler der Steckdose |
+| HTTP-URLs | URLs zum Ein- und Ausschalten und für den Status, per GET aufgerufen | Keine (geschätzt) |
+
+**Testen** prüft die Steckdose mit den eingegebenen Werten, vor dem Speichern. Kobralink spricht Shelly-, Tasmota- und
+Tapo-Steckdosen direkt im lokalen Netz an, ohne Home Assistant.
+
+Shelly-Steckdosen mit Zugangspasswort werden nicht unterstützt. Die Tapo-Verbindung ist inoffiziell: Ein TP-Link-Firmware-Update
+kann sie unterbrechen. Das TP-Link-Passwort wird von Kobralink gespeichert und nie an den Browser zurückgeschickt. Eine
+Tapo-Steckdose zählt Energie nur pro Monat, daher hat ein Druck über zwei Monate keine gemessene Energie.
 
 ## Sichtbare Marken
 

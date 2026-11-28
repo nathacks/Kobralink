@@ -81,6 +81,7 @@ const PAUSE_KOBRA_STATES = new Set(['pausing', 'paused', 'pause']);
 const RESUME_KOBRA_STATES = new Set(['resuming', 'resumed', 'printing']);
 
 const AXIS_MAX_MISSES = 5;
+const AXIS_RETRY_TICKS = 15;
 
 export interface BridgePrinterConfig {
     id: string;
@@ -168,6 +169,7 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
     private loopDone: Promise<void> | null = null;
     private positionTimer: NodeJS.Timeout | null = null;
     private axisMisses = 0;
+    private axisSkipped = 0;
 
     private filamentMode: FilamentMode = 'toolhead';
     private reportedModel = '';
@@ -410,16 +412,19 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
         this.publish();
     }
 
-    private printerReachable(): Promise<boolean> {
+    private probePrinter(): Promise<ConnectionError | null> {
         return new Promise((resolve) => {
             const sock = net.connect({ host: this.config.ip, port: this.config.mqttPort });
-            const finish = (ok: boolean) => {
+            const finish = (error: ConnectionError | null) => {
                 sock.destroy();
-                resolve(ok);
+                resolve(error);
             };
-            sock.setTimeout(2000, () => finish(false));
-            sock.once('connect', () => finish(true));
-            sock.on('error', () => finish(false));
+            const unreachable: ConnectionError = { code: 'unreachable_ip', ip: this.config.ip };
+            sock.setTimeout(2000, () => finish(unreachable));
+            sock.once('connect', () => finish(null));
+            sock.on('error', (e: NodeJS.ErrnoException) =>
+                finish(e.code === 'ECONNREFUSED' ? { code: 'mqtt_refused', ip: this.config.ip } : unreachable),
+            );
         });
     }
 
@@ -432,9 +437,10 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
                 continue;
             }
             if (this.offline) {
-                if (!(await this.printerReachable())) {
-                    if (this.offline && this.s.connectionError?.code === 'reconnecting') {
-                        this.s.connectionError = { code: 'unreachable_ip', ip: this.config.ip };
+                const probeError = await this.probePrinter();
+                if (probeError) {
+                    if (this.offline && this.s.connectionError?.code !== probeError.code) {
+                        this.s.connectionError = probeError;
                         this.publish();
                     }
                     this.checkAlerts();
@@ -443,7 +449,10 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
                 }
                 try {
                     if (!connectFailure) this.log.log('Printer reachable — opening MQTT session…');
-                    await this.client.connect();
+                    this.connecting = true;
+                    await this.client.connect().finally(() => {
+                        this.connecting = false;
+                    });
                     connectFailure = '';
                     this.offline = false;
                     this.s.connected = true;
@@ -457,7 +466,7 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
                     this.client.queryLight();
                     this.client.queryPeripherals();
                 } catch (e) {
-                    const err = mqttConnectionError(e);
+                    const err = { ...mqttConnectionError(e), ip: this.config.ip };
                     this.s.connectionError = err;
                     this.publish();
                     const failure = err.detail ?? err.code;
@@ -491,8 +500,9 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
                 this.maintainCamera();
             } catch (e) {
                 this.log.warn(`Poll error: ${(e as Error).message}`);
-                if (!(await this.printerReachable())) {
-                    this.markOffline({ code: 'unreachable_ip', ip: this.config.ip });
+                const probeError = await this.probePrinter();
+                if (probeError) {
+                    this.markOffline(probeError);
                     await this.client.disconnect();
                 }
             }
@@ -602,14 +612,20 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
 
     private pollPosition(): void {
         if (!this.offline && this.s.printState === 'printing') {
-            if (this.axisMisses >= AXIS_MAX_MISSES) return;
+            if (this.axisMisses >= AXIS_MAX_MISSES && ++this.axisSkipped < AXIS_RETRY_TICKS) return;
+            this.axisSkipped = 0;
             void this.client.queryAxis().then((r) => {
                 this.axisMisses = r && r.state !== 'failed' ? 0 : this.axisMisses + 1;
+                if (this.axisMisses === AXIS_MAX_MISSES && this.s.position) {
+                    this.s.position = null;
+                    this.publish();
+                }
             });
             return;
         }
         if (this.s.printState === 'paused') return;
         this.axisMisses = 0;
+        this.axisSkipped = 0;
         if (this.s.position) {
             this.s.position = null;
             this.publish();
@@ -1273,6 +1289,7 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
     private loggedUpdated = '';
     private printQueryLoggedFor = '';
     private paused = false;
+    private connecting = false;
 
     private readonly fileQueue = new Map<string, Promise<unknown>>();
     private readonly fileWaiters = new Map<string, (m: KobraMessage<KobraFileData>) => void>();
@@ -1726,6 +1743,7 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
     async reconnectNow(): Promise<void> {
         this.paused = false;
         this.s.manualOffline = false;
+        if (this.connecting) return;
         await this.client.disconnect();
         this.markOffline({ code: 'reconnecting' });
         this.wakeLoop();
@@ -2022,5 +2040,6 @@ function mqttConnectionError(e: unknown): ConnectionError {
     if (/Not authorized|Bad username|code 4|code 5/i.test(msg)) return { code: 'mqtt_auth', detail: msg };
     if (/ECONNREFUSED/.test(msg)) return { code: 'mqtt_refused', detail: msg };
     if (/ETIMEDOUT|EHOSTUNREACH/.test(msg)) return { code: 'unreachable', detail: msg };
+    if (/connack timeout|closed during handshake|ECONNRESET/i.test(msg)) return { code: 'mqtt_handshake', detail: msg };
     return { code: 'other', detail: msg };
 }

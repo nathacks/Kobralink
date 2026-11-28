@@ -121,7 +121,9 @@ export function connectionErrorText(error: ConnectionError | null | undefined): 
         case 'mqtt_auth':
             return m.connection_mqtt_auth();
         case 'mqtt_refused':
-            return m.connection_mqtt_refused();
+            return m.connection_mqtt_refused({ ip: error.ip ?? '' });
+        case 'mqtt_handshake':
+            return m.connection_mqtt_handshake();
         case 'unreachable':
             return m.connection_unreachable();
         case 'unreachable_ip':

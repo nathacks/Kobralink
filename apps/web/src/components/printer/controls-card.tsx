@@ -1,3 +1,4 @@
+import { plugIsSet } from '@kobralink/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     ArrowDown,
@@ -151,7 +152,7 @@ function Toggles({ printerId }: { printerId: string }) {
     const patchLiveState = printersStore.actions.patchLiveState;
     const qc = useQueryClient();
     const settings = usePrinter(printerId, (p) => p?.settings);
-    const powerSet = Boolean(settings?.plugSwitch || settings?.powerOnUrl || settings?.powerOffUrl);
+    const powerSet = settings ? plugIsSet(settings) : false;
     const power = useQuery(powerStatusQuery(printerId, powerSet));
     const powerConfigured = powerSet && power.data?.configured !== false;
     const powerMut = useMutation({

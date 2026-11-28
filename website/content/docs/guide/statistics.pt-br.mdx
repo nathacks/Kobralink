@@ -35,8 +35,7 @@ Custo = filamento + energia.
 **Filamento.** O preço vem do carretel do Spoolman. Sem ele, vale o *preço padrão do filamento* (**Configurações → Geral**).
 Filamento sem nenhum preço aparece como *sem preço*.
 
-**Energia.** Medida pelo medidor da tomada quando o [Home Assistant](/pt-br/docs/integrations/home-assistant#smart-plug-and-energy)
-está configurado. Caso contrário, estimada:
+**Energia.** Medida pela [tomada inteligente](/pt-br/docs/administration/printer-settings#smart-plug) quando ela tem medidor. Caso contrário, estimada:
 
 ```text
 potência média (W) ÷ 1000 × horas × preço do kWh

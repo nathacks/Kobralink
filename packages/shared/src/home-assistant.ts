@@ -15,6 +15,19 @@ export type HomeAssistantTestInput = z.infer<typeof homeAssistantTestSchema>;
 export const ENERGY_SENSOR_PATTERN = /^sensor\.[a-z0-9_]+$/;
 export const PLUG_SWITCH_PATTERN = /^switch\.[a-z0-9_]+$/;
 
+export const PLUG_TYPES = ['home_assistant', 'shelly', 'tasmota', 'tapo', 'url'] as const;
+export type PlugType = (typeof PLUG_TYPES)[number];
+export const DEVICE_PLUG_TYPES: readonly PlugType[] = ['shelly', 'tasmota', 'tapo'];
+export const PLUG_HOST_PATTERN = /^[A-Za-z0-9.-]+(:\d{1,5})?$/;
+export const SECRET_MASK = '********';
+
+export interface PlugTestResultDto {
+    ok: boolean;
+    state: 'on' | 'off' | 'unknown';
+    kwh: number | null;
+    message: string;
+}
+
 export interface HaSwitchDto {
     entityId: string;
     name: string;

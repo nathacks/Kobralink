@@ -35,8 +35,7 @@ Coste = filamento + energía.
 **Filamento.** El precio viene de la bobina de Spoolman. Sin ella, se aplica el *precio de filamento por defecto*
 (**Ajustes → General**). El filamento sin ningún precio se muestra como *sin precio*.
 
-**Energía.** La mide el contador del enchufe cuando [Home Assistant](/es/docs/integrations/home-assistant#smart-plug-and-energy)
-está configurado. Si no, se estima:
+**Energía.** La mide el [enchufe inteligente](/es/docs/administration/printer-settings#smart-plug) cuando tiene contador. Si no, se estima:
 
 ```text
 potencia media (W) ÷ 1000 × horas × precio del kWh

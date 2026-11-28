@@ -72,9 +72,22 @@ Anycubic 公布了该型号的规格时，会显示官方规格。
 | 离线时长 | 0 分钟（关） |
 | 料卷快用完 | 0 g（关） |
 
-## 插座（Home Assistant）
+## 智能插座 [#smart-plug]
 
-配置好 [Home Assistant API](/zh-cn/docs/integrations/home-assistant#smart-plug-and-energy) 后显示：插座开关和电量计。
+在面板和自动化中开关打印机，并测量每次打印的电量。
+
+| 类型 | 需要填写 | 电量 |
+| --- | --- | --- |
+| Home Assistant | 配置好 [Home Assistant API](/zh-cn/docs/integrations/home-assistant#smart-plug-and-energy) 后，选择插座开关和电量计 | 所选的 kWh 传感器 |
+| Shelly（Gen2+） | 插座地址（IP 或主机名） | 插座的总计数 |
+| Tasmota | 插座地址 | 插座的 `ENERGY.Total` |
+| TP-Link Tapo（实验性） | 插座地址、TP-Link 账号邮箱和密码 | 插座的本月计数 |
+| HTTP 地址 | 开启、关闭和状态地址，以 GET 调用 | 无（估算） |
+
+**测试** 在保存前用已填写的值检查插座。Kobralink 在局域网中直接连接 Shelly、Tasmota 和 Tapo 插座，无需 Home Assistant。
+
+不支持设置了访问密码的 Shelly 插座。Tapo 连接是非官方的：TP-Link 固件更新可能使其失效。TP-Link 密码由 Kobralink
+保存，从不回传给浏览器。Tapo 插座只按月统计电量，因此跨两个月的打印没有实测电量。
 
 ## 可见品牌
 

@@ -72,10 +72,24 @@ Surte efecto cuando la [detección](/es/docs/guide/failure-detection) está acti
 | Desconectada durante | 0 min (desactivado) |
 | Bobina casi vacía | 0 g (desactivado) |
 
-## Enchufe (Home Assistant)
+## Enchufe inteligente [#smart-plug]
 
-Se muestra una vez configurada la [API de Home Assistant](/es/docs/integrations/home-assistant#smart-plug-and-energy):
-interruptor del enchufe y medidor de energía.
+Enciende y apaga la impresora desde el panel y las automatizaciones, y mide la energía de cada impresión.
+
+| Tipo | Qué rellenar | Energía |
+| --- | --- | --- |
+| Home Assistant | Interruptor del enchufe y medidor de energía, una vez configurada la [API de Home Assistant](/es/docs/integrations/home-assistant#smart-plug-and-energy) | El sensor en kWh elegido |
+| Shelly (Gen2+) | Dirección del enchufe (IP o nombre de host) | El contador total del enchufe |
+| Tasmota | Dirección del enchufe | `ENERGY.Total` del enchufe |
+| TP-Link Tapo (experimental) | Dirección del enchufe, correo y contraseña de la cuenta TP-Link | El contador mensual del enchufe |
+| URL HTTP | URL de encendido, apagado y estado, llamadas con GET | Ninguna (estimada) |
+
+**Probar** comprueba el enchufe con los valores escritos, antes de guardar. Kobralink habla directamente con los enchufes
+Shelly, Tasmota y Tapo en la red local, sin Home Assistant.
+
+Los enchufes Shelly con contraseña de acceso no son compatibles. La conexión Tapo no es oficial: una actualización del
+firmware de TP-Link puede romperla. Kobralink guarda la contraseña de TP-Link y nunca la devuelve al navegador. Un enchufe
+Tapo solo cuenta la energía por mes, así que una impresión entre dos meses no tiene energía medida.
 
 ## Marcas visibles
 

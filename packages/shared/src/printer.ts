@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ENERGY_SENSOR_PATTERN, PLUG_SWITCH_PATTERN } from './home-assistant';
+import {
+    DEVICE_PLUG_TYPES,
+    ENERGY_SENSOR_PATTERN,
+    PLUG_HOST_PATTERN,
+    PLUG_SWITCH_PATTERN,
+    PLUG_TYPES,
+} from './home-assistant';
 import { patchSchema } from './patch';
 
 export const alertSettingsSchema = z.object({
@@ -66,6 +72,10 @@ export const printerSettingsSchema = z.object({
     lightTrigger: z.boolean().default(false),
     energySensor: z.union([z.literal(''), z.string().trim().regex(ENERGY_SENSOR_PATTERN)]).default(''),
     plugSwitch: z.union([z.literal(''), z.string().trim().regex(PLUG_SWITCH_PATTERN)]).default(''),
+    plugType: z.enum(PLUG_TYPES).default('home_assistant'),
+    plugHost: z.union([z.literal(''), z.string().trim().max(253).regex(PLUG_HOST_PATTERN)]).default(''),
+    plugUsername: z.string().trim().max(128).default(''),
+    plugPassword: z.string().max(128).default(''),
     buildPlate: z.enum(BUILD_PLATES).default('anycubic'),
     alerts: alertSettingsSchema.default(alertSettingsSchema.parse({})),
     profile: printerProfileSchema.default(printerProfileSchema.parse({})),
@@ -74,6 +84,30 @@ export const printerSettingsSchema = z.object({
 export const powerActionSchema = z.object({ action: z.enum(['on', 'off']) });
 export type PowerActionInput = z.infer<typeof powerActionSchema>;
 export type PowerState = 'on' | 'off' | 'unknown';
+
+type PlugFields = Pick<
+    PrinterSettings,
+    'plugType' | 'plugHost' | 'plugSwitch' | 'energySensor' | 'powerOnUrl' | 'powerOffUrl'
+>;
+
+export function plugIsSet(s: PlugFields): boolean {
+    if (DEVICE_PLUG_TYPES.includes(s.plugType)) return Boolean(s.plugHost);
+    if (s.plugType === 'url') return Boolean(s.powerOnUrl || s.powerOffUrl);
+    return Boolean(s.plugSwitch || s.powerOnUrl || s.powerOffUrl);
+}
+
+export function plugMeasuresEnergy(s: PlugFields): boolean {
+    if (DEVICE_PLUG_TYPES.includes(s.plugType)) return Boolean(s.plugHost);
+    return s.plugType === 'home_assistant' && Boolean(s.energySensor);
+}
+
+export const plugTestSchema = z.object({
+    plugType: z.enum(PLUG_TYPES),
+    plugHost: z.union([z.literal(''), z.string().trim().max(253).regex(PLUG_HOST_PATTERN)]),
+    plugUsername: z.string().trim().max(128),
+    plugPassword: z.string().max(128),
+});
+export type PlugTestInput = z.infer<typeof plugTestSchema>;
 export type PrinterSettings = z.infer<typeof printerSettingsSchema>;
 
 export const printerSchema = z.object({

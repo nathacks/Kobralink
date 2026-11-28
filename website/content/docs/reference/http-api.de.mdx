@@ -27,6 +27,7 @@ Request-Bodies werden von den Zod-Schemas in `packages/shared` geprüft. Betrach
 | `/printers`, `/printers/:id` | Auflisten, hinzufügen, ändern, löschen |
 | `/printers/:id/{connect,disconnect,reconnect,refresh-credentials}` | Verbindung |
 | `/printers/:id/power` | Smarte Steckdose |
+| `/printers/:id/power/test` | Steckdose testen |
 | `/printers/:id/{state,samples}` | Live-Zustand und letzte Temperaturen |
 | `/printers/:id/{temperature,fan,light,speed,axis,axis/off}` | Steuerung |
 | `/printers/:id/{ams/slot,ams/feed,ace/auto-feed,ace/dry}` | Filament |

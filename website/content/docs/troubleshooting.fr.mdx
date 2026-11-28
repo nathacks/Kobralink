@@ -10,7 +10,8 @@ Retirez les adresses IP et les noms de fichiers que vous voulez garder privés a
 
 | Message | Cause | Solution |
 | --- | --- | --- |
-| Port MQTT fermé | Le mode LAN est désactivé | Activez-le dans les paramètres de l'imprimante |
+| Port MQTT fermé | L'imprimante répond mais son broker MQTT n'écoute pas : mode LAN désactivé ou broker planté | Activez le mode LAN ; sinon redémarrez l'imprimante |
+| Refuse la session MQTT | L'imprimante démarre encore, ou son broker est bloqué | Attendez quelques minutes (nouvel essai automatique), sinon redémarrez-la |
 | Identifiants MQTT refusés | Les identifiants ont changé | Paramètres de l'imprimante → **Rafraîchir les identifiants** |
 | Imprimante injoignable sur le réseau | Mauvaise IP, imprimante éteinte, autre réseau | Vérifiez l'IP ; réservez-la dans votre box |
 | Limite de connexions (code 19002) | Un autre client LAN est connecté | Fermez Anycubic Slicer Next, les intégrations Home Assistant… |

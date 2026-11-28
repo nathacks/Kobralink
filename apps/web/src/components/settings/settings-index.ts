@@ -275,6 +275,12 @@ const GROUPS: SettingGroup[] = [
         to: PRINTER_SETTINGS,
         card: m.plug_title,
         hint: m.plug_hint,
+        items: [[m.plug_type], [m.plug_host, m.plug_host_hint], [m.plug_username], [m.plug_password]],
+    },
+    {
+        to: PRINTER_SETTINGS,
+        card: m.plug_title,
+        hint: m.plug_hint,
         items: [
             [m.plug_switch, m.plug_switch_hint],
             [m.energy_sensor, m.energy_sensor_hint],
@@ -296,7 +302,8 @@ export function settingHits(settings: AppSettings, printers: Pick<Printer, 'id' 
     const add = (group: SettingGroup, section: string, printerId?: string) => {
         const base = { to: group.to, printerId, section, card: group.card() };
         const prefix = `${group.to}|${printerId ?? ''}|${base.card}`;
-        if (base.card !== section) hits.push({ ...base, id: prefix, label: base.card, hint: group.hint?.() ?? '' });
+        if (base.card !== section && !hits.some((h) => h.id === prefix))
+            hits.push({ ...base, id: prefix, label: base.card, hint: group.hint?.() ?? '' });
         for (const [label, hint] of group.items ?? []) {
             hits.push({ ...base, id: `${prefix}|${label()}`, label: label(), hint: hint?.() ?? '' });
         }

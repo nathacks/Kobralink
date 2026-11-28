@@ -72,10 +72,24 @@ Ha effetto una volta attivato il [rilevamento](/it/docs/guide/failure-detection)
 | Offline da | 0 min (disattivato) |
 | Bobina quasi vuota | 0 g (disattivato) |
 
-## Presa (Home Assistant)
+## Presa smart [#smart-plug]
 
-Mostrata una volta configurata l'[API di Home Assistant](/it/docs/integrations/home-assistant#smart-plug-and-energy): interruttore
-della presa e contatore di energia.
+Accende e spegne la stampante dalla dashboard e dalle automazioni, e misura l'energia di ogni stampa.
+
+| Tipo | Da compilare | Energia |
+| --- | --- | --- |
+| Home Assistant | Interruttore della presa e contatore di energia, una volta configurata l'[API di Home Assistant](/it/docs/integrations/home-assistant#smart-plug-and-energy) | Il sensore in kWh scelto |
+| Shelly (Gen2+) | Indirizzo della presa (IP o nome host) | Il contatore totale della presa |
+| Tasmota | Indirizzo della presa | `ENERGY.Total` della presa |
+| TP-Link Tapo (sperimentale) | Indirizzo della presa, e-mail e password dell'account TP-Link | Il contatore mensile della presa |
+| URL HTTP | URL di accensione, spegnimento e stato, chiamate in GET | Nessuna (stimata) |
+
+**Prova** verifica la presa con i valori inseriti, prima di salvare. Kobralink parla direttamente con le prese Shelly,
+Tasmota e Tapo sulla rete locale, senza Home Assistant.
+
+Le prese Shelly protette da password non sono supportate. La connessione Tapo non è ufficiale: un aggiornamento del
+firmware TP-Link può interromperla. La password TP-Link è salvata da Kobralink e mai rimandata al browser. Una presa Tapo
+conta l'energia solo per mese, quindi una stampa a cavallo di due mesi non ha energia misurata.
 
 ## Marche visibili
 
