@@ -125,6 +125,14 @@ export function GcodePreview({ printerId, file }: { printerId: string; file: Gco
         if (printingThis && data) setFollow(true);
     }, [printingThis, data]);
 
+    const fanSpeed = live?.fanSpeed;
+    const feed = useMemo(
+        () =>
+            slots && filamentMode && fanSpeed !== undefined
+                ? toolheadFeed(slots, loadedSlot, filamentMode, fanSpeed)
+                : undefined,
+        [slots, loadedSlot, filamentMode, fanSpeed],
+    );
     const following = follow && printingThis;
     const nozzle = following && live && !isCalibrating(live) ? live.position : null;
     const shown = following && live ? Math.max(0, Math.min(total, live.currLayer)) : layer;
@@ -148,16 +156,7 @@ export function GcodePreview({ printerId, file }: { printerId: string; file: Gco
                                 toolhead={toolhead}
                                 plate={plate}
                                 plateStyle={plateStyle}
-                                feed={
-                                    live
-                                        ? toolheadFeed(
-                                              live.amsSlots,
-                                              live.amsLoadedSlot,
-                                              live.filamentMode,
-                                              live.fanSpeed,
-                                          )
-                                        : undefined
-                                }
+                                feed={feed}
                             />
                         </Suspense>
                         <SceneOverlay

@@ -199,8 +199,8 @@ export function track(
     const hint = Math.min(all.length - 1, Math.max(0, hintLayer));
     const xy: Point = [x, y];
     const layer = prev?.s != null ? layerAtS(tp, prev.s) : -1;
-    const ref = all[Math.max(0, layer >= 0 ? layer : hint)];
-    const cap = MAX_OFFSET_SHARE * Math.max(MIN_LAYER_MM, ref.z - (all[all.indexOf(ref) - 1]?.z ?? 0));
+    const ref = layer >= 0 ? layer : hint;
+    const cap = MAX_OFFSET_SHARE * Math.max(MIN_LAYER_MM, all[ref].z - (all[ref - 1]?.z ?? 0));
     const zc = z - Math.min(cap, Math.max(-cap, median(prev?.dz ?? [])));
     const elapsed = prev ? Math.max(1, now - prev.at) / 1000 : 0;
     const speed = prev?.speeds.length ? median(prev.speeds) : DEFAULT_SPEED_MM_S;
@@ -243,10 +243,13 @@ export function track(
         if (pending !== null && best.s >= pending - BACK_MM && best.s <= pending + reach) return hit(best.s);
         return { ...prev, pending: best.s };
     }
-    const found = acquire(tp, xy, zc, hint);
-    if (found !== null) return { ...lost, s: found, dz: [z - all[layerAtS(tp, found)].z] };
+    const was = prev?.pending ?? null;
+    const reach = MAX_SPEED_MM_S * Math.max(elapsed, MIN_REACH_MS / 1000);
+    const again = was === null ? null : match(tp, xy, zc, layerAtS(tp, was), was - BACK_MM, was + reach, null);
+    if (again) return { ...lost, s: again.s, dz: [z - all[layerAtS(tp, again.s)].z] };
+    const pending = acquire(tp, xy, zc, hint);
     const keep = prev?.s != null && Math.abs(layer - hint) < 2;
-    return keep ? { ...prev, misses: prev.misses + 1, pending: null } : { ...lost, misses: (prev?.misses ?? 0) + 1 };
+    return keep ? { ...prev, misses: prev.misses + 1, pending } : { ...lost, misses: (prev?.misses ?? 0) + 1, pending };
 }
 
 export function onTrack(state: Track): boolean {

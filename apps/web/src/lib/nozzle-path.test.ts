@@ -22,7 +22,7 @@ const gcode = (...layers: ParsedGcode['layers']): ParsedGcode => ({ layers, minX
 function run(data: ParsedGcode, samples: [number, number, number, number, number][]) {
     const tp = buildToolpath(data);
     let state: Track | null = null;
-    for (const [x, y, z, now, hint] of samples) state = track(tp, state, { x, y, z }, now, hint);
+    for (const [x, y, z, now, hint] of [samples[0], ...samples]) state = track(tp, state, { x, y, z }, now, hint);
     return state as Track;
 }
 
@@ -155,7 +155,17 @@ describe('track', () => {
         const lost: [number, number, number, number, number][] = [[10, 5, 0.2, 0, 0]];
         for (let i = 1; i <= 5; i++) lost.push([100, 100, 0.2, i * 1000, 0]);
         expect(run(square, lost)).toMatchObject({ s: 15, misses: 5 });
-        expect(run(square, [...lost, [2, 0, 0.2, 6000, 0]])).toMatchObject({ s: 2, misses: 0 });
+        expect(run(square, [...lost, [2, 0, 0.2, 6000, 0]])).toMatchObject({ s: 15, pending: 2 });
+        expect(run(square, [...lost, [2, 0, 0.2, 6000, 0], [3, 0, 0.2, 6100, 0]])).toMatchObject({ s: 3, misses: 0 });
+    });
+
+    it('waits for a second sample before placing the nozzle the first time', () => {
+        const tp = buildToolpath(square);
+        const travel = track(tp, null, { x: 10, y: 6, z: 0.2 }, 0, 0);
+        expect(travel).toMatchObject({ s: null, pending: 16 });
+        const start = track(tp, travel, { x: 1, y: 0, z: 0.2 }, 1000, 0);
+        expect(start).toMatchObject({ s: null, pending: 1 });
+        expect(track(tp, start, { x: 2, y: 0, z: 0.2 }, 2000, 0)).toMatchObject({ s: 2, misses: 0 });
     });
 });
 

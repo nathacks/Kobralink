@@ -62,6 +62,22 @@ function layerIndex(shown: number, ends: number[]): number {
     return Math.min(Math.max(shown, 1), ends.length) - 1;
 }
 
+function shownEnd(shown: number, ends: number[]): number {
+    return shown > 0 ? ends[layerIndex(shown, ends)] : 0;
+}
+
+function liveProgress(progress: ProgressRef, shown: number): Progress | null {
+    return progress.current && progress.current.layer >= shown ? progress.current : null;
+}
+
+function Redraw() {
+    const invalidate = useThree((s) => s.invalidate);
+    useEffect(() => {
+        invalidate();
+    });
+    return null;
+}
+
 function buildLines(data: ParsedGcode) {
     const { layers, minX, maxX, minY, maxY } = data;
     const cx = (minX + maxX) / 2;
@@ -161,7 +177,7 @@ function Lines({
     useFrame(() => {
         const { base, top, ends, attribute, tip } = built;
         if (!ends.length) return;
-        const p = progress.current && progress.current.layer >= shown ? progress.current : null;
+        const p = liveProgress(progress, shown);
         const index = p ? p.layer : layerIndex(shown, ends);
         const start = index > 0 ? ends[index - 1] : 0;
         const v = p ? start + p.seg * 2 + 1 : -1;
@@ -180,7 +196,7 @@ function Lines({
             touch(attribute, v * 3, 3);
         }
         base.setDrawRange(0, start);
-        top.setDrawRange(start, (p ? v + 1 : shown > 0 ? ends[index] : 0) - start);
+        top.setDrawRange(start, (p ? v + 1 : shownEnd(shown, ends)) - start);
     });
 
     return (
@@ -239,7 +255,7 @@ function Solid({
     useFrame(() => {
         const { mesh, ends, reach, tip } = built;
         if (!ends.length) return;
-        const p = progress.current && progress.current.layer >= shown ? progress.current : null;
+        const p = liveProgress(progress, shown);
         const i = p ? (p.layer > 0 ? ends[p.layer - 1] : 0) + p.seg : -1;
         if (tip.i >= 0 && tip.i !== i) {
             mesh.setMatrixAt(tip.i, tip.m);
@@ -256,7 +272,7 @@ function Solid({
             mesh.setMatrixAt(i, work.multiplyMatrices(tip.m, local));
             touch(mesh.instanceMatrix, i * 16, 16);
         }
-        mesh.count = p ? i + 1 : shown > 0 ? ends[layerIndex(shown, ends)] : 0;
+        mesh.count = p ? i + 1 : shownEnd(shown, ends);
     });
 
     return (
@@ -463,6 +479,7 @@ export function GcodeScene({
 
     return (
         <Canvas
+            frameloop={nozzle && feed ? 'always' : 'demand'}
             dpr={[1, 2]}
             resize={{ offsetSize: true }}
             camera={{ position: [distance * 0.7, distance * 0.6, distance * 0.7], fov: 45, near: 0.1, far: 10000 }}
@@ -532,6 +549,7 @@ export function GcodeScene({
             />
             <FitView size={size} />
             <ResetView signal={resetSignal} />
+            <Redraw />
         </Canvas>
     );
 }

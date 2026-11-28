@@ -77,17 +77,27 @@ describe('live toolhead position', () => {
         expect(h.b.snapshot().position).toEqual({ x: 1, y: 2, z: 3 });
     });
 
-    it('stops polling a printer that never answers, until the next print', async () => {
+    it('slows down on a printer that does not answer, and speeds up again once it does', async () => {
         const h = bridge('printing');
-        for (let i = 0; i < 8; i++) {
-            h.internals.pollPosition();
-            await Promise.resolve();
-        }
+        const tick = async (n: number) => {
+            for (let i = 0; i < n; i++) {
+                h.internals.pollPosition();
+                await Promise.resolve();
+            }
+        };
+        h.report({ x: 47, y: 228, z: 0.3 });
+        await tick(8);
         expect(h.client.queryAxis).toHaveBeenCalledTimes(5);
+        expect(h.b.snapshot().position).toBeNull();
+        await tick(12);
+        expect(h.client.queryAxis).toHaveBeenCalledTimes(6);
+        h.client.queryAxis.mockImplementation(() => Promise.resolve({ state: 'done' } as never));
+        await tick(15);
+        expect(h.client.queryAxis).toHaveBeenCalledTimes(7);
+        await tick(3);
+        expect(h.client.queryAxis).toHaveBeenCalledTimes(10);
         h.internals.s.printState = 'standby';
         h.internals.pollPosition();
-        h.internals.s.printState = 'printing';
-        h.internals.pollPosition();
-        expect(h.client.queryAxis).toHaveBeenCalledTimes(6);
+        expect(h.client.queryAxis).toHaveBeenCalledTimes(10);
     });
 });
