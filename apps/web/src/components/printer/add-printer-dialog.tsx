@@ -1,4 +1,4 @@
-import { addPrinterFormSchema } from '@kobralink/shared';
+import { type AddPrinterFormValues, addPrinterFormSchema } from '@kobralink/shared';
 import { useForm } from '@tanstack/react-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -36,8 +36,13 @@ function AddPrinterForm() {
     const closeDialog = confirmationDialogStore.actions.closeDialog;
 
     const add = useMutation({
-        mutationFn: (input: { ip: string; name: string }) =>
-            api.printers.add({ ip: input.ip.trim(), name: input.name.trim() || undefined }),
+        mutationFn: (input: AddPrinterFormValues) =>
+            api.printers.add({
+                ip: input.ip.trim(),
+                name: input.name.trim() || undefined,
+                port: input.port === '' ? undefined : Number(input.port),
+                apiKey: input.apiKey.trim() || undefined,
+            }),
         onSuccess: (p) => {
             toast.success(m.add_printer_added({ name: p.name, port: p.httpPort }));
             closeDialog();
@@ -46,7 +51,7 @@ function AddPrinterForm() {
     });
 
     const form = useForm({
-        defaultValues: { ip: '', name: '' },
+        defaultValues: { ip: '', name: '', port: '', apiKey: '' },
         validators: { onSubmit: addPrinterFormSchema },
         onSubmit: ({ value }) => add.mutateAsync(value).catch(() => undefined),
     });
@@ -87,6 +92,44 @@ function AddPrinterForm() {
                                 id="pname"
                                 name={field.name}
                                 placeholder={m.add_printer_name_placeholder()}
+                                value={field.state.value}
+                                onBlur={field.handleBlur}
+                                onChange={(e) => field.handleChange(e.target.value)}
+                                aria-invalid={fieldInvalid(field.state.meta)}
+                                className="rounded-full px-4"
+                            />
+                            <FieldError meta={field.state.meta} />
+                        </div>
+                    )}
+                </form.Field>
+                <form.Field name="port">
+                    {(field) => (
+                        <div className="grid gap-2">
+                            <Label htmlFor="pport">{m.add_printer_port_optional()}</Label>
+                            <Input
+                                id="pport"
+                                name={field.name}
+                                inputMode="numeric"
+                                placeholder="7125"
+                                value={field.state.value}
+                                onBlur={field.handleBlur}
+                                onChange={(e) => field.handleChange(e.target.value)}
+                                aria-invalid={fieldInvalid(field.state.meta)}
+                                className="rounded-full px-4"
+                            />
+                            <FieldError meta={field.state.meta} />
+                        </div>
+                    )}
+                </form.Field>
+                <form.Field name="apiKey">
+                    {(field) => (
+                        <div className="grid gap-2">
+                            <Label htmlFor="papikey">{m.add_printer_api_key_optional()}</Label>
+                            <Input
+                                id="papikey"
+                                name={field.name}
+                                type="password"
+                                autoComplete="off"
                                 value={field.state.value}
                                 onBlur={field.handleBlur}
                                 onChange={(e) => field.handleChange(e.target.value)}

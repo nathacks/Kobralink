@@ -11,6 +11,11 @@ export type LoginFormValues = z.infer<typeof loginFormSchema>;
 export const addPrinterFormSchema = z.object({
     ip: addPrinterSchema.shape.ip,
     name: z.string().trim().max(64),
+    port: z
+        .string()
+        .trim()
+        .refine((v) => v === '' || (/^\d{1,5}$/.test(v) && Number(v) >= 1 && Number(v) <= 65535)),
+    apiKey: z.string().trim().max(256),
 });
 export type AddPrinterFormValues = z.infer<typeof addPrinterFormSchema>;
 

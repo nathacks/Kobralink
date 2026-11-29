@@ -1,4 +1,4 @@
-import { isCalibrating, type PrinterLiveState } from '@kobralink/shared';
+import { hasLight, isCalibrating, type PrinterLiveState } from '@kobralink/shared';
 import { Link } from '@tanstack/react-router';
 import {
     Ban,
@@ -172,7 +172,7 @@ export const PrinterCard = memo(function PrinterCard({
                             </IconButton>
                         </>
                     )}
-                    {live?.connected && canOperate && (
+                    {live?.connected && canOperate && hasLight(live.features) && (
                         <IconButton
                             label={live.lightOn ? m.printers_light_off() : m.printers_light_on()}
                             onClick={() => actions.onLight(printer.id, !live.lightOn)}

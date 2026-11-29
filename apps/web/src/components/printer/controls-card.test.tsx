@@ -41,6 +41,7 @@ beforeEach(() => {
         lightOn: true,
         lightBrightness: 80,
         printSpeedMode: 2,
+        features: null,
     });
     printer.settings = { powerOnUrl: 'http://plug/on', powerOffUrl: 'http://plug/off' };
     for (const fn of Object.values(control)) fn.mockReset().mockResolvedValue(undefined);
@@ -74,6 +75,13 @@ describe('ControlsCard', () => {
         expect(light.getAttribute('aria-pressed')).toBe('false');
         await userEvent.click(light);
         expect(control.light).toHaveBeenCalledWith('p1', { on: true });
+    });
+
+    it('hides the light when the printer reports none', async () => {
+        Object.assign(live, { features: { light_support: false } });
+        await renderWithProviders(<ControlsCard printerId="p1" />);
+        expect(screen.queryByText(m.controls_light())).toBeNull();
+        expect(screen.getByText('40 %')).toBeTruthy();
     });
 
     it('commits the fan speed from its slider', async () => {

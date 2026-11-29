@@ -61,6 +61,64 @@ El asistente muestra la dirección que debes pegar en OrcaSlicer. Consulta [Orca
 Abre **Impresoras → Añadir una impresora** e introduce la dirección IP. Cada impresora recibe su propio puerto Moonraker:
 `7125`, `7126`, etc. Da a cada impresora una IP fija en tu router (reserva DHCP) para que Kobralink la encuentre siempre.
 
+## Impresoras Klipper y DIY [#klipper]
+
+Se puede añadir cualquier impresora que exponga la API **Moonraker**: máquinas Klipper (Voron, RatRig, impresoras
+caseras…) o un firmware propio compatible con Moonraker. Introduce la dirección IP como siempre: si no responde ninguna
+Anycubic, Kobralink busca Moonraker en el puerto `7125`. Rellena **Puerto Moonraker** si escucha en otro puerto y
+**Clave API de Moonraker** si la autorización está activada.
+
+Funciona sin configurar nada: temperaturas, ventilador, velocidad (`M220`), movimientos y homing, pausa / reanudar /
+cancelar, subida e impresión, archivos de la impresora y miniaturas, exclusión de objetos (`EXCLUDE_OBJECT`), posición en
+directo, la primera webcam MJPEG declarada en Moonraker y el consumo de filamento (`print_stats.filament_used`): la bobina
+externa funciona con [Spoolman](/es/docs/integrations/spoolman), las bobinas locales y el coste de las impresiones. El
+volumen de impresión se lee de los límites de ejes de Klipper. Las capas solo se muestran si tu laminador llama a
+`SET_PRINT_STATS_INFO`.
+
+### Luz y opciones de impresión [#klipper-macros]
+
+Tu hardware está cableado en `printer.cfg`, así que Kobralink lo controla mediante macros con nombres fijos, que se leen
+de nuevo cada vez que Klipper se reinicia:
+
+- `KOBRALINK_LIGHT`: el botón de luz llama a `KOBRALINK_LIGHT ON=0|1 BRIGHTNESS=0-100`. Las variables `on` y `brightness`
+  devuelven el estado, incluso si la luz se cambia desde Mainsail o Fluidd. Sin esta macro, el botón de luz se oculta.
+- `KOBRALINK_PRINT_OPTIONS`: cada variable declarada entre `auto_leveling`, `vibration_compensation` y
+  `flow_calibration` muestra la opción correspondiente en el diálogo de impresión. Kobralink la pone a `1` o `0` justo
+  antes de iniciar; tu `PRINT_START` la lee.
+
+```ini
+[output_pin caselight]
+pin: PA8
+pwm: True
+
+[gcode_macro KOBRALINK_LIGHT]
+variable_on: 0
+variable_brightness: 0
+gcode:
+    {% set on = params.ON|default(1)|int %}
+    {% set b = params.BRIGHTNESS|default(100)|int %}
+    SET_PIN PIN=caselight VALUE={ (b / 100) if on else 0 }
+    SET_GCODE_VARIABLE MACRO=KOBRALINK_LIGHT VARIABLE=on VALUE={on}
+    SET_GCODE_VARIABLE MACRO=KOBRALINK_LIGHT VARIABLE=brightness VALUE={b}
+
+[gcode_macro KOBRALINK_PRINT_OPTIONS]
+variable_auto_leveling: 1
+gcode:
+
+[gcode_macro PRINT_START]
+gcode:
+    G28
+    {% if printer["gcode_macro KOBRALINK_PRINT_OPTIONS"].auto_leveling %}
+        BED_MESH_CALIBRATE
+    {% endif %}
+```
+
+
+Para una tira LED, sustituye `SET_PIN` por `SET_LED LED=caselight WHITE={b / 100}`. El ACE y su secador son hardware de
+Anycubic y quedan inactivos.
+
+Una impresora Marlin sin Klipper no expone ninguno de los protocolos que habla Kobralink: ponla bajo Klipper y Moonraker.
+
 ## Si no se encuentra la impresora
 
 | Mensaje | Qué hacer |

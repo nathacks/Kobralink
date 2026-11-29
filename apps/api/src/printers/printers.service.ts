@@ -1,14 +1,17 @@
 import { fetchPrinterCredentials } from '@kobralink/kobra-protocol';
 import {
     type AddPrinterInput,
+    DEFAULT_MOONRAKER_PORT,
     mergePatch,
     type Printer as PrinterDto,
+    type PrinterProtocol,
     type PrinterSettings,
     printerSettingsSchema,
     SECRET_MASK,
     type UpdatePrinterInput,
 } from '@kobralink/shared';
 import { ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { detectMoonraker } from '../bridge/moonraker-client';
 import type { BridgePrinterConfig } from '../bridge/printer-bridge';
 import { loadEnv } from '../config/env';
 import type { Printer } from '../generated/prisma/client';
@@ -16,6 +19,15 @@ import { m, protocolErrorMessage } from '../i18n/locale';
 import { PrismaService } from '../prisma/prisma.service';
 
 export const FIRST_MOONRAKER_PORT = 7125;
+
+type DetectedPrinter = Pick<
+    Printer,
+    'ip' | 'mqttPort' | 'username' | 'password' | 'deviceId' | 'modeId' | 'model' | 'protocol'
+> & { name: string; buildVolumeMm?: PrinterSettings['profile']['buildVolumeMm'] };
+
+function asProtocol(raw: string): PrinterProtocol {
+    return raw === 'moonraker' ? 'moonraker' : 'kobra';
+}
 
 @Injectable()
 export class PrintersService {
@@ -43,6 +55,7 @@ export class PrintersService {
             deviceId: p.deviceId,
             modeId: p.modeId,
             model: p.model,
+            protocol: asProtocol(p.protocol),
             httpPort: p.httpPort,
             settings: PrintersService.maskSecrets(PrintersService.parseSettings(p.settings)),
             maintenance: p.maintenance,
@@ -62,6 +75,7 @@ export class PrintersService {
             deviceId: p.deviceId,
             modeId: p.modeId,
             model: p.model,
+            protocol: asProtocol(p.protocol),
             httpPort: p.httpPort,
             settings: PrintersService.parseSettings(p.settings),
         };
@@ -99,31 +113,74 @@ export class PrintersService {
         }
     }
 
-    async add(input: AddPrinterInput): Promise<Printer> {
-        const creds = await this.credentials(input.ip);
+    private async kobra(ip: string): Promise<DetectedPrinter> {
+        const creds = await this.credentials(ip);
         if (!creds.username || !creds.password || !creds.deviceId) {
             throw new ConflictException(m.api_no_credentials());
         }
+        return {
+            name: creds.model || 'Anycubic Kobra',
+            ip: creds.printerIp || ip,
+            mqttPort: 9883,
+            username: creds.username,
+            password: creds.password,
+            deviceId: creds.deviceId,
+            modeId: creds.modeId,
+            model: creds.model,
+            protocol: 'kobra',
+        };
+    }
+
+    private async moonraker(ip: string, port = DEFAULT_MOONRAKER_PORT, apiKey = ''): Promise<DetectedPrinter> {
+        const info = await detectMoonraker({ host: ip, port, apiKey }).catch((e) => {
+            throw new ServiceUnavailableException(protocolErrorMessage(e));
+        });
+        return {
+            name: info.hostname || 'Klipper',
+            ip,
+            mqttPort: port,
+            username: '',
+            password: apiKey,
+            deviceId: `moonraker@${ip}:${port}`,
+            modeId: 'moonraker',
+            model: 'Klipper',
+            protocol: 'moonraker',
+            buildVolumeMm: info.buildVolumeMm,
+        };
+    }
+
+    private async detect(input: AddPrinterInput): Promise<DetectedPrinter> {
+        const moonraker = () => this.moonraker(input.ip, input.port, input.apiKey);
+        if (input.protocol === 'moonraker') return moonraker();
+        if (input.protocol === 'kobra') return this.kobra(input.ip);
+        try {
+            return await this.kobra(input.ip);
+        } catch (kobraError) {
+            if (kobraError instanceof ConflictException) throw kobraError;
+            return moonraker().catch((moonrakerError: Error) => {
+                throw new ServiceUnavailableException(
+                    m.api_printer_not_detected({
+                        kobra: (kobraError as Error).message,
+                        moonraker: moonrakerError.message,
+                    }),
+                );
+            });
+        }
+    }
+
+    async add(input: AddPrinterInput): Promise<Printer> {
+        const { name, buildVolumeMm, ...found } = await this.detect(input);
         const existing = await this.prisma.client.printer.findFirst({
-            where: { deviceId: creds.deviceId },
+            where: { deviceId: found.deviceId },
         });
         if (existing) throw new ConflictException(m.api_printer_exists({ name: existing.name }));
         const httpPort = input.httpPort ?? (await this.nextFreePort());
         this.refuseApiPort(httpPort);
         const clash = await this.prisma.client.printer.findUnique({ where: { httpPort } });
         if (clash) throw new ConflictException(m.api_port_in_use({ port: httpPort, name: clash.name }));
+        const settings = printerSettingsSchema.parse(buildVolumeMm ? { profile: { buildVolumeMm } } : {});
         return this.prisma.client.printer.create({
-            data: {
-                name: input.name?.trim() || creds.model || 'Anycubic Kobra',
-                ip: creds.printerIp || input.ip,
-                username: creds.username,
-                password: creds.password,
-                deviceId: creds.deviceId,
-                modeId: creds.modeId,
-                model: creds.model,
-                httpPort,
-                settings: JSON.stringify(printerSettingsSchema.parse({})),
-            },
+            data: { ...found, name: input.name?.trim() || name, httpPort, settings: JSON.stringify(settings) },
         });
     }
 
@@ -154,15 +211,18 @@ export class PrintersService {
 
     async refreshCredentials(id: string): Promise<Printer> {
         const current = await this.findOne(id);
-        const creds = await this.credentials(current.ip);
+        const found =
+            current.protocol === 'moonraker'
+                ? await this.moonraker(current.ip, current.mqttPort, current.password)
+                : await this.kobra(current.ip);
         return this.prisma.client.printer.update({
             where: { id },
             data: {
-                username: creds.username,
-                password: creds.password,
-                deviceId: creds.deviceId,
-                modeId: creds.modeId,
-                model: creds.model,
+                username: found.username,
+                password: found.password,
+                deviceId: found.deviceId,
+                modeId: found.modeId,
+                model: found.model,
             },
         });
     }

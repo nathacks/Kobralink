@@ -52,6 +52,14 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
 
 - Un `PrinterBridge` (`apps/api/src/bridge/printer-bridge.ts`) par imprimante : session MQTT,
   état live (`LiveState` de `@kobralink/shared`), poll loop, commandes. `BridgeRegistry` les instancie depuis la table `printer`.
+- `printer.protocol` = `kobra` (MQTT Anycubic) | `moonraker` (Klipper/DIY). Couche d'adaptation : `bridge/moonraker-client.ts`
+  (`MoonrakerClient`) a la même surface que `KobraMqttClient` et renvoie des payloads au format Kobra, donc `PrinterBridge`
+  ne change pas ; `createClient()` choisit le pilote. Pour Moonraker : `mqttPort` = port Moonraker, `password` = clé API,
+  `modeId` = `moonraker`, volume lu dans `toolhead.axis_*`. L'ajout tente Anycubic puis Moonraker (`PrintersService.detect`).
+  Matériel DIY via macros Klipper aux noms fixes (relues à chaque reconnexion, 503 Klippy = hors ligne) : `KOBRALINK_LIGHT`
+  (`ON`/`BRIGHTNESS`, variables `on`/`brightness`) et `KOBRALINK_PRINT_OPTIONS` (variables `auto_leveling`…, posées avant
+  `print/start`) → `features.light_support` / `*_support` (`hasLight`, `supportsPrintOption`). Bobine externe seule
+  (`multi_color_box: []`), consommation = `print_stats.filament_used` → `supplies_usage`.
 - Chaque imprimante a **sa propre application Nest** Moonraker sur `httpPort`
   (`moonraker.host.ts` → `MoonrakerAppModule.forPrinter`). Pas d'auth dessus, volontairement.
   `moonraker.service.ts` traduit `LiveState` en objets Klipper (`gcode_move.speed_factor` = mapping 1→0.5/2→1.0/3→1.3/4→1.5,

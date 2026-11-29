@@ -57,6 +57,58 @@ description: 创建管理员账号并添加第一台打印机。
 打开**打印机 → 添加打印机**并输入 IP 地址。每台打印机都有自己的 Moonraker 端口：`7125`、`7126` 等。请在路由器中为每台打印机
 设置固定 IP（DHCP 保留），让 Kobralink 总能找到它。
 
+## Klipper 与 DIY 打印机 [#klipper]
+
+任何提供 **Moonraker** API 的打印机都可以添加：Klipper 机器（Voron、RatRig、自制打印机……）或兼容 Moonraker 的自定义固件。
+照常输入 IP 地址：如果没有 Anycubic 打印机响应，Kobralink 会在 `7125` 端口查找 Moonraker。若端口不同，请填写
+**Moonraker 端口**；若启用了授权，请填写 **Moonraker API 密钥**。
+
+无需配置即可使用：温度、风扇、速度（`M220`）、移动与归零、暂停 / 继续 / 取消、上传并打印、打印机文件与缩略图、对象排除
+（`EXCLUDE_OBJECT`）、实时位置、Moonraker 中声明的第一个 MJPEG 摄像头，以及耗材用量（`print_stats.filament_used`）：
+外部料盘可配合 [Spoolman](/zh-cn/docs/integrations/spoolman)、本地料盘和打印成本使用。打印尺寸从 Klipper 的轴限位读取。
+只有切片软件调用 `SET_PRINT_STATS_INFO` 时才显示层数。
+
+### 灯光与打印选项 [#klipper-macros]
+
+你的硬件接线写在 `printer.cfg` 中，因此 Kobralink 通过固定名称的宏来控制它，每次 Klipper 重启后都会重新读取：
+
+- `KOBRALINK_LIGHT`：灯光按钮会调用 `KOBRALINK_LIGHT ON=0|1 BRIGHTNESS=0-100`。变量 `on` 和 `brightness` 回传状态，
+  即使在 Mainsail 或 Fluidd 中切换灯光也能同步。没有此宏时，灯光按钮会被隐藏。
+- `KOBRALINK_PRINT_OPTIONS`：在 `auto_leveling`、`vibration_compensation` 和 `flow_calibration` 中声明的每个变量，
+  都会在打印对话框中显示对应选项。Kobralink 会在开始打印前将其设为 `1` 或 `0`，由你的 `PRINT_START` 读取。
+
+```ini
+[output_pin caselight]
+pin: PA8
+pwm: True
+
+[gcode_macro KOBRALINK_LIGHT]
+variable_on: 0
+variable_brightness: 0
+gcode:
+    {% set on = params.ON|default(1)|int %}
+    {% set b = params.BRIGHTNESS|default(100)|int %}
+    SET_PIN PIN=caselight VALUE={ (b / 100) if on else 0 }
+    SET_GCODE_VARIABLE MACRO=KOBRALINK_LIGHT VARIABLE=on VALUE={on}
+    SET_GCODE_VARIABLE MACRO=KOBRALINK_LIGHT VARIABLE=brightness VALUE={b}
+
+[gcode_macro KOBRALINK_PRINT_OPTIONS]
+variable_auto_leveling: 1
+gcode:
+
+[gcode_macro PRINT_START]
+gcode:
+    G28
+    {% if printer["gcode_macro KOBRALINK_PRINT_OPTIONS"].auto_leveling %}
+        BED_MESH_CALIBRATE
+    {% endif %}
+```
+
+
+若使用 LED 灯带，请将 `SET_PIN` 替换为 `SET_LED LED=caselight WHITE={b / 100}`。ACE 及其烘干功能是 Anycubic 硬件，保持不可用。
+
+未运行 Klipper 的 Marlin 打印机不提供 Kobralink 使用的任何协议：请为其加装 Klipper 和 Moonraker。
+
 ## 找不到打印机时
 
 | 消息 | 怎么办 |

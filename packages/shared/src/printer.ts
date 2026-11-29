@@ -110,6 +110,10 @@ export const plugTestSchema = z.object({
 export type PlugTestInput = z.infer<typeof plugTestSchema>;
 export type PrinterSettings = z.infer<typeof printerSettingsSchema>;
 
+export const PRINTER_PROTOCOLS = ['kobra', 'moonraker'] as const;
+export type PrinterProtocol = (typeof PRINTER_PROTOCOLS)[number];
+export const DEFAULT_MOONRAKER_PORT = 7125;
+
 export const printerSchema = z.object({
     id: z.string(),
     name: z.string(),
@@ -119,6 +123,7 @@ export const printerSchema = z.object({
     deviceId: z.string(),
     modeId: z.string(),
     model: z.string(),
+    protocol: z.enum(PRINTER_PROTOCOLS),
     httpPort: z.number().int(),
     settings: printerSettingsSchema,
     maintenance: z.boolean().default(false),
@@ -139,6 +144,9 @@ export const addPrinterSchema = z.object({
     ip: ipv4,
     name: z.string().trim().min(1).max(64).optional(),
     httpPort: z.number().int().min(1024).max(65535).optional(),
+    protocol: z.enum(PRINTER_PROTOCOLS).optional(),
+    port: z.number().int().min(1).max(65535).optional(),
+    apiKey: z.string().trim().max(256).optional(),
 });
 export type AddPrinterInput = z.infer<typeof addPrinterSchema>;
 

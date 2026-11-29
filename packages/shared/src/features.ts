@@ -17,6 +17,10 @@ export function readFeatures(raw: unknown): PrinterFeatures | null {
     return features;
 }
 
+export function hasLight(features: PrinterFeatures | null | undefined): boolean {
+    return features?.light_support !== false;
+}
+
 export function supportsPrintOption(features: PrinterFeatures | null | undefined, option: PrintOption): boolean {
     if (!features) return true;
     return features[PRINT_OPTION_FEATURES[option]] === true;

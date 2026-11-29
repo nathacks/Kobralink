@@ -90,6 +90,7 @@ model Printer {
   deviceId              String
   modeId                String                 @default("20030")
   model                 String                 @default("Anycubic Kobra X")
+  protocol              String                 @default("kobra")
   httpPort              Int                    @unique
   settings              String                 @default("{}")
   awaitingBedClear      Boolean                @default(false)

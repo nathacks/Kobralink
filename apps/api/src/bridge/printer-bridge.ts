@@ -36,6 +36,7 @@ import {
     type PrinterFileDto,
     type PrinterFileListDto,
     type PrinterLiveState,
+    type PrinterProtocol,
     type PrinterSample,
     type PrinterSettings,
     type PrintOption,
@@ -65,6 +66,7 @@ import {
     slotActivityMap,
 } from './ams';
 import { CameraCache } from './camera';
+import { MoonrakerClient } from './moonraker-client';
 
 const MAX_SAMPLES = 120;
 const SAMPLE_INTERVAL_MS = 2000;
@@ -93,6 +95,7 @@ export interface BridgePrinterConfig {
     deviceId: string;
     modeId: string;
     model: string;
+    protocol: PrinterProtocol;
     httpPort: number;
     settings: PrinterSettings;
 }
@@ -157,7 +160,7 @@ export function moonrakerThumbnails(filename: string, b64: string) {
 }
 
 export class PrinterBridge extends EventEmitter<BridgeEvents> {
-    client: KobraMqttClient;
+    client: KobraMqttClient | MoonrakerClient;
     private readonly log: Logger;
     readonly camera: CameraCache;
     private readonly s: PrinterLiveState;
@@ -264,25 +267,34 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
         this.client = this.createClient();
     }
 
-    private createClient(): KobraMqttClient {
+    private createClient(): KobraMqttClient | MoonrakerClient {
         const c = this.config;
-        const client = new KobraMqttClient({
-            host: c.ip,
-            port: c.mqttPort,
-            username: c.username,
-            password: c.password,
-            modeId: c.modeId,
-            deviceId: c.deviceId,
-            cert: this.certs.cert,
-            key: this.certs.key,
-            clientId: `kobralink-${process.pid}-${randomBytes(3).toString('hex')}`,
-            logger: {
-                debug: (m) => this.log.debug(m),
-                info: (m) => this.log.log(m),
-                warn: (m) => this.log.warn(m),
-                error: (m) => this.log.error(m),
-            },
-        });
+        const logger = {
+            debug: (m: string) => this.log.debug(m),
+            info: (m: string) => this.log.log(m),
+            warn: (m: string) => this.log.warn(m),
+            error: (m: string) => this.log.error(m),
+        };
+        if (c.protocol === 'moonraker') {
+            return this.listen(new MoonrakerClient({ host: c.ip, port: c.mqttPort, apiKey: c.password }, logger));
+        }
+        return this.listen(
+            new KobraMqttClient({
+                host: c.ip,
+                port: c.mqttPort,
+                username: c.username,
+                password: c.password,
+                modeId: c.modeId,
+                deviceId: c.deviceId,
+                cert: this.certs.cert,
+                key: this.certs.key,
+                clientId: `kobralink-${process.pid}-${randomBytes(3).toString('hex')}`,
+                logger,
+            }),
+        );
+    }
+
+    private listen<T extends KobraMqttClient | MoonrakerClient>(client: T): T {
         client.on('report', (suffix, payload) => {
             try {
                 this.onReport(suffix, payload);
@@ -363,7 +375,8 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
             prev.username !== next.username ||
             prev.password !== next.password ||
             prev.deviceId !== next.deviceId ||
-            prev.modeId !== next.modeId;
+            prev.modeId !== next.modeId ||
+            prev.protocol !== next.protocol;
         if (reconnect) {
             const old = this.client;
             this.client = this.createClient();
@@ -423,7 +436,11 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
             sock.setTimeout(2000, () => finish(unreachable));
             sock.once('connect', () => finish(null));
             sock.on('error', (e: NodeJS.ErrnoException) =>
-                finish(e.code === 'ECONNREFUSED' ? { code: 'mqtt_refused', ip: this.config.ip } : unreachable),
+                finish(
+                    e.code === 'ECONNREFUSED' && this.config.protocol !== 'moonraker'
+                        ? { code: 'mqtt_refused', ip: this.config.ip }
+                        : unreachable,
+                ),
             );
         });
     }
@@ -1791,21 +1808,30 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
     }
 
     private async pushToPrinter(file: StoredFile, data: Buffer): Promise<void> {
+        this.log.log(`Uploading to the printer: ${file.filename} (${data.length} B)`);
+        const result = await this.uploadTo(file.filename, data);
+        this.log.log(`Upload OK: ${JSON.stringify(result)}`);
+        this.lastUpload = { filename: file.filename, url: '', md5: file.md5, size: file.sizeBytes };
+
+        if (this.s.printState !== 'printing' && this.s.printState !== 'paused') this.s.thumbnail = '';
+        this.client.requestFileDetails(file.filename);
+    }
+
+    private async uploadTo(filename: string, data: Buffer): Promise<unknown> {
+        if (this.client instanceof MoonrakerClient) {
+            return this.client.uploadFile(filename, data).catch((e) => {
+                throw new Error(protocolErrorMessage(e));
+            });
+        }
         if (!this.uploadUrl) {
             const info = await this.client.queryInfo();
             const url = info?.data?.urls?.fileUploadurl;
             if (!url) throw new BridgeRequestError(m.api_no_upload_url());
             this.uploadUrl = url;
         }
-        this.log.log(`Uploading to the printer: ${file.filename} (${data.length} B)`);
-        const result = await uploadGcode(this.config.ip, this.uploadUrl, file.filename, data).catch((e) => {
+        return uploadGcode(this.config.ip, this.uploadUrl, filename, data).catch((e) => {
             throw new Error(protocolErrorMessage(e));
         });
-        this.log.log(`Upload OK: ${JSON.stringify(result)}`);
-        this.lastUpload = { filename: file.filename, url: '', md5: file.md5, size: file.sizeBytes };
-
-        if (this.s.printState !== 'printing' && this.s.printState !== 'paused') this.s.thumbnail = '';
-        this.client.requestFileDetails(file.filename);
     }
 
     isHeldForDialog(fileId: string): boolean {

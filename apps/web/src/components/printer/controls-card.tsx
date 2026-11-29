@@ -1,4 +1,4 @@
-import { plugIsSet } from '@kobralink/shared';
+import { hasLight, plugIsSet } from '@kobralink/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     ArrowDown,
@@ -140,10 +140,11 @@ function AxesPad({ printerId }: { printerId: string }) {
 }
 
 function Toggles({ printerId }: { printerId: string }) {
-    const state = useLiveState(printerId, ({ connected, printState, lightOn, fanSpeed, printSpeedMode }) => ({
+    const state = useLiveState(printerId, ({ connected, printState, lightOn, fanSpeed, printSpeedMode, features }) => ({
         connected,
         printState,
         lightOn,
+        light: hasLight(features),
         fanSpeed,
         printSpeedMode,
     }));
@@ -180,25 +181,27 @@ function Toggles({ printerId }: { printerId: string }) {
 
     return (
         <div className="flex min-w-0 flex-col divide-y divide-border">
-            <Row
-                icon={state.lightOn ? <Lightbulb /> : <LightbulbOff />}
-                label={m.controls_light()}
-                status={state.lightOn ? m.controls_on() : m.controls_off()}
-                active={state.lightOn}
-                control={
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={state.lightOn ? 'default' : 'secondary'}
-                        aria-pressed={state.lightOn}
-                        disabled={offline || lightMut.isPending}
-                        onClick={() => lightMut.mutate(!state.lightOn)}
-                        className="rounded-full px-4"
-                    >
-                        {state.lightOn ? m.controls_light_turn_off() : m.controls_light_turn_on()}
-                    </Button>
-                }
-            />
+            {state.light && (
+                <Row
+                    icon={state.lightOn ? <Lightbulb /> : <LightbulbOff />}
+                    label={m.controls_light()}
+                    status={state.lightOn ? m.controls_on() : m.controls_off()}
+                    active={state.lightOn}
+                    control={
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={state.lightOn ? 'default' : 'secondary'}
+                            aria-pressed={state.lightOn}
+                            disabled={offline || lightMut.isPending}
+                            onClick={() => lightMut.mutate(!state.lightOn)}
+                            className="rounded-full px-4"
+                        >
+                            {state.lightOn ? m.controls_light_turn_off() : m.controls_light_turn_on()}
+                        </Button>
+                    }
+                />
+            )}
             {powerConfigured && (
                 <Row
                     icon={powerOn ? <PlugZap /> : <Plug />}
