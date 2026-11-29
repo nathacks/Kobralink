@@ -55,7 +55,7 @@ const file = {
     filaments: [{ slotIndex: 0, colorHex: '#F05A3C', material: 'PLA', isUsed: true }],
 } as unknown as GcodeFileDto;
 
-function setLive(x: number, printSlots: { filename: string; slots: number[] } | null = null) {
+function setLive(x: number, printSlots: { filename: string; slots: number[] } | null = null, loaded = 3) {
     printer.current = {
         modeId: '20028',
         settings: printerSettingsSchema.parse({}),
@@ -66,7 +66,7 @@ function setLive(x: number, printSlots: { filename: string; slots: number[] } | 
             position: { x, y: 0, z: 0.2 },
             printSlots,
             amsSlots: [slot(0, -1, 0, [20, 20, 20]), slot(3, 0, 0, [240, 90, 60])],
-            amsLoadedSlot: 3,
+            amsLoadedSlot: loaded,
             filamentMode: 'ace_hub',
             fanSpeed: 0,
         },
@@ -86,6 +86,14 @@ describe('GcodePreview colours', () => {
         setLive(4);
         setLive(6);
         await waitFor(() => expect(scene.palette).toEqual(['#f05a3c']));
+    });
+
+    it('keeps a learned slot when a filament change briefly reports another one', async () => {
+        render(<GcodePreview printerId="p" file={file} />);
+        for (const x of [1, 2, 3, 4, 5, 6]) setLive(x);
+        await waitFor(() => expect(scene.palette).toEqual(['#f05a3c']));
+        for (const x of [6, 6, 7, 8]) setLive(x, null, 0);
+        expect(scene.palette).toEqual(['#f05a3c']);
     });
 
     it('uses the slots Kobralink sent when it started the print', async () => {

@@ -244,7 +244,7 @@ export function track(
         return { ...prev, pending: best.s };
     }
     const was = prev?.pending ?? null;
-    const reach = MAX_SPEED_MM_S * Math.max(elapsed, MIN_REACH_MS / 1000);
+    const reach = (MAX_SPEED_MM_S * MIN_REACH_MS) / 1000;
     const again = was === null ? null : match(tp, xy, zc, layerAtS(tp, was), was - BACK_MM, was + reach, null);
     if (again) return { ...lost, s: again.s, dz: [z - all[layerAtS(tp, again.s)].z] };
     const pending = acquire(tp, xy, zc, hint);

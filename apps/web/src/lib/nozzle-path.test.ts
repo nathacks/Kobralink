@@ -159,6 +159,14 @@ describe('track', () => {
         expect(run(square, [...lost, [2, 0, 0.2, 6000, 0], [3, 0, 0.2, 6100, 0]])).toMatchObject({ s: 3, misses: 0 });
     });
 
+    it('does not jump to a later pass over the same spot after a long loss', () => {
+        const loop = gcode(layer(0.2, [0, 0, 10, 0], [10, 0, 10, 400], [10, 400, 10, 0], [10, 0, 0, 0]));
+        const samples: [number, number, number, number, number][] = [[1, 0, 0.2, 0, 0]];
+        for (let i = 1; i <= 60; i++) samples.push([100, 100, 0.2, i * 1000, 0]);
+        samples.push([10, 50, 0.2, 61000, 0], [3, 0, 0.2, 62000, 0]);
+        expect(run(loop, samples)).toMatchObject({ s: 1, pending: 3 });
+    });
+
     it('waits for a second sample before placing the nozzle the first time', () => {
         const tp = buildToolpath(square);
         const travel = track(tp, null, { x: 10, y: 6, z: 0.2 }, 0, 0);

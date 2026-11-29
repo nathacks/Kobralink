@@ -36,6 +36,8 @@ import { printersStore } from '@/stores/printers';
 
 const GcodeScene = lazy(() => import('./gcode-scene').then((mod) => ({ default: mod.GcodeScene })));
 
+const MIN_MOVE_MM = 1;
+
 export const PREVIEW_DIALOG_CLASS = 'max-h-[96svh] overflow-y-auto rounded-3xl sm:max-w-[min(96vw,1600px)]';
 
 export function GcodePreview({ printerId, file }: { printerId: string; file: GcodeFileDto }) {
@@ -77,21 +79,38 @@ export function GcodePreview({ printerId, file }: { printerId: string; file: Gco
     const printSlots = printingThis && live?.printSlots?.filename === file.filename ? live.printSlots.slots : null;
     const [learned, setLearned] = useState<Record<number, number>>({});
     const lastSeen = useRef('');
+    const lastXY = useRef<{ x: number; y: number } | null>(null);
+    const votes = useRef(new Map<string, number>());
     const position = printingThis ? live?.position : null;
     const loadedSlot = live?.amsLoadedSlot ?? -1;
 
     useEffect(() => {
-        if (!printingThis) setLearned({});
+        if (printingThis) return;
+        setLearned({});
+        votes.current.clear();
     }, [printingThis]);
 
     useEffect(() => {
         if (!data || !position || loadedSlot < 0) return;
+        const from = lastXY.current;
+        lastXY.current = position;
+        if (!from || Math.hypot(position.x - from.x, position.y - from.y) < MIN_MOVE_MM) {
+            lastSeen.current = '';
+            return;
+        }
         const tool = toolAt(data, position);
         const seen = `${tool}:${loadedSlot}`;
         const confirmed = lastSeen.current === seen;
         lastSeen.current = seen;
         if (tool === null || !confirmed) return;
-        setLearned((known) => (known[tool] === loadedSlot ? known : { ...known, [tool]: loadedSlot }));
+        const count = (votes.current.get(seen) ?? 0) + 1;
+        votes.current.set(seen, count);
+        setLearned((known) => {
+            const current = known[tool];
+            if (current === loadedSlot) return known;
+            if (current !== undefined && (votes.current.get(`${tool}:${current}`) ?? 0) > count) return known;
+            return { ...known, [tool]: loadedSlot };
+        });
     }, [data, position, loadedSlot]);
 
     const paletteKey = useMemo(() => {
