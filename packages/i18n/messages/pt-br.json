@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Verifique você mesmo se a mesa está vazia.",
     "profile_volume": "Volume de impressão (mm)",
     "profile_volume_hint": "Deixe vazio para usar as dimensões do modelo. Usado pela fila e pelo Moonraker.",
-    "profile_volume_hint_unknown": "Modelo desconhecido: informe a largura (X), a profundidade (Y) e a altura (Z) da mesa. Usado pela fila e pelo Moonraker."
+    "profile_volume_hint_unknown": "Modelo desconhecido: informe a largura (X), a profundidade (Y) e a altura (Z) da mesa. Usado pela fila e pelo Moonraker.",
+    "api_copies_unsupported": "Este G-code não permite imprimir várias cópias ao mesmo tempo.",
+    "api_copies_no_room": "Não há espaço suficiente na mesa para tantas cópias.",
+    "print_copies": "Quantidade",
+    "print_copies_max": "{max} no máx. na mesa",
+    "print_copies_no_labels": "O G-code precisa de objetos rotulados (opção “Rotular objetos” do fatiador).",
+    "print_copies_less": "Uma cópia a menos",
+    "print_copies_more": "Uma cópia a mais"
 }

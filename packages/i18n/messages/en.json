@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Check yourself that the bed is empty.",
     "profile_volume": "Build volume (mm)",
     "profile_volume_hint": "Leave empty to use the model's dimensions. Used by the queue and Moonraker.",
-    "profile_volume_hint_unknown": "Unknown model: enter the bed width (X), depth (Y) and height (Z). Used by the queue and Moonraker."
+    "profile_volume_hint_unknown": "Unknown model: enter the bed width (X), depth (Y) and height (Z). Used by the queue and Moonraker.",
+    "api_copies_unsupported": "This G-code cannot be printed several times at once.",
+    "api_copies_no_room": "Not enough room on the bed for that many copies.",
+    "print_copies": "Quantity",
+    "print_copies_max": "{max} max on the bed",
+    "print_copies_no_labels": "The G-code needs labelled objects (the slicer's “Label objects” option).",
+    "print_copies_less": "One copy less",
+    "print_copies_more": "One copy more"
 }

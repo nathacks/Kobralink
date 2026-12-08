@@ -1,8 +1,15 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { extractFilamentInfo, extractPrintTarget, parseGcodeMetadata } from '@kobralink/kobra-protocol';
-import type { GcodeFilament, GcodeFileDto, PrintJobDto, SpoolUsageEntry, UpdatePrintJobInput } from '@kobralink/shared';
+import { analyzeCopies, extractFilamentInfo, extractPrintTarget, parseGcodeMetadata } from '@kobralink/kobra-protocol';
+import type {
+    CopyInfo,
+    GcodeFilament,
+    GcodeFileDto,
+    PrintJobDto,
+    SpoolUsageEntry,
+    UpdatePrintJobInput,
+} from '@kobralink/shared';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { loadEnv } from '../config/env';
 import type { GcodeFile, PrintJob } from '../generated/prisma/client';
@@ -14,7 +21,7 @@ export interface StoredFile extends GcodeFileDto {
 
 const ALLOWED_EXT = ['.gcode', '.bgcode'];
 const MAX_NAME_BYTES = 200;
-export const META_VERSION = 2;
+export const META_VERSION = 3;
 
 @Injectable()
 export class GcodeService implements OnApplicationBootstrap {
@@ -68,7 +75,11 @@ export class GcodeService implements OnApplicationBootstrap {
             if (!data) continue;
             await this.prisma.client.gcodeFile.update({
                 where: { id: row.id },
-                data: { ...extractPrintTarget(data), metaVersion: META_VERSION },
+                data: {
+                    ...extractPrintTarget(data),
+                    copyInfo: JSON.stringify(analyzeCopies(data)),
+                    metaVersion: META_VERSION,
+                },
             });
             updated += 1;
         }
@@ -97,6 +108,7 @@ export class GcodeService implements OnApplicationBootstrap {
         const safe = GcodeService.safeName(filename);
         const md5 = createHash('md5').update(data).digest('hex');
         const meta = parseGcodeMetadata(data);
+        const copyInfo = JSON.stringify(analyzeCopies(data));
         const target = this.filePath(md5, safe);
         await fs.promises.writeFile(target, data);
 
@@ -116,6 +128,7 @@ export class GcodeService implements OnApplicationBootstrap {
                 objects: JSON.stringify(meta.objects),
                 webUnverified,
                 ...meta.target,
+                copyInfo,
                 metaVersion: META_VERSION,
             },
             update: {
@@ -372,6 +385,7 @@ export class GcodeService implements OnApplicationBootstrap {
             objects: parseList(row.objects),
             hasSvg: Boolean(row.svgImage),
             webUnverified: row.webUnverified,
+            copyInfo: parseCopyInfo(row.copyInfo),
             createdAt: row.createdAt.toISOString(),
             lastJob: lastJob
                 ? {
@@ -415,6 +429,14 @@ export function toJobDto(j: PrintJob, thumbnail: string | null = null): PrintJob
         energyKwh: j.energyKwh ?? null,
         cost: null,
     };
+}
+
+function parseCopyInfo(raw: string): CopyInfo | null {
+    try {
+        return raw ? (JSON.parse(raw) as CopyInfo) : null;
+    } catch {
+        return null;
+    }
 }
 
 function parseList(raw: string): string[] {

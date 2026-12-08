@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Prüfen Sie selbst, dass das Druckbett leer ist.",
     "profile_volume": "Bauraum (mm)",
     "profile_volume_hint": "Leer lassen, um die Maße des Modells zu verwenden. Wird von der Warteschlange und Moonraker genutzt.",
-    "profile_volume_hint_unknown": "Unbekanntes Modell: Breite (X), Tiefe (Y) und Höhe (Z) des Druckbetts angeben. Wird von der Warteschlange und Moonraker genutzt."
+    "profile_volume_hint_unknown": "Unbekanntes Modell: Breite (X), Tiefe (Y) und Höhe (Z) des Druckbetts angeben. Wird von der Warteschlange und Moonraker genutzt.",
+    "api_copies_unsupported": "Dieser G-Code kann nicht mehrfach gleichzeitig gedruckt werden.",
+    "api_copies_no_room": "Nicht genug Platz auf dem Druckbett für so viele Exemplare.",
+    "print_copies": "Anzahl",
+    "print_copies_max": "max. {max} auf dem Druckbett",
+    "print_copies_no_labels": "Der G-Code braucht beschriftete Objekte (Slicer-Option „Objekte beschriften“).",
+    "print_copies_less": "Ein Exemplar weniger",
+    "print_copies_more": "Ein Exemplar mehr"
 }

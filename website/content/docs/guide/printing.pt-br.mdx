@@ -31,6 +31,18 @@ As três opções de calibração só aparecem se a impressora informar que as s
 [configurações da impressora](/pt-br/docs/administration/printer-settings#printing). A janela salva as
 opções escolhidas ao iniciar como novos padrões, então elas continuam valendo para as próximas impressões.
 
+### Várias cópias
+
+**Quantidade** imprime a mesma peça várias vezes na mesa. O Kobralink coloca as cópias ao redor do original, com pelo
+menos 8 mm de distância e longe da torre de purga, e as mostra na pré-visualização com tempo, filamento e custo
+atualizados. Ao imprimir, gera um novo G-code chamado `… (x3).gcode` que imprime todas as cópias camada por camada, e o
+guarda com seus arquivos.
+
+- O G-code precisa ter marcadores de objetos (**Rotular objetos** no OrcaSlicer) e imprimir por camada. Caso contrário, a
+  quantidade fica em 1 e a janela explica o motivo.
+- O tempo é uma estimativa. A saia, se houver, fica só ao redor do original.
+- Cada cópia pode ser pulada separadamente durante a impressão.
+
 ## Durante a impressão
 
 A impressão começa depois da calibração; o cartão mostra a etapa atual (aquecimento, nivelamento, calibração de fluxo…). Você

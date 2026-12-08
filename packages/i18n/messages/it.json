@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Verifica di persona che il piano sia vuoto.",
     "profile_volume": "Volume di stampa (mm)",
     "profile_volume_hint": "Lascia vuoto per usare le dimensioni del modello. Usato dalla coda e da Moonraker.",
-    "profile_volume_hint_unknown": "Modello sconosciuto: indica larghezza (X), profondità (Y) e altezza (Z) del piano. Usato dalla coda e da Moonraker."
+    "profile_volume_hint_unknown": "Modello sconosciuto: indica larghezza (X), profondità (Y) e altezza (Z) del piano. Usato dalla coda e da Moonraker.",
+    "api_copies_unsupported": "Questo G-code non permette di stampare più copie insieme.",
+    "api_copies_no_room": "Spazio insufficiente sul piatto per così tante copie.",
+    "print_copies": "Quantità",
+    "print_copies_max": "{max} max sul piatto",
+    "print_copies_no_labels": "Il G-code deve avere oggetti etichettati (opzione «Etichetta oggetti» dello slicer).",
+    "print_copies_less": "Una copia in meno",
+    "print_copies_more": "Una copia in più"
 }

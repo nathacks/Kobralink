@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import net from 'node:net';
 import {
+    copyObjectName,
+    duplicateGcode,
     type KobraAxisData,
     type KobraFanData,
     type KobraFileData,
@@ -24,7 +26,9 @@ import {
     ACE_DRYING_ON,
     ACTIVE_PRINT_STATES,
     type AmsSlot,
+    buildVolumeFor,
     type ConnectionError,
+    copyOffsets,
     type FailureReason,
     type FilamentAssignment,
     type FilamentMode,
@@ -1847,8 +1851,20 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
     async printStoredFile(fileId: string, opts: StartPrintOptions): Promise<StoredFile> {
         this.ensureConnected();
         this.printHold = null;
-        const loaded = await this.gcode.readData(fileId);
-        if (!loaded) throw new BridgeRequestError(m.api_file_not_in_store());
+        const source = await this.gcode.readData(fileId);
+        if (!source) throw new BridgeRequestError(m.api_file_not_in_store());
+        const quantity = opts.quantity ?? 1;
+        const loaded = quantity > 1 ? await this.withCopies(source, quantity) : source;
+        if (quantity > 1) {
+            const excluded = opts.excludedObjects ?? [];
+            opts = {
+                ...opts,
+                excludedObjects: excluded.flatMap((n) => [
+                    n,
+                    ...Array.from({ length: quantity - 1 }, (_, k) => copyObjectName(n, k + 2)),
+                ]),
+            };
+        }
         if (!this.alreadyOnPrinter(loaded.file)) {
             await this.pushToPrinter(loaded.file, loaded.data);
             await this.startPrint(loaded.file, opts);
@@ -1862,6 +1878,21 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
             throw e;
         }
         return loaded.file;
+    }
+
+    private async withCopies(
+        source: { file: StoredFile; data: Buffer },
+        quantity: number,
+    ): Promise<{ file: StoredFile; data: Buffer }> {
+        const info = source.file.copyInfo;
+        if (!info || info.blocker) throw new BridgeRequestError(m.api_copies_unsupported());
+        const bed = info.bed ?? buildVolumeFor(this.config.modeId, this.config.settings.profile.buildVolumeMm);
+        const offsets = bed ? copyOffsets(info, bed, quantity) : null;
+        if (!offsets) throw new BridgeRequestError(m.api_copies_no_room());
+        const data = duplicateGcode(source.data, offsets);
+        const name = source.file.filename.replace(/(\.[^.]+)?$/, (ext) => ` (x${quantity})${ext}`);
+        this.log.log(`${quantity} copies of ${source.file.filename} → ${name} (${data.length} B)`);
+        return { file: await this.gcode.save(this.config.id, name, data), data };
     }
 
     private alreadyOnPrinter(file: StoredFile): boolean {
@@ -2021,6 +2052,7 @@ export interface StartPrintOptions {
     flowCalibration?: boolean;
     timelapse?: boolean;
     failureDetection?: boolean;
+    quantity?: number;
 }
 
 export class BridgeOfflineError extends Error {}

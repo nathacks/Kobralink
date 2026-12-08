@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "请亲自确认热床已清空。",
     "profile_volume": "打印尺寸（毫米）",
     "profile_volume_hint": "留空则使用该型号的尺寸。用于打印队列和 Moonraker。",
-    "profile_volume_hint_unknown": "未知型号：请填写热床的宽度 (X)、深度 (Y) 和高度 (Z)。用于打印队列和 Moonraker。"
+    "profile_volume_hint_unknown": "未知型号：请填写热床的宽度 (X)、深度 (Y) 和高度 (Z)。用于打印队列和 Moonraker。",
+    "api_copies_unsupported": "此 G-code 无法同时打印多份。",
+    "api_copies_no_room": "热床空间不足，放不下这么多份。",
+    "print_copies": "数量",
+    "print_copies_max": "热床最多 {max} 份",
+    "print_copies_no_labels": "G-code 需要带标签的对象（切片软件的“标记对象”选项）。",
+    "print_copies_less": "减少一份",
+    "print_copies_more": "增加一份"
 }

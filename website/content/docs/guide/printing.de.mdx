@@ -31,6 +31,18 @@ Die drei Kalibrierungsoptionen erscheinen nur, wenn der Drucker meldet, dass er 
 den [Druckereinstellungen](/de/docs/administration/printer-settings#printing). Der Dialog speichert die beim
 Start gewählten Optionen als neue Standardwerte, sodass sie für die nächsten Drucke erhalten bleiben.
 
+### Mehrere Exemplare
+
+**Anzahl** druckt dasselbe Teil mehrmals auf dem Druckbett. Kobralink platziert die Kopien um das Original, mit mindestens
+8 mm Abstand und fern vom Reinigungsturm, und zeigt sie in der Vorschau mit aktualisierter Zeit, Filamentmenge und Kosten.
+Beim Drucken schreibt es einen neuen G-Code namens `… (x3).gcode`, der alle Kopien Schicht für Schicht druckt, und legt
+ihn zu deinen Dateien.
+
+- Der G-Code muss Objektmarkierungen enthalten (**Objekte beschriften** in OrcaSlicer) und schichtweise drucken. Sonst
+  bleibt die Anzahl bei 1 und der Dialog nennt den Grund.
+- Die Zeit ist eine Schätzung. Ein eventueller Skirt bleibt nur um das Original.
+- Jede Kopie kann während des Drucks einzeln übersprungen werden.
+
 ## Während des Drucks
 
 Der Druck beginnt nach der Kalibrierung; die Karte nennt den aktuellen Schritt (Aufheizen, Nivellieren, Flusskalibrierung…).

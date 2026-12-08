@@ -32,7 +32,7 @@ function AutoHeight({ children }: { children: ReactNode }) {
             initial={false}
             animate={{ height }}
             transition={{ duration: reduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
+            className="overflow-clip"
         >
             <div ref={ref}>{children}</div>
         </motion.div>

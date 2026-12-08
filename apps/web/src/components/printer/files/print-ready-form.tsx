@@ -1,13 +1,17 @@
 import {
     type AmsSlot,
+    buildVolumeFor,
+    copyOffsets,
     type FilamentAssignment,
     type GcodeFilament,
     type GcodeFileDto,
     materialFamily,
+    maxCopies,
     type QueueTarget,
     type SlotFilamentInfo,
     slotUsableForPrint,
     supportsPrintOption,
+    withCopies,
 } from '@kobralink/shared';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -22,7 +26,9 @@ import {
     Grid3x3,
     Layers,
     ListPlus,
+    Minus,
     Play,
+    Plus,
     ScanEye,
     Scissors,
     TriangleAlert,
@@ -69,6 +75,7 @@ export interface PrintReadyResult {
     flowCalibration: boolean;
     timelapse: boolean;
     failureDetection: boolean;
+    quantity?: number;
 }
 
 export interface Channel {
@@ -187,7 +194,17 @@ export function PrintReadyForm({
     const [startAt, setStartAt] = useState<Date | null>(null);
     const [acceptShort, setAcceptShort] = useState(false);
     const [queueChoice, setQueueChoice] = useState('this');
+    const [quantity, setQuantity] = useState(1);
     const spoolOf = useSpoolLookup(printerId);
+    const printerBed = usePrinter(printerId, (p) => buildVolumeFor(p?.modeId, p?.settings.profile.buildVolumeMm));
+    const copyInfo = file.copyInfo;
+    const copyBed = copyInfo?.bed ?? printerBed;
+    const maxQuantity = maxCopies(copyInfo, copyBed);
+    const copies = useMemo(() => {
+        const offsets = copyInfo && copyBed ? copyOffsets(copyInfo, copyBed, quantity) : null;
+        return copyInfo?.bounds && offsets?.length ? { bounds: copyInfo.bounds, offsets } : undefined;
+    }, [copyInfo, copyBed, quantity]);
+    const shown = withCopies(file, quantity);
 
     useEffect(() => {
         setAssignments((cur) => {
@@ -206,7 +223,7 @@ export function PrintReadyForm({
     const canPrint = state.connected && state.printState !== 'printing' && state.printState !== 'paused';
     const mismatches = channels.filter((ch) => ch.isUsed && compatibleSlots(ch, usable).length === 0);
     const blocked = usable.length > 0 && mismatches.length > 0;
-    const usedG = new Map(file.filaments.map((f) => [f.slotIndex, f.usedG ?? null]));
+    const usedG = new Map(shown.filaments.map((f) => [f.slotIndex, f.usedG ?? null]));
     const checks = checkFilament(
         channels
             .filter((ch) => ch.isUsed)
@@ -220,7 +237,7 @@ export function PrintReadyForm({
     );
     const shortBlocked = anyShort(checks) && !acceptShort;
     const estimate = cost.estimate(
-        file,
+        shown,
         new Map(
             channels.map((ch) => [
                 ch.paintIndex,
@@ -246,6 +263,7 @@ export function PrintReadyForm({
         flowCalibration,
         timelapse,
         failureDetection,
+        ...(quantity > 1 ? { quantity } : {}),
     });
 
     const submit = (): PrintReadyResult => {
@@ -291,11 +309,12 @@ export function PrintReadyForm({
 
     return (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 py-2 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <div className="grid content-start gap-4">
+            <div className="grid content-start gap-4 md:sticky md:top-2 md:self-start">
                 <PrintPreview3D
                     printerId={printerId}
                     file={file}
                     tint={tint}
+                    copies={copies}
                     className="h-72 rounded-3xl md:h-[26rem]"
                 />
                 <div className="min-w-0 space-y-2.5 px-1">
@@ -305,10 +324,26 @@ export function PrintReadyForm({
                         </span>
                         {plate !== null && <Pill>{m.files_plate({ n: plate })}</Pill>}
                     </div>
+                    {copyInfo && (
+                        <QuantityRow
+                            value={quantity}
+                            max={maxQuantity}
+                            hint={
+                                copyInfo.blocker === 'no_objects'
+                                    ? m.print_copies_no_labels()
+                                    : copyInfo.blocker
+                                      ? m.api_copies_unsupported()
+                                      : maxQuantity > 1
+                                        ? m.print_copies_max({ max: maxQuantity })
+                                        : m.api_copies_no_room()
+                            }
+                            onChange={setQuantity}
+                        />
+                    )}
                     <div className="flex flex-wrap gap-2">
-                        {file.estPrintTimeSec > 0 && (
+                        {shown.estPrintTimeSec > 0 && (
                             <Pill>
-                                <Clock /> {formatDuration(file.estPrintTimeSec)}
+                                <Clock /> {formatDuration(shown.estPrintTimeSec)}
                             </Pill>
                         )}
                         {file.layerHeight > 0 && (
@@ -646,6 +681,80 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
             <h3 className="px-1 text-sm font-medium text-muted-foreground">{title}</h3>
             {children}
         </section>
+    );
+}
+
+function QuantityRow({
+    value,
+    max,
+    hint,
+    onChange,
+}: {
+    value: number;
+    max: number;
+    hint: string;
+    onChange: (value: number) => void;
+}) {
+    const [draft, setDraft] = useState(String(value));
+    useEffect(() => setDraft(String(value)), [value]);
+    const commit = (raw: string) => {
+        const n = Number.parseInt(raw, 10);
+        const next = Number.isFinite(n) ? Math.min(max, Math.max(1, n)) : value;
+        setDraft(String(next));
+        onChange(next);
+    };
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm font-medium">{m.print_copies()}</span>
+            <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="rounded-full"
+                    aria-label={m.print_copies_less()}
+                    disabled={value <= 1}
+                    onClick={() => onChange(value - 1)}
+                >
+                    <Minus />
+                </Button>
+                <input
+                    type="text"
+                    inputMode="numeric"
+                    aria-label={m.print_copies()}
+                    value={draft}
+                    onChange={(e) => {
+                        const next = e.target.value.replace(/\D/g, '').slice(0, 3);
+                        setDraft(next);
+                        const n = Number.parseInt(next, 10);
+                        if (n >= 1 && n <= max) onChange(n);
+                    }}
+                    onBlur={() => commit(draft)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            commit(draft);
+                        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            commit(String(value + (e.key === 'ArrowUp' ? 1 : -1)));
+                        }
+                    }}
+                    className="w-10 rounded-md bg-transparent text-center font-medium tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="rounded-full"
+                    aria-label={m.print_copies_more()}
+                    disabled={value >= max}
+                    onClick={() => onChange(value + 1)}
+                >
+                    <Plus />
+                </Button>
+            </div>
+            <span className="text-xs text-muted-foreground">{hint}</span>
+        </div>
     );
 }
 

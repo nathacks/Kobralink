@@ -208,6 +208,7 @@ model GcodeFile {
   extentX          Float?
   extentY          Float?
   maxZ             Float?
+  copyInfo         String           @default("")
   metaVersion      Int              @default(0)
   createdAt        DateTime         @default(now())
   jobs             PrintJob[]

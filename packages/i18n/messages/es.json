@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Comprueba tú mismo que la cama está vacía.",
     "profile_volume": "Volumen de impresión (mm)",
     "profile_volume_hint": "Déjalo vacío para usar las dimensiones del modelo. Lo usan la cola y Moonraker.",
-    "profile_volume_hint_unknown": "Modelo desconocido: indica el ancho (X), el fondo (Y) y la altura (Z) de la cama. Lo usan la cola y Moonraker."
+    "profile_volume_hint_unknown": "Modelo desconocido: indica el ancho (X), el fondo (Y) y la altura (Z) de la cama. Lo usan la cola y Moonraker.",
+    "api_copies_unsupported": "Este G-code no permite imprimir varias copias a la vez.",
+    "api_copies_no_room": "No hay espacio suficiente en la cama para tantas copias.",
+    "print_copies": "Cantidad",
+    "print_copies_max": "{max} máx. en la cama",
+    "print_copies_no_labels": "El G-code necesita objetos etiquetados (opción «Etiquetar objetos» del laminador).",
+    "print_copies_less": "Una copia menos",
+    "print_copies_more": "Una copia más"
 }

@@ -1526,5 +1526,12 @@
     "mcp_ask_bed": "Vérifiez vous-même que le plateau est vide.",
     "profile_volume": "Volume d'impression (mm)",
     "profile_volume_hint": "Laisser vide pour utiliser les dimensions du modèle. Sert à la file d'attente et à Moonraker.",
-    "profile_volume_hint_unknown": "Modèle inconnu : indiquez la largeur (X), la profondeur (Y) et la hauteur (Z) du plateau. Sert à la file d'attente et à Moonraker."
+    "profile_volume_hint_unknown": "Modèle inconnu : indiquez la largeur (X), la profondeur (Y) et la hauteur (Z) du plateau. Sert à la file d'attente et à Moonraker.",
+    "api_copies_unsupported": "Ce GCode ne permet pas d'imprimer plusieurs exemplaires.",
+    "api_copies_no_room": "Pas assez de place sur le plateau pour autant d'exemplaires.",
+    "print_copies": "Quantité",
+    "print_copies_max": "{max} max sur le plateau",
+    "print_copies_no_labels": "Il faut des objets étiquetés dans le GCode (option « Étiqueter les objets » du slicer).",
+    "print_copies_less": "Un exemplaire de moins",
+    "print_copies_more": "Un exemplaire de plus"
 }

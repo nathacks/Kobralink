@@ -1,9 +1,10 @@
-import { buildVolumeFor, type GcodeFileDto } from '@kobralink/shared';
-import { lazy, Suspense, useState } from 'react';
+import { buildVolumeFor, type CopyRect, type GcodeFileDto } from '@kobralink/shared';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { SceneOverlay } from '@/components/printer/files/gcode-preview';
 import type { SceneMode } from '@/components/printer/files/gcode-scene';
 import { useParsedGcode } from '@/hooks/use-parsed-gcode';
 import { usePrinter } from '@/hooks/use-printers';
+import { parsedWithCopies } from '@/lib/gcode-copies';
 import { m } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -14,13 +15,20 @@ export function PrintPreview3D({
     file,
     tint,
     className,
+    copies,
 }: {
     printerId: string;
     file: GcodeFileDto;
     tint?: string;
     className?: string;
+    copies?: { bounds: CopyRect; offsets: { dx: number; dy: number }[] };
 }) {
     const status = useParsedGcode(printerId, file);
+    const parsed = status.kind === 'ready' ? status.data : null;
+    const data = useMemo(
+        () => (parsed && copies ? parsedWithCopies(parsed, copies.bounds, copies.offsets) : parsed),
+        [parsed, copies],
+    );
     const plate = usePrinter(printerId, (p) => buildVolumeFor(p?.modeId, p?.settings.profile.buildVolumeMm));
     const [mode, setMode] = useState<SceneMode>('solid');
     const [pan, setPan] = useState(false);
@@ -31,12 +39,12 @@ export function PrintPreview3D({
 
     return (
         <div className={cn('relative overflow-hidden rounded-2xl bg-secondary', className)}>
-            {status.kind === 'ready' ? (
+            {data ? (
                 <>
                     <Suspense fallback={thumbnail}>
                         <GcodeScene
-                            data={status.data}
-                            shown={status.data.layers.length}
+                            data={data}
+                            shown={data.layers.length}
                             mode={mode}
                             pan={pan}
                             resetSignal={resetSignal}
@@ -61,7 +69,9 @@ export function PrintPreview3D({
                     <span className="absolute inset-x-0 bottom-3 text-center text-xs text-muted-foreground">
                         {status.kind === 'loading'
                             ? m.preview_parsing({ pct: Math.round(status.progress * 100) })
-                            : status.message}
+                            : status.kind === 'error'
+                              ? status.message
+                              : null}
                     </span>
                 </>
             )}

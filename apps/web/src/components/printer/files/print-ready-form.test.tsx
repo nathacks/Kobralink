@@ -132,6 +132,34 @@ describe('PrintReadyForm', () => {
             }),
         );
     });
+
+    it('takes a quantity typed on the keyboard, kept within what fits on the bed', async () => {
+        const onPrint = vi.fn().mockResolvedValue(undefined);
+        const copyable = {
+            ...file,
+            copyInfo: {
+                blocker: null,
+                bounds: { minX: 100, minY: 100, maxX: 120, maxY: 120 },
+                obstacles: [],
+                bed: { x: 260, y: 260 },
+                timeShare: 1,
+                segmentMm: [],
+            },
+        } as GcodeFileDto;
+        await renderWithProviders(<PrintReadyForm printerId="p1" file={copyable} onPrint={onPrint} />);
+        const input = screen.getByRole('textbox', { name: m.print_copies() }) as HTMLInputElement;
+        await userEvent.clear(input);
+        await userEvent.type(input, '12');
+        expect(screen.getByText(/15\s*h\s*48/)).toBeTruthy();
+        await userEvent.clear(input);
+        await userEvent.type(input, '999');
+        await userEvent.tab();
+        expect(input.value).toBe('50');
+        await userEvent.click(screen.getByRole('button', { name: m.print_copies_less() }));
+        expect(input.value).toBe('49');
+        await userEvent.click(screen.getByRole('button', { name: /^print$/i }));
+        expect(onPrint).toHaveBeenCalledWith(expect.objectContaining({ quantity: 49 }));
+    });
 });
 
 const pickDay = (d: Date) => document.querySelector(`[data-day="${d.toLocaleDateString()}"]`) as HTMLElement;

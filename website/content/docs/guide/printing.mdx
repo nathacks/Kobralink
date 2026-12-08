@@ -31,6 +31,17 @@ The three calibration options appear only when the printer reports that it suppo
 [printer settings](/en/docs/administration/printer-settings#printing). The dialog saves the options you
 launch with as the new defaults, so they stay set for the next prints.
 
+### Several copies
+
+**Quantity** prints the same part several times on the bed. Kobralink places the copies around the original, at least
+8 mm apart and away from the prime tower, and shows them in the preview with the updated time, filament and cost. When
+you print, it writes a new G-code named `… (x3).gcode` that prints every copy layer by layer, and keeps it with your files.
+
+- The G-code must contain object markers (**Label objects** in OrcaSlicer) and print by layer. Otherwise the quantity
+  stays at 1 and the dialog tells you why.
+- The time is an estimate. The skirt, if any, stays around the original only.
+- Each copy can be skipped on its own during the print.
+
 ## During a print
 
 The print starts after calibration; the card names the current step (heating, leveling, flow calibration…). You can

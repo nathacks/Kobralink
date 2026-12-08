@@ -1,0 +1,1 @@
+ALTER TABLE "gcode_file" ADD COLUMN "copyInfo" TEXT NOT NULL DEFAULT '';

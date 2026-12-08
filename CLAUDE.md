@@ -71,6 +71,11 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
   `automations`, `schedule`, `stats`, `metrics` (Prometheus, clé API usage `metrics` en Bearer), `system`, `users`, `settings`).
 - Live state UI : SSE `/api/v1/printers/:id/events` → `usePrinterEvents` écrit dans le cache Query ;
   `patchLiveState` fait l'optimistic update local avant confirmation MQTT.
+- Quantité (plusieurs exemplaires) : post-traitement du GCode, pas de slicer. `kobra-protocol/src/gcode-copies.ts` :
+  `analyzeCopies` (stocké dans `gcode_file.copyInfo` : blocage, emprise des objets, obstacles = tour/jupe, part du temps)
+  et `duplicateGcode` (copie chaque bloc `EXCLUDE_OBJECT_START/END` + brim décalé en XY, couche par couche, aller-retour levé,
+  noms `<objet>_<n>`, en-tête temps/filament réécrit). Placement `copyOffsets` (grille autour de l'original) et estimations
+  `withCopies` dans `shared/src/files.ts`. `printStoredFile` génère `… (xN).gcode` si `quantity > 1` (dialogue, file, programmation, MCP).
 - Macros = liste d'actions JSON (`macroActionSchema` dans `packages/shared/src/macros.ts`), pas du GCode ;
   exécutées par `macro.service.ts` via les méthodes du `PrinterBridge`.
 - Caméra : `bridge/camera.ts` (`CameraCache`) = un seul ffmpeg par imprimante (FLV → MJPEG résolution et fréquence natives),

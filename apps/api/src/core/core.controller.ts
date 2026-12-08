@@ -282,6 +282,7 @@ export class CoreController {
                 flowCalibration: body.flowCalibration,
                 timelapse: body.timelapse,
                 failureDetection: body.failureDetection,
+                quantity: body.quantity,
             }),
         );
     }

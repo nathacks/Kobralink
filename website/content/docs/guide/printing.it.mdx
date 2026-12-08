@@ -31,6 +31,18 @@ Le tre opzioni di calibrazione compaiono solo se la stampante dichiara di suppor
 [impostazioni della stampante](/it/docs/administration/printer-settings#printing). La finestra salva le
 opzioni scelte all'avvio come nuovi valori predefiniti, così restano impostate per le stampe successive.
 
+### Più copie
+
+**Quantità** stampa lo stesso pezzo più volte sul piatto. Kobralink posiziona le copie intorno all'originale, ad almeno
+8 mm di distanza e lontano dalla torre di spurgo, e le mostra nell'anteprima con tempo, filamento e costo aggiornati. Alla
+stampa scrive un nuovo G-code chiamato `… (x3).gcode` che stampa tutte le copie strato per strato, e lo conserva con i tuoi
+file.
+
+- Il G-code deve contenere i marcatori degli oggetti (**Etichetta oggetti** in OrcaSlicer) e stampare per strato.
+  Altrimenti la quantità resta 1 e la finestra spiega il motivo.
+- Il tempo è una stima. L'eventuale skirt resta solo intorno all'originale.
+- Ogni copia può essere saltata singolarmente durante la stampa.
+
 ## Durante la stampa
 
 La stampa inizia dopo la calibrazione; la scheda indica il passaggio in corso (riscaldamento, livellamento, calibrazione del

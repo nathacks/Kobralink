@@ -31,6 +31,18 @@ Les trois options de calibration n'apparaissent que si l'imprimante indique les 
 sont dans les [paramètres de l'imprimante](/fr/docs/administration/printer-settings#printing). La fenêtre enregistre les
 options choisies au lancement comme nouvelles valeurs par défaut : elles restent réglées pour les impressions suivantes.
 
+### Plusieurs exemplaires
+
+**Quantité** imprime la même pièce plusieurs fois sur le plateau. Kobralink place les copies autour de l'original, à
+8 mm d'écart au moins et loin de la tour de purge, et les montre dans l'aperçu avec le temps, le filament et le coût mis à
+jour. À l'impression, il écrit un nouveau GCode nommé `… (x3).gcode` qui imprime toutes les copies couche par couche, et le
+garde avec vos fichiers.
+
+- Le GCode doit contenir les marqueurs d'objets (**Étiqueter les objets** dans OrcaSlicer) et imprimer par couche. Sinon la
+  quantité reste à 1 et la fenêtre indique pourquoi.
+- Le temps est une estimation. La jupe, s'il y en a une, reste autour de l'original seulement.
+- Chaque copie peut être ignorée séparément pendant l'impression.
+
 ## Pendant une impression
 
 L'impression démarre après la calibration ; la carte nomme l'étape en cours (chauffe, nivellement, calibration du débit…).
