@@ -21,13 +21,6 @@ export function balance(base: Heights, cards: Heights[], current: Side[], pinned
     return gap(best) + MIN_GAIN < gap(current) ? best : current;
 }
 
-function naturalHeight(wrapper: HTMLElement): number {
-    wrapper.style.flexGrow = '0';
-    const { height } = wrapper.getBoundingClientRect();
-    wrapper.style.flexGrow = '';
-    return height;
-}
-
 export function BalancedColumns({
     left,
     right,
@@ -61,7 +54,7 @@ export function BalancedColumns({
             }
             const heights = sides.map((side, i): Heights => {
                 const card = cardRefs.current[i];
-                const height = card ? naturalHeight(card) : 0;
+                const height = card?.getBoundingClientRect().height ?? 0;
                 known.current[i] = { ...known.current[i], [side]: height };
                 const [own, other] = side === 'left' ? [a.width, b.width] : [b.width, a.width];
                 const guess = height * Math.min(1, own / other);
@@ -87,7 +80,7 @@ export function BalancedColumns({
                         ref={(el) => {
                             cardRefs.current[i] = el;
                         }}
-                        className="flex min-w-0 flex-col last:grow *:grow"
+                        className="flex min-w-0 flex-col"
                     >
                         {node}
                     </div>
