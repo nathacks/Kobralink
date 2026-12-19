@@ -1,6 +1,6 @@
 ---
 title: Notificaciones
-description: Discord, Telegram, ntfy, webhook, navegador y notificaciones push.
+description: Discord, Telegram, ntfy, Gotify, Pushover, Apprise, correo, webhook, navegador y notificaciones push.
 ---
 
 Configúralas en **Ajustes → Notificaciones** y luego usa **Enviar una prueba**.
@@ -12,13 +12,17 @@ Configúralas en **Ajustes → Notificaciones** y luego usa **Enviar una prueba*
 | Discord | La URL del webhook del canal |
 | Telegram | El token del bot y el ID del chat |
 | ntfy | La URL completa del tema, público o autoalojado |
+| Gotify | La URL del servidor y un token de aplicación |
+| Pushover | Su clave de usuario y un token de aplicación |
+| Apprise | La URL de notificación de un servidor [Apprise API](https://github.com/caronc/apprise-api) (`…/notify/<clave>`), que reenvía a unos cien servicios |
+| Correo | Servidor SMTP, puerto (465 = TLS; si no, STARTTLS), usuario, contraseña, remitente y destinatarios separados por comas. La contraseña no se vuelve a mostrar una vez guardada |
 | Webhook | Cualquier URL que acepte un `POST` JSON |
 | Navegador | Nada. Se muestran cuando la pestaña está en segundo plano |
 | Notificaciones push | Nada. Actívalas en cada dispositivo |
 
 ### Foto de la cámara
 
-Cuando una impresión termina, se cancela o se pausa, y cuando la IA detecta un fallo, Discord, Telegram y ntfy reciben
+Cuando una impresión termina, se cancela o se pausa, y cuando la IA detecta un fallo, Discord, Telegram, ntfy, Pushover, Apprise y el correo reciben
 también una imagen de la cámara de la impresora. Desactívala con **Adjuntar una foto de la cámara**. Si un canal rechaza la
 imagen (por ejemplo, un servidor ntfy sin adjuntos), el mensaje se envía sin ella. El webhook y el web push siguen solo en texto.
 

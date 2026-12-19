@@ -1,6 +1,6 @@
 ---
 title: Notifications
-description: Discord, Telegram, ntfy, webhook, browser and web push.
+description: Discord, Telegram, ntfy, Gotify, Pushover, Apprise, email, webhook, browser and web push.
 ---
 
 Set them up in **Settings → Notifications**, then use **Send a test**.
@@ -12,13 +12,17 @@ Set them up in **Settings → Notifications**, then use **Send a test**.
 | Discord | The channel webhook URL |
 | Telegram | The bot token and the chat ID |
 | ntfy | The full topic URL, public or self-hosted |
+| Gotify | The server URL and an application token |
+| Pushover | Your user key and an application token |
+| Apprise | The notify URL of an [Apprise API](https://github.com/caronc/apprise-api) server (`…/notify/<key>`), which relays to about a hundred services |
+| Email | SMTP server, port (465 = TLS, otherwise STARTTLS), username, password, sender and recipients separated by commas. The password is never shown again once saved |
 | Webhook | Any URL that accepts a JSON `POST` |
 | Browser | Nothing. Shown when the tab is in the background |
 | Web push | Nothing. Turn it on for each device |
 
 ### Camera photo
 
-When a print finishes, is cancelled or paused, and when the AI detects a failure, Discord, Telegram and ntfy also get a
+When a print finishes, is cancelled or paused, and when the AI detects a failure, Discord, Telegram, ntfy, Pushover, Apprise and email also get a
 picture from the printer camera. Turn it off with **Attach a camera photo**. If a channel refuses the picture (an ntfy
 server with attachments turned off, for example), the message is sent without it. The webhook and web push stay text only.
 

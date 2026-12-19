@@ -1,6 +1,6 @@
 ---
 title: 通知
-description: Discord、Telegram、ntfy、Webhook、浏览器和网页推送。
+description: Discord、Telegram、ntfy、Gotify、Pushover、Apprise、电子邮件、Webhook、浏览器和网页推送。
 ---
 
 在**设置 → 通知**中配置，然后使用**发送测试**。
@@ -12,13 +12,17 @@ description: Discord、Telegram、ntfy、Webhook、浏览器和网页推送。
 | Discord | 频道的 Webhook URL |
 | Telegram | 机器人令牌和聊天 ID |
 | ntfy | 完整的主题 URL，公共或自建服务器 |
+| Gotify | 服务器 URL 和应用令牌 |
+| Pushover | 你的用户密钥和应用令牌 |
+| Apprise | [Apprise API](https://github.com/caronc/apprise-api) 服务器的通知 URL（`…/notify/<key>`），可转发到约一百种服务 |
+| 电子邮件 | SMTP 服务器、端口（465 = TLS，否则 STARTTLS）、用户名、密码、发件人和以逗号分隔的收件人。密码保存后不再显示 |
 | Webhook | 任何接受 JSON `POST` 的 URL |
 | 浏览器 | 无。标签页在后台时显示 |
 | 网页推送 | 无。在每台设备上开启 |
 
 ### 摄像头照片
 
-打印完成、取消或暂停时，以及 AI 检测到失败时，Discord、Telegram 和 ntfy 还会收到一张打印机摄像头的画面。可通过
+打印完成、取消或暂停时，以及 AI 检测到失败时，Discord、Telegram、ntfy、Pushover、Apprise 和电子邮件还会收到一张打印机摄像头的画面。可通过
 **附带摄像头照片** 关闭。如果某个渠道拒绝图片（例如未开启附件的 ntfy 服务器），消息会不带图片发送。Webhook 和网页推送仍只发送文字。
 
 ### 网页推送

@@ -19,7 +19,26 @@ const schema = notificationSettingsSchema.required().extend({
     webhookUrl: optionalUrl,
     discordUrl: optionalUrl,
     ntfyUrl: optionalUrl,
+    gotifyUrl: optionalUrl,
+    appriseUrl: optionalUrl,
 });
+
+type TextField =
+    | 'webhookUrl'
+    | 'discordUrl'
+    | 'telegramToken'
+    | 'telegramChatId'
+    | 'ntfyUrl'
+    | 'gotifyUrl'
+    | 'gotifyToken'
+    | 'pushoverUser'
+    | 'pushoverToken'
+    | 'appriseUrl'
+    | 'smtpHost'
+    | 'smtpUser'
+    | 'smtpPassword'
+    | 'smtpFrom'
+    | 'smtpTo';
 
 const EVENT_LABELS: [keyof AppSettings['notifications']['events'], () => string][] = [
     ['printStarted', m.notif_ev_print_started],
@@ -98,17 +117,13 @@ export function NotificationsCard({ settings }: { settings: AppSettings }) {
                 .catch(() => undefined),
     });
     const changed = useSelector(form.store, (s) => !s.isDefaultValue);
-    const text = (
-        name: 'webhookUrl' | 'discordUrl' | 'telegramToken' | 'telegramChatId' | 'ntfyUrl',
-        label: string,
-        placeholder: string,
-        hint?: string,
-    ) => (
+    const text = (name: TextField, label: string, placeholder: string, hint?: string, type = 'text') => (
         <form.Field name={name}>
             {(field) => (
                 <Field label={label} htmlFor={field.name} hint={hint}>
                     <Input
                         id={field.name}
+                        type={type}
                         placeholder={placeholder}
                         value={field.state.value}
                         onBlur={field.handleBlur}
@@ -179,7 +194,45 @@ export function NotificationsCard({ settings }: { settings: AppSettings }) {
                 {text('telegramToken', m.notif_telegram_token(), '123456:ABC-DEF…')}
                 {text('telegramChatId', m.notif_telegram_chat(), '-1001234567890')}
             </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {text('gotifyUrl', 'Gotify', 'https://gotify.example.com', m.notif_gotify_hint())}
+                {text('gotifyToken', m.notif_gotify_token(), 'AbCdEf…')}
+                {text('pushoverUser', m.notif_pushover_user(), 'uQiRzpo4DXghDmr9QzzfQu27cmVRsG')}
+                {text('pushoverToken', m.notif_pushover_token(), 'azGDORePK8gMaC0QOYAMyEEuzJnyUi')}
+            </div>
+            {text('appriseUrl', 'Apprise', 'http://apprise:8000/notify/kobralink', m.notif_apprise_hint())}
             {text('webhookUrl', m.notif_webhook(), 'https://…', m.notif_webhook_hint())}
+            <div>
+                <div className="text-sm font-medium">{m.notif_email()}</div>
+                <p className="mb-2 text-xs text-muted-foreground">{m.notif_email_hint()}</p>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_8rem]">
+                    {text('smtpHost', m.notif_smtp_host(), 'smtp.example.com')}
+                    <form.Field name="smtpPort">
+                        {(field) => (
+                            <Field label={m.notif_smtp_port()} htmlFor={field.name}>
+                                <Input
+                                    id={field.name}
+                                    type="number"
+                                    min={1}
+                                    max={65535}
+                                    value={field.state.value}
+                                    onBlur={field.handleBlur}
+                                    onChange={(e) => field.handleChange(e.target.valueAsNumber)}
+                                    aria-invalid={fieldInvalid(field.state.meta)}
+                                    className="rounded-full px-4"
+                                />
+                                <FieldError meta={field.state.meta} />
+                            </Field>
+                        )}
+                    </form.Field>
+                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {text('smtpUser', m.notif_smtp_user(), 'kobralink@example.com')}
+                    {text('smtpPassword', m.notif_smtp_password(), '', undefined, 'password')}
+                    {text('smtpFrom', m.notif_smtp_from(), 'Kobralink <kobralink@example.com>')}
+                    {text('smtpTo', m.notif_smtp_to(), 'moi@example.com')}
+                </div>
+            </div>
             <form.Field name="snapshot">
                 {(field) => (
                     <SwitchRow label={m.notif_snapshot()} hint={m.notif_snapshot_hint()}>

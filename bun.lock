@@ -14,7 +14,7 @@
     },
     "apps/api": {
       "name": "@kobralink/api",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "dependencies": {
         "@better-auth/api-key": "^1.7.28",
         "@better-auth/mcp": "^1.7.28",
@@ -39,6 +39,7 @@
         "jpeg-js": "^0.4.4",
         "mqtt": "catalog:",
         "multer": "^2.0.2",
+        "nodemailer": "^10.6.8",
         "onnxruntime-node": "^1.29.0",
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.2",
@@ -52,6 +53,7 @@
         "@types/express": "^5.0.5",
         "@types/multer": "^2.0.0",
         "@types/node": "catalog:",
+        "@types/nodemailer": "^8.0.2",
         "@types/web-push": "^3.6.4",
         "@types/ws": "^8.18.1",
         "esbuild": "^0.25.12",
@@ -61,7 +63,7 @@
     },
     "apps/desktop": {
       "name": "@kobralink/desktop",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "dependencies": {
         "@kobralink/i18n": "workspace:*",
         "electron-updater": "^6.8.9",
@@ -77,7 +79,7 @@
     },
     "apps/web": {
       "name": "@kobralink/web",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "dependencies": {
         "@better-auth/api-key": "^1.7.28",
         "@fontsource-variable/outfit": "^5.3.0",
@@ -132,7 +134,7 @@
     },
     "packages/i18n": {
       "name": "@kobralink/i18n",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "devDependencies": {
         "@inlang/paraglide-js": "catalog:",
         "tsdown": "catalog:",
@@ -141,7 +143,7 @@
     },
     "packages/kobra-protocol": {
       "name": "@kobralink/kobra-protocol",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "dependencies": {
         "mqtt": "catalog:",
       },
@@ -153,7 +155,7 @@
     },
     "packages/shared": {
       "name": "@kobralink/shared",
-      "version": "1.0.2",
+      "version": "1.6.1",
       "dependencies": {
         "zod": "catalog:",
       },
@@ -928,6 +930,8 @@
     "@types/multer": ["@types/multer@2.2.0", "", { "dependencies": { "@types/express": "*" } }, "sha512-3U1troeqGV8Ntp7Q3klwf4zr23VEoqYVocYXaswm9+8z3O9UHDYAqLxjJ/h550iRADTjKdOdhhasXw6gD6kYtg=="],
 
     "@types/node": ["@types/node@24.13.4", "", { "dependencies": { "undici-types": "~7.18.0" } }, "sha512-YJ7EqCstVTzIr0fMr7qul/977en+pQHrfmuKIo6Zr9i75Be21dr3MovcfvGtyvi2HAUrRerWps5sMO9I7WaxDw=="],
+
+    "@types/nodemailer": ["@types/nodemailer@8.0.2", "", { "dependencies": { "@types/node": "*" } }, "sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA=="],
 
     "@types/offscreencanvas": ["@types/offscreencanvas@2019.7.3", "", {}, "sha512-ieXiYmgSRXUDeOntE1InxjWyvEelZGP63M+cGuquuRLuIKKT1osnkXjxev9B7d1nXSug5vpunx+gNlbVxMlC9A=="],
 
@@ -1876,6 +1880,8 @@
     "node-int64": ["node-int64@0.4.0", "", {}, "sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw=="],
 
     "node-releases": ["node-releases@2.0.55", "", {}, "sha512-mIrE/Cw9y+9Au6dS5vDKDhQza9YvG6w+ZrS6X+ZzA7yFW/soAeaups4Qzn1bL6g5FVy8WtP79+0j82oPIbqRjQ=="],
+
+    "nodemailer": ["nodemailer@10.6.8", "", {}, "sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A=="],
 
     "nopt": ["nopt@9.0.0", "", { "dependencies": { "abbrev": "^4.0.0" }, "bin": { "nopt": "bin/nopt.js" } }, "sha512-Zhq3a+yFKrYwSBluL4H9XP3m3y5uvQkB/09CwDruCiRmR/UJYnn9W4R48ry0uGC70aeTPKLynBtscP9efFFcPw=="],
 

@@ -1,6 +1,6 @@
 ---
 title: Benachrichtigungen
-description: Discord, Telegram, ntfy, Webhook, Browser und Web-Push.
+description: Discord, Telegram, ntfy, Gotify, Pushover, Apprise, E-Mail, Webhook, Browser und Web-Push.
 ---
 
 Richten Sie sie unter **Einstellungen → Benachrichtigungen** ein und nutzen Sie dann **Test senden**.
@@ -12,14 +12,18 @@ Richten Sie sie unter **Einstellungen → Benachrichtigungen** ein und nutzen Si
 | Discord | Die Webhook-URL des Kanals |
 | Telegram | Das Bot-Token und die Chat-ID |
 | ntfy | Die vollständige Topic-URL, öffentlich oder selbst gehostet |
+| Gotify | Die Server-URL und ein App-Token |
+| Pushover | Ihr Benutzerschlüssel und ein App-Token |
+| Apprise | Die Benachrichtigungs-URL eines [Apprise-API](https://github.com/caronc/apprise-api)-Servers (`…/notify/<key>`), der an rund hundert Dienste weiterleitet |
+| E-Mail | SMTP-Server, Port (465 = TLS, sonst STARTTLS), Benutzername, Passwort, Absender und durch Kommas getrennte Empfänger. Das Passwort wird nach dem Speichern nie wieder angezeigt |
 | Webhook | Jede URL, die ein JSON-`POST` annimmt |
 | Browser | Nichts. Angezeigt, wenn der Tab im Hintergrund ist |
 | Web-Push | Nichts. Auf jedem Gerät einschalten |
 
 ### Kamerafoto
 
-Wenn ein Druck fertig, abgebrochen oder pausiert ist und wenn die KI einen Fehler erkennt, erhalten Discord, Telegram und
-ntfy zusätzlich ein Bild der Druckerkamera. Abschalten mit **Kamerafoto anhängen**. Lehnt ein Kanal das Bild ab (zum
+Wenn ein Druck fertig, abgebrochen oder pausiert ist und wenn die KI einen Fehler erkennt, erhalten Discord, Telegram,
+ntfy, Pushover, Apprise und E-Mail zusätzlich ein Bild der Druckerkamera. Abschalten mit **Kamerafoto anhängen**. Lehnt ein Kanal das Bild ab (zum
 Beispiel ein ntfy-Server ohne Anhänge), wird die Nachricht ohne Bild gesendet. Webhook und Web-Push bleiben reiner Text.
 
 ### Web-Push

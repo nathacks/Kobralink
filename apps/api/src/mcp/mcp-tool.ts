@@ -62,6 +62,7 @@ const HIDDEN_KEYS = new Set([
     'password',
     'plugUsername',
     'plugPassword',
+    'smtpPassword',
     'plugHost',
     'deviceId',
     'taskId',

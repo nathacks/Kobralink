@@ -8,6 +8,7 @@ import {
     type PrinterLiveState,
 } from '@kobralink/shared';
 import { Injectable, Logger } from '@nestjs/common';
+import { createTransport } from 'nodemailer';
 import type { CameraCache } from '../bridge/camera';
 import type { BridgeDomainEvent, CommandRefused, PrinterBridge } from '../bridge/printer-bridge';
 import { m, printerErrorText, runWithLocale } from '../i18n/locale';
@@ -164,8 +165,11 @@ export class NotificationService extends EventEmitter<{
         const failed: { channel: string; error: string }[] = [];
         const tasks: [string, Promise<void>][] = [];
         const telegram = Boolean(cfg.telegramToken && cfg.telegramChatId);
+        const pushover = Boolean(cfg.pushoverUser && cfg.pushoverToken);
+        const email = Boolean(cfg.smtpHost && cfg.smtpTo);
+        const photoChannel = cfg.discordUrl || cfg.ntfyUrl || cfg.appriseUrl || telegram || pushover || email;
         const photo =
-            camera && cfg.snapshot && SNAPSHOT_EVENTS.has(event.type) && (cfg.discordUrl || cfg.ntfyUrl || telegram)
+            camera && cfg.snapshot && SNAPSHOT_EVENTS.has(event.type) && photoChannel
                 ? await grabSnapshot(camera)
                 : null;
         const withPhoto = (send: (p: Buffer | null) => Promise<void>) =>
@@ -179,6 +183,17 @@ export class NotificationService extends EventEmitter<{
             ]);
         }
         if (cfg.ntfyUrl) tasks.push(['ntfy', withPhoto((p) => this.sendNtfy(cfg.ntfyUrl, event, p))]);
+        if (cfg.gotifyUrl && cfg.gotifyToken) {
+            tasks.push(['gotify', this.sendGotify(cfg.gotifyUrl, cfg.gotifyToken, event)]);
+        }
+        if (pushover) {
+            tasks.push([
+                'pushover',
+                withPhoto((p) => this.sendPushover(cfg.pushoverUser, cfg.pushoverToken, event, p)),
+            ]);
+        }
+        if (cfg.appriseUrl) tasks.push(['apprise', withPhoto((p) => this.sendApprise(cfg.appriseUrl, event, p))]);
+        if (email) tasks.push(['email', withPhoto((p) => this.sendEmail(cfg, event, p))]);
         if (await this.webPush.hasSubscribers()) tasks.push(['push', this.webPush.send(event)]);
         await Promise.all(
             tasks.map(([channel, p]) =>
@@ -285,6 +300,73 @@ export class NotificationService extends EventEmitter<{
             'PUT',
         );
     }
+
+    private sendGotify(url: string, token: string, event: KobralinkEvent): Promise<void> {
+        return this.post(
+            `${url.replace(/\/+$/, '')}/message`,
+            {
+                title: event.title,
+                message: event.body,
+                priority: isAlert(event) ? 8 : 5,
+                ...(event.url ? { extras: { 'client::notification': { click: { url: event.url } } } } : {}),
+            },
+            { 'X-Gotify-Key': token },
+        );
+    }
+
+    private sendPushover(user: string, token: string, event: KobralinkEvent, photo: Buffer | null): Promise<void> {
+        const form = new FormData();
+        form.append('token', token);
+        form.append('user', user);
+        form.append('title', event.title);
+        form.append('message', event.body || event.title);
+        form.append('priority', isAlert(event) ? '1' : '0');
+        if (event.url) {
+            form.append('url', event.url);
+            form.append('url_title', this.openLabel());
+        }
+        if (photo) form.append('attachment', jpegBlob(photo), 'snapshot.jpg');
+        return this.post('https://api.pushover.net/1/messages.json', form);
+    }
+
+    private sendApprise(url: string, event: KobralinkEvent, photo: Buffer | null): Promise<void> {
+        const type = isAlert(event) ? 'failure' : event.type === 'print_finished' ? 'success' : 'info';
+        const body = event.url ? `${event.body}\n${event.url}` : event.body;
+        if (!photo) return this.post(url, { title: event.title, body, type });
+        const form = new FormData();
+        form.append('title', event.title);
+        form.append('body', body);
+        form.append('type', type);
+        form.append('attach', jpegBlob(photo), 'snapshot.jpg');
+        return this.post(url, form);
+    }
+
+    private async sendEmail(cfg: NotificationSettings, event: KobralinkEvent, photo: Buffer | null): Promise<void> {
+        const transport = createTransport({
+            host: cfg.smtpHost,
+            port: cfg.smtpPort,
+            secure: cfg.smtpPort === 465,
+            auth: cfg.smtpUser ? { user: cfg.smtpUser, pass: cfg.smtpPassword } : undefined,
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 15_000,
+        });
+        try {
+            await transport.sendMail({
+                from: cfg.smtpFrom || cfg.smtpUser,
+                to: cfg.smtpTo,
+                subject: event.title,
+                text: event.url ? `${event.body}\n\n${this.openLabel()} : ${event.url}` : event.body,
+                attachments: photo ? [{ filename: 'snapshot.jpg', content: photo, contentType: 'image/jpeg' }] : [],
+            });
+        } finally {
+            transport.close();
+        }
+    }
+}
+
+function isAlert(event: KobralinkEvent): boolean {
+    return event.type.startsWith('alert');
 }
 
 async function grabSnapshot(camera: CameraCache): Promise<Buffer | null> {

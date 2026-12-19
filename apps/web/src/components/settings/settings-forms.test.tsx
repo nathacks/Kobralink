@@ -248,6 +248,27 @@ describe('editing the new settings', () => {
         expect(payload.notifications.events.scheduledPrint).toBe(false);
     });
 
+    it('saves the Gotify and email channels', async () => {
+        await renderWithProviders(<NotificationsCard settings={stored} />);
+        await userEvent.type(screen.getByLabelText('Gotify'), 'https://gotify.test');
+        await userEvent.type(screen.getByLabelText(m.notif_gotify_token()), 'tok');
+        await userEvent.type(screen.getByLabelText(m.notif_smtp_host()), 'smtp.test');
+        const port = screen.getByLabelText(m.notif_smtp_port());
+        await userEvent.clear(port);
+        await userEvent.type(port, '465');
+        await userEvent.type(screen.getByLabelText(m.notif_smtp_to()), 'a@b.c');
+        expect(screen.getByLabelText(m.notif_smtp_password()).getAttribute('type')).toBe('password');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+        expect((mocks.save.mock.calls[0][0] as AppSettings).notifications).toMatchObject({
+            gotifyUrl: 'https://gotify.test',
+            gotifyToken: 'tok',
+            smtpHost: 'smtp.test',
+            smtpPort: 465,
+            smtpTo: 'a@b.c',
+        });
+    });
+
     it('turns the camera photo off for notifications', async () => {
         await renderWithProviders(<NotificationsCard settings={stored} />);
         expect(switchAfter(m.notif_snapshot()).getAttribute('aria-checked')).toBe('true');
