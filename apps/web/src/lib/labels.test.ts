@@ -7,7 +7,7 @@ describe('failureReasonLabel', () => {
     it('translates every reason and the special buckets', () => {
         const labels = FAILURE_REASONS.map(failureReasonLabel);
         expect(new Set(labels).size).toBe(FAILURE_REASONS.length);
-        for (const label of labels) expect(label.trim().length).toBeGreaterThan(0);
+        for (const [i, label] of labels.entries()) expect(label).not.toBe(FAILURE_REASONS[i]);
         expect(failureReasonLabel('spaghetti')).toBe(m.failure_reason_spaghetti());
         expect(failureReasonLabel('')).toBe(m.failure_reason_none());
         expect(failureReasonLabel('unlabeled')).toBe(m.failure_reason_none());

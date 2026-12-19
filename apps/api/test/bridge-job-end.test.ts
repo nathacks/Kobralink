@@ -54,7 +54,7 @@ function harness(open: { id: string; filename: string; pausedAt: Date | null } |
 const frame = Buffer.from('jpeg');
 
 describe('job end', () => {
-    it('closes a finished print as completed without any failure data', async () => {
+    it('closes a finished print as completed with the photo of the part and no failure data', async () => {
         const h = harness();
         await h.start();
         h.bridge.camera.latestJpeg = frame;
@@ -62,7 +62,7 @@ describe('job end', () => {
         await h.report({ state: 'finished', data: { filename: 'part.gcode' } });
         const [jobId, status, , , durationSec, failure] = h.last();
         expect([jobId, status, durationSec]).toEqual(['job-1', 'completed', 600]);
-        expect(failure).toEqual({ errorCode: 0, errorMsg: '', snapshot: null, pausedAt: null, failureReason: '' });
+        expect(failure).toEqual({ errorCode: 0, errorMsg: '', snapshot: frame, pausedAt: null, failureReason: '' });
         expect(h.jobs).toEqual([
             ['start', 'job-1', 'part.gcode', null],
             ['end', 'job-1', 'part.gcode', 'completed'],

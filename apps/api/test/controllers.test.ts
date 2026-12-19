@@ -54,9 +54,12 @@ describe('QueueController', () => {
             autoStartAt: null,
         });
         expect(await ctrl.bedClear('p1', {})).toEqual({ started: { id: 'q1' }, startsAt: null });
-        expect(queue.confirmBedClear).toHaveBeenCalledWith('p1', 'good');
-        await ctrl.bedClear('p1', { outcome: 'bad' });
-        expect(queue.confirmBedClear).toHaveBeenLastCalledWith('p1', 'bad');
+        expect(queue.confirmBedClear).toHaveBeenCalledWith('p1', 'good', false, {});
+        await ctrl.bedClear('p1', { outcome: 'bad', failureReason: 'clog', note: 'n' });
+        expect(queue.confirmBedClear).toHaveBeenLastCalledWith('p1', 'bad', false, {
+            failureReason: 'clog',
+            note: 'n',
+        });
     });
 
     it('cancels a pending automatic start and returns the status', async () => {

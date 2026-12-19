@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { m } from '@/lib/i18n';
+import { confirmationDialogStore } from '@/stores/confirmation-dialog';
 import { renderWithProviders } from '@/test/render';
 import { QueueCard } from './queue-card';
 
@@ -102,9 +103,11 @@ describe('QueueCard', () => {
         await renderWithProviders(<QueueCard printerId="p1" />);
         expect(await screen.findByText(m.queue_bed_waiting())).toBeTruthy();
         await userEvent.click(screen.getByRole('button', { name: new RegExp(m.queue_bed_good()) }));
-        expect(queue.bedClear).toHaveBeenCalledWith('p1', 'good');
+        expect(queue.bedClear).toHaveBeenCalledWith('p1', 'good', {});
+        const open = vi.spyOn(confirmationDialogStore.actions, 'openDialog').mockImplementation(() => undefined);
         await userEvent.click(screen.getByRole('button', { name: new RegExp(m.queue_bed_bad()) }));
-        expect(queue.bedClear).toHaveBeenLastCalledWith('p1', 'bad');
+        expect(open.mock.calls[0][0]).toMatchObject({ title: m.queue_bed_bad() });
+        open.mockRestore();
     });
 
     it('shows each item with its target and why it waits', async () => {

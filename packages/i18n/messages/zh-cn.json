@@ -440,6 +440,7 @@
     "files_badge_web": "网页",
     "files_upload_drop_zone": "将 GCode 文件拖放到此处或点击浏览",
     "history_empty": "没有打印记录。",
+    "history_details": "照片和备注",
     "history_edit_failure": "标记失败原因",
     "history_failure_reason": "原因",
     "history_failure_note": "备注",

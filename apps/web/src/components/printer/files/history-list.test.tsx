@@ -98,12 +98,25 @@ describe('HistoryList', () => {
         expect(screen.getAllByText(formatDuration(3600))).toHaveLength(2);
     });
 
-    it('labels only failed jobs', async () => {
+    it('labels failed jobs with their reason and offers photo and note on the others', async () => {
         await renderWithProviders(<HistoryList printerId="p1" jobs={[base, failed]} />);
         const label = screen.getByRole('button', { name: /support failed/ });
         expect(label.textContent).toContain(m.failure_reason_spaghetti());
         expect(label.querySelectorAll('svg')).toHaveLength(2);
-        expect(screen.getAllByRole('button')).toHaveLength(1);
+        const buttons = screen.getAllByRole('button');
+        expect(buttons).toHaveLength(2);
+        expect(buttons[0].textContent).toBe(m.history_details());
+    });
+
+    it('opens the photo and note dialog for a successful print', async () => {
+        const open = vi.spyOn(confirmationDialogStore.actions, 'openDialog').mockImplementation(() => undefined);
+        await renderWithProviders(<HistoryList printerId="p1" jobs={[{ ...base, hasSnapshot: true, note: 'nice' }]} />);
+        const chip = screen.getByRole('button');
+        expect(chip.textContent).toBe('nice');
+        expect(chip.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(m.history_snapshot());
+        await userEvent.click(chip);
+        expect(open.mock.calls[0][0]).toMatchObject({ title: m.history_details() });
+        open.mockRestore();
     });
 
     it('shows the energy measured for a print', async () => {

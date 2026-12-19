@@ -404,10 +404,11 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         printerId: string,
         outcome: 'good' | 'bad' = 'good',
         immediate = false,
+        detail: { failureReason?: string; note?: string } = {},
     ): Promise<BedClearResultDto> {
         const held = await this.setAwaiting(printerId, false);
         if (outcome === 'bad' && !held) return { started: null, startsAt: null };
-        if (outcome === 'bad') await this.reject(printerId);
+        if (outcome === 'bad') await this.reject(printerId, detail);
         this.emit('bed_cleared', printerId, outcome);
         const bridge = this.bridges.get(printerId);
         const w = this.watches.get(printerId);
@@ -420,7 +421,7 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         return { started: null, startsAt: new Date(this.scheduleStart(bridge, w)).toISOString() };
     }
 
-    private async reject(printerId: string): Promise<void> {
+    private async reject(printerId: string, detail: { failureReason?: string; note?: string }): Promise<void> {
         const job = await this.prisma.client.printJob.findFirst({
             where: { printerId, status: { not: 'printing' } },
             orderBy: { startedAt: 'desc' },
@@ -428,7 +429,11 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         if (!job) return;
         await this.prisma.client.printJob.update({
             where: { id: job.id },
-            data: { status: 'error', failureReason: job.failureReason || 'quality' },
+            data: {
+                status: 'error',
+                failureReason: detail.failureReason || job.failureReason || 'quality',
+                ...(detail.note ? { note: detail.note } : {}),
+            },
         });
         if (job.fileId) {
             await this.add(job.fileId, [], true, {}, { printerId, targetTags: [] }, false).catch(() => null);

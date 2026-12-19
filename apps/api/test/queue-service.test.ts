@@ -390,6 +390,18 @@ describe('bed clear', () => {
         }
     });
 
+    it('records the reason and the note given when the part is rejected', async () => {
+        attach('p1');
+        await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });
+        await seedJob(db.client, 'p1', { fileId: 'f3', filename: 'f3.gcode', startedAt: new Date() });
+        await svc.confirmBedClear('p1', 'bad', false, { failureReason: 'adhesion', note: 'corner lifted' });
+        const job = await db.client.printJob.findFirstOrThrow({
+            where: { printerId: 'p1', filename: 'f3.gcode' },
+            orderBy: { startedAt: 'desc' },
+        });
+        expect(job).toMatchObject({ status: 'error', failureReason: 'adhesion', note: 'corner lifted' });
+    });
+
     it('rejects a print once when the button is pressed twice', async () => {
         attach('p1');
         await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });

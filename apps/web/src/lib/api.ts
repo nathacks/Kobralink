@@ -9,6 +9,7 @@ import type {
     AutomationRuleDto,
     AutomationRuleInput,
     BackupInfoDto,
+    BedClearInput,
     BedClearResultDto,
     CompleteMaintenanceInput,
     CreateUserInput,
@@ -269,8 +270,8 @@ export const api = {
         status: (printerId: string) => request<QueueStatusDto>(`/api/v1/printers/${printerId}/queue/status`),
         cancelAutoStart: (printerId: string) =>
             request<QueueStatusDto>(`/api/v1/printers/${printerId}/queue/auto-start`, { method: 'DELETE' }),
-        bedClear: (printerId: string, outcome: 'good' | 'bad' = 'good') =>
-            request<BedClearResultDto>(`/api/v1/printers/${printerId}/queue/bed-clear`, json({ outcome })),
+        bedClear: (printerId: string, outcome: 'good' | 'bad' = 'good', detail: Omit<BedClearInput, 'outcome'> = {}) =>
+            request<BedClearResultDto>(`/api/v1/printers/${printerId}/queue/bed-clear`, json({ outcome, ...detail })),
         maintenance: (printerId: string, enabled: boolean) =>
             request<QueueStatusDto>(`/api/v1/printers/${printerId}/queue/maintenance`, json({ enabled })),
         add: (input: AddQueueItemInput) => request<QueueItemDto>('/api/v1/queue', json(input)),

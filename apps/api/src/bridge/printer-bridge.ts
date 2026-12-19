@@ -877,9 +877,7 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
         const reportedSec = this.jobPrinted ? printedSec || null : 0;
         this.jobPrinted = false;
         const snapshot =
-            status !== 'completed' &&
-            this.camera.latestJpeg &&
-            Date.now() - this.camera.latestJpegAt < SNAPSHOT_MAX_AGE_MS
+            this.camera.latestJpeg && Date.now() - this.camera.latestJpegAt < SNAPSHOT_MAX_AGE_MS
                 ? this.camera.latestJpeg
                 : null;
         const pausedAt = this.jobPausedAt;

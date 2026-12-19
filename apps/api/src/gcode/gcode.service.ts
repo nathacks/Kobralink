@@ -273,7 +273,7 @@ export class GcodeService implements OnApplicationBootstrap {
         const now = new Date();
         const wallSec = Math.max(0, Math.round((now.getTime() - job.startedAt.getTime()) / 1000));
         const durationSec = printDurationSec === null ? wallSec : Math.max(0, Math.round(printDurationSec));
-        const snapshot = status === 'completed' ? null : await this.saveSnapshot(jobId, failure.snapshot ?? null);
+        const snapshot = await this.saveSnapshot(jobId, failure.snapshot ?? null);
         await this.prisma.client.printJob.update({
             where: { id: jobId },
             data: {

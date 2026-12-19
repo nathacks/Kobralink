@@ -1,6 +1,6 @@
 import type { PrintJobDto } from '@kobralink/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Camera, Clock, Tag } from 'lucide-react';
+import { Box, Camera, Clock, NotebookPen, Tag } from 'lucide-react';
 import { parseFilename } from '@/lib/filename';
 import { formatDate, formatDuration, formatMoney } from '@/lib/format';
 import { m } from '@/lib/i18n';
@@ -77,16 +77,23 @@ function HistoryCard({
                     <Clock className="size-3.5" />
                     <span className="tabular-nums">{formatDuration(job.durationSec ?? 0)}</span>
                 </div>
-                {failed && (
+                {job.status !== 'printing' && (
                     <button
                         type="button"
                         onClick={onFailure}
                         className="inline-flex max-w-full items-center gap-1 self-start rounded-full bg-background/60 px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
                     >
-                        <Tag className="size-3 shrink-0" />
-                        <span className="shrink-0">{failureReasonLabel(job.failureReason)}</span>
-                        {job.hasSnapshot && <Camera className="size-3 shrink-0" />}
-                        {job.note ? <span className="truncate">· {job.note}</span> : null}
+                        {failed ? <Tag className="size-3 shrink-0" /> : <NotebookPen className="size-3 shrink-0" />}
+                        {failed && <span className="shrink-0">{failureReasonLabel(job.failureReason)}</span>}
+                        {job.hasSnapshot && <Camera className="size-3 shrink-0" aria-label={m.history_snapshot()} />}
+                        {job.note ? (
+                            <span className="truncate">
+                                {failed ? '· ' : ''}
+                                {job.note}
+                            </span>
+                        ) : (
+                            !failed && <span className="truncate">{m.history_details()}</span>
+                        )}
                     </button>
                 )}
                 {job.cost && (
@@ -115,7 +122,7 @@ export function HistoryList({
     if (!jobs.length) return <p className="text-sm text-muted-foreground">{m.history_empty()}</p>;
     const openFailure = (job: PrintJobDto) =>
         confirmationDialogStore.actions.openDialog({
-            title: m.history_edit_failure(),
+            title: job.status === 'completed' ? m.history_details() : m.history_edit_failure(),
             description: parseFilename(job.filename).name,
             content: <FailureDialog printerId={job.printerId || printerId} job={job} />,
         });

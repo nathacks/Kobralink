@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { materialFamily } from './filament';
-import { startPrintSchema } from './files';
+import { FAILURE_REASONS, startPrintSchema } from './files';
 import { printerTagSchema } from './printer';
 
 export const QUEUE_WAIT_REASONS = [
@@ -43,7 +43,11 @@ export type AddQueueItemInput = z.input<typeof addQueueItemSchema>;
 export const reorderQueueSchema = z.object({ ids: z.array(z.string().min(1)).max(500) });
 export type ReorderQueueInput = z.infer<typeof reorderQueueSchema>;
 
-export const bedClearSchema = z.object({ outcome: z.enum(['good', 'bad']).default('good') });
+export const bedClearSchema = z.object({
+    outcome: z.enum(['good', 'bad']).default('good'),
+    failureReason: z.union([z.literal(''), z.enum(FAILURE_REASONS)]).optional(),
+    note: z.string().trim().max(500).optional(),
+});
 export type BedClearInput = z.input<typeof bedClearSchema>;
 
 export const maintenanceModeSchema = z.object({ enabled: z.boolean() });

@@ -15,6 +15,54 @@ import { confirmationDialogStore } from '@/stores/confirmation-dialog';
 
 const NONE = '__none__';
 
+export function ReasonAndNote({
+    reason,
+    onReason,
+    note,
+    onNote,
+}: {
+    reason: FailureReason | '' | null;
+    onReason: (r: FailureReason | '') => void;
+    note: string;
+    onNote: (n: string) => void;
+}) {
+    return (
+        <>
+            {reason !== null && (
+                <div className="grid gap-2">
+                    <Label htmlFor="failure-reason">{m.history_failure_reason()}</Label>
+                    <Select
+                        value={reason === '' ? NONE : reason}
+                        onValueChange={(v) => onReason(v === NONE ? '' : (v as FailureReason))}
+                    >
+                        <SelectTrigger id="failure-reason" className="rounded-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={NONE}>{failureReasonLabel('')}</SelectItem>
+                            {FAILURE_REASONS.map((r) => (
+                                <SelectItem key={r} value={r}>
+                                    {failureReasonLabel(r)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+            <div className="grid gap-2">
+                <Label htmlFor="failure-note">{m.history_failure_note()}</Label>
+                <Input
+                    id="failure-note"
+                    value={note}
+                    maxLength={500}
+                    onChange={(e) => onNote(e.target.value)}
+                    className="rounded-full px-4"
+                />
+            </div>
+        </>
+    );
+}
+
 export function FailureDialog({ printerId, job }: { printerId: string; job: PrintJobDto }) {
     const qc = useQueryClient();
     const close = confirmationDialogStore.actions.closeDialog;
@@ -54,35 +102,12 @@ export function FailureDialog({ printerId, job }: { printerId: string; job: Prin
                 ) : (
                     <p className="text-xs text-muted-foreground">{m.history_no_snapshot()}</p>
                 )}
-                <div className="grid gap-2">
-                    <Label htmlFor="failure-reason">{m.history_failure_reason()}</Label>
-                    <Select
-                        value={reason === '' ? NONE : reason}
-                        onValueChange={(v) => setReason(v === NONE ? '' : (v as FailureReason))}
-                    >
-                        <SelectTrigger id="failure-reason" className="rounded-full">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value={NONE}>{failureReasonLabel('')}</SelectItem>
-                            {FAILURE_REASONS.map((r) => (
-                                <SelectItem key={r} value={r}>
-                                    {failureReasonLabel(r)}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="failure-note">{m.history_failure_note()}</Label>
-                    <Input
-                        id="failure-note"
-                        value={note}
-                        maxLength={500}
-                        onChange={(e) => setNote(e.target.value)}
-                        className="rounded-full px-4"
-                    />
-                </div>
+                <ReasonAndNote
+                    reason={job.status === 'completed' ? null : reason}
+                    onReason={setReason}
+                    note={note}
+                    onNote={setNote}
+                />
             </div>
             <DialogFooter className="gap-2">
                 <Button type="button" variant="ghost" className="rounded-full" onClick={close}>

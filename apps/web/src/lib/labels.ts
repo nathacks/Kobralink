@@ -108,6 +108,7 @@ export const FAILURE_REASON_LABEL: Record<string, () => string> = {
     layer_shift: m.failure_reason_layer_shift,
     power_loss: m.failure_reason_power_loss,
     user_cancel: m.failure_reason_user_cancel,
+    quality: m.failure_reason_quality,
     other: m.failure_reason_other,
 };
 

@@ -86,7 +86,10 @@ export class QueueController {
     @Post('printers/:id/queue/bed-clear')
     async bedClear(@Param('id') id: string, @Body(new ZodPipe(bedClearSchema)) body: BedClearInput) {
         try {
-            return await this.queue.confirmBedClear(id, body.outcome ?? 'good');
+            return await this.queue.confirmBedClear(id, body.outcome ?? 'good', false, {
+                failureReason: body.failureReason,
+                note: body.note,
+            });
         } catch (e) {
             throw badGateway(e);
         }

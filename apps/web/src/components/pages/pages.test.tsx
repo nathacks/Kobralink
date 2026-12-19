@@ -165,7 +165,7 @@ describe('QueuePage', () => {
         expect(screen.getByText(`Kobra 4 · ${m.queue_bed_waiting()}`)).toBeTruthy();
         expect(screen.queryByText(`Kobra X · ${m.queue_bed_waiting()}`)).toBeNull();
         await userEvent.click(screen.getByRole('button', { name: new RegExp(m.queue_bed_good()) }));
-        expect(queue.bedClear).toHaveBeenCalledWith('p1', 'good');
+        expect(queue.bedClear).toHaveBeenCalledWith('p1', 'good', {});
     });
 
     it('lists and removes the scheduled prints of every printer', async () => {

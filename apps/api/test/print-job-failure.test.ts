@@ -36,7 +36,7 @@ describe('finishJob', () => {
         expect(await svc.snapshotPath('p2', id)).toBeNull();
     });
 
-    it('drops the error and the frame of a completed job', async () => {
+    it('drops the error of a completed job but keeps the photo of the part', async () => {
         const id = await svc.startJob('p1', 'ok.gcode', null, 600);
         await svc.finishJob(id, 'completed', 0, [], 100, {
             errorCode: 5,
@@ -46,9 +46,9 @@ describe('finishJob', () => {
         const row = await db.client.printJob.findUniqueOrThrow({ where: { id } });
         expect(row.errorCode).toBe(0);
         expect(row.errorMsg).toBe('');
-        expect(row.snapshot).toBeNull();
+        expect(row.snapshot).toBe(`${id}.jpg`);
         expect(row.durationSec).toBe(100);
-        expect(await svc.snapshotPath('p1', id)).toBeNull();
+        expect(await svc.snapshotPath('p1', id)).toEndWith(`${id}.jpg`);
     });
 
     it('stores no snapshot when the frame is empty or missing', async () => {

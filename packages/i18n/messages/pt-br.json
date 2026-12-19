@@ -440,6 +440,7 @@
     "files_badge_web": "Web",
     "files_upload_drop_zone": "Solte seus arquivos GCode aqui ou clique para procurar",
     "history_empty": "Nenhuma impressão registrada.",
+    "history_details": "Foto e nota",
     "history_edit_failure": "Classificar a falha",
     "history_failure_reason": "Causa",
     "history_failure_note": "Observação",
