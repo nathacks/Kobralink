@@ -171,23 +171,14 @@
                 },
                 "colorMode": "background",
                 "graphMode": "none",
-                "textMode": "value_and_name",
+                "textMode": "name",
                 "justifyMode": "auto",
                 "orientation": "auto"
             },
             "fieldConfig": {
                 "defaults": {
                     "unit": "none",
-                    "mappings": [
-                        {
-                            "type": "value",
-                            "options": {
-                                "1": {
-                                    "text": "\u25cf"
-                                }
-                            }
-                        }
-                    ],
+                    "mappings": [],
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
