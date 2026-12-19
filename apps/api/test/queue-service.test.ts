@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { EventEmitter } from 'node:events';
-import type { SpoolmanSpool } from '@kobralink/shared';
+import { type AppSettings, appSettingsSchema, type SpoolmanSpool } from '@kobralink/shared';
 import { NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import type { PrinterBridge } from '../src/bridge/printer-bridge';
 import type { GcodeService } from '../src/gcode/gcode.service';
@@ -14,12 +14,14 @@ import {
     QueueService,
     type SlotFilament,
 } from '../src/queue/queue.service';
+import type { SettingsService } from '../src/settings/settings.service';
 import type { SpoolmanService } from '../src/spoolman/spoolman.service';
 import type { LocalSpoolService } from '../src/spools/local-spool.service';
 import { seedFile, seedJob, seedPrinter, type TestDb, testDb } from './helpers/db';
 
 let db: TestDb;
 let svc: QueueService;
+let appSettings: AppSettings = appSettingsSchema.parse({});
 const printStoredFile = mock(async () => ({}));
 const emitCustom = mock(() => undefined);
 let spools: SpoolmanSpool[] | null = null;
@@ -120,7 +122,9 @@ beforeAll(async () => {
     await file('f2', { printerModel: 'Anycubic Kobra S1' });
     await file('f3', { printerModel: '' });
     await file('f4', {}, [{ ...black, material: 'PLA', colorHex: '#FFFFFF' }]);
-    svc = new QueueService(db.prisma, gcode, { emitCustom } as unknown as NotificationService, spoolman, localSpools);
+    svc = new QueueService(db.prisma, gcode, { emitCustom } as unknown as NotificationService, spoolman, localSpools, {
+        get: () => appSettings,
+    } as unknown as SettingsService);
 });
 
 afterAll(() => db.close());
@@ -451,6 +455,38 @@ describe('bed clear', () => {
         await new Promise((r) => setTimeout(r, 1200));
         expect(printStoredFile).toHaveBeenCalledTimes(1);
         expect((await svc.status('p1')).autoStartAt).toBeNull();
+    });
+
+    it('waits for the off-peak slot before starting, and starts at once inside it', async () => {
+        const hm = (ms: number) => {
+            const d = new Date(ms);
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        };
+        const later = Math.ceil((Date.now() + 2 * 3600_000) / 60_000) * 60_000;
+        const slot = (start: number, end: number) => ({
+            days: [0, 1, 2, 3, 4, 5, 6],
+            start: hm(start),
+            end: hm(end),
+            pricePerKwh: 0.1,
+        });
+        appSettings = appSettingsSchema.parse({ costs: { offPeakSlots: [slot(later, later + 3600_000)] } });
+        try {
+            attach('p1', { queueAutoStart: true, queueOffPeakOnly: true });
+            await svc.add('f1', [], false, {}, { printerId: 'p1', targetTags: [] }, false);
+            expect(printStoredFile).not.toHaveBeenCalled();
+            expect((await svc.status('p1')).autoStartAt).toBe(new Date(later).toISOString());
+            await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });
+            const held = await svc.confirmBedClear('p1', 'good', true);
+            expect(held).toEqual({ started: null, startsAt: new Date(later).toISOString() });
+            svc.cancelAutoStart('p1');
+            appSettings = appSettingsSchema.parse({
+                costs: { offPeakSlots: [slot(Date.now() - 3600_000, Date.now() + 3600_000)] },
+            });
+            await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });
+            expect((await svc.confirmBedClear('p1', 'good', true)).started?.fileId).toBe('f1');
+        } finally {
+            appSettings = appSettingsSchema.parse({});
+        }
     });
 
     it('waits the configured time after the bed is confirmed, and the wait can be cancelled', async () => {

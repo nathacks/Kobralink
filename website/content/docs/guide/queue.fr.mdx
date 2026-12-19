@@ -80,3 +80,19 @@ automatique.
 
 Le **mode maintenance** sort une imprimante de la file jusqu'à ce que vous l'arrêtiez. Si le lancement automatique est actif,
 l'arrêter peut lancer le fichier suivant.
+
+## Heures creuses [#off-peak]
+
+Beaucoup de tarifs rendent l'électricité moins chère à certaines heures : heures creuses en France, fasce F1/F2/F3 en
+Italie, périodes horaires en Espagne, Economy 7 au Royaume-Uni, Tarifa Branca au Brésil, tarifs pointe/creux en Chine…
+
+1. Dans **Paramètres → Général → Coût des impressions**, ajoutez une **plage heures creuses** par période moins chère :
+   jours, début, fin et prix du kWh. Une plage peut passer minuit (22:00 → 06:00, la matinée appartient au jour où elle
+   a commencé). Hors plages, c'est le prix de l'électricité au-dessus. Les heures sont celles du serveur : réglez `TZ` dans Docker.
+2. Dans les réglages de chaque imprimante, activez **Démarrer uniquement en heures creuses**, à côté du démarrage automatique.
+
+Le démarrage automatique, déclencheur lumineux compris, attend alors la prochaine plage : le compte à rebours affiche
+l'heure de départ. Lancer le fichier suivant à la main reste possible à tout moment. Le coût de l'énergie de chaque
+impression suit les plages qu'elle a traversées, y compris quand les kWh sont mesurés par une prise connectée.
+
+Les tarifs par jour (jours rouges EDF Tempo) et les prix horaires du marché (Tibber, Octopus Agile) ne sont pas lus automatiquement.

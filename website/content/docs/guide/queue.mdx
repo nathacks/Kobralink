@@ -77,3 +77,19 @@ starts right away, without the countdown. Turning on the light trigger also turn
 ## Maintenance mode
 
 **Maintenance mode** takes a printer out of the queue until you end it. If automatic start is on, ending it may start the next file.
+
+## Off-peak hours [#off-peak]
+
+Many tariffs make electricity cheaper at some hours: off-peak and peak hours in France, the F1/F2/F3 bands in Italy, the
+time periods in Spain, Economy 7 in the UK, the Tarifa Branca in Brazil, peak and valley prices in China…
+
+1. In **Settings → General → Print costs**, add one **off-peak slot** per cheaper period: days, start, end and price per
+   kWh. A slot can cross midnight (22:00 → 06:00, the morning belongs to the day it started). Outside the slots, the
+   electricity price above applies. Times are the server's: set `TZ` in Docker.
+2. In the settings of each printer, turn on **Start only during off-peak hours** next to the automatic start.
+
+The automatic start, the light trigger included, then waits for the next slot: the countdown shows the start time. Starting
+the next file by hand still works at any time. The energy cost of every print follows the slots it ran through, also when
+the kWh are measured by a smart plug.
+
+Day-based tariffs (EDF Tempo red days) and hourly market prices (Tibber, Octopus Agile) are not read automatically.

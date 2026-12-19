@@ -80,3 +80,19 @@ Datei startet sofort, ohne Countdown. Das Einschalten des Licht-Auslösers schal
 
 Der **Wartungsmodus** nimmt einen Drucker aus der Warteschlange, bis Sie ihn beenden. Ist der automatische Start an, kann das
 Beenden die nächste Datei starten.
+
+## Nebenzeit [#off-peak]
+
+Viele Tarife machen Strom zu bestimmten Zeiten günstiger: Haupt- und Nebenzeit (HT/NT), dynamische Tarife in Deutschland,
+die Bänder F1/F2/F3 in Italien, Zeitperioden in Spanien, Economy 7 in Großbritannien, Tarifa Branca in Brasilien…
+
+1. Fügen Sie unter **Einstellungen → Allgemein → Druckkosten** pro günstigerem Zeitraum ein **Nebenzeit-Fenster** hinzu:
+   Tage, Beginn, Ende und Preis pro kWh. Ein Fenster kann über Mitternacht gehen (22:00 → 06:00, der Morgen gehört zum
+   Starttag). Außerhalb gilt der Strompreis oben. Es zählt die Serverzeit: in Docker `TZ` setzen.
+2. Schalten Sie in den Einstellungen jedes Druckers **Nur in der Nebenzeit starten** neben dem automatischen Start ein.
+
+Der automatische Start, auch per Licht, wartet dann auf das nächste Fenster: der Countdown zeigt die Startzeit. Die
+nächste Datei manuell zu starten bleibt jederzeit möglich. Die Energiekosten jedes Drucks folgen den Fenstern, die er
+durchlaufen hat, auch wenn die kWh von einer smarten Steckdose gemessen werden.
+
+Stündliche Börsenpreise (Tibber, Octopus Agile) und tagesbasierte Tarife werden nicht automatisch gelesen.

@@ -50,6 +50,7 @@ const GROUPS: SettingGroup[] = [
         items: [
             [m.settings_energy_price, m.settings_energy_price_hint],
             [m.settings_printer_power, m.settings_printer_power_hint],
+            [m.settings_off_peak, m.settings_off_peak_hint],
         ],
     },
     {
@@ -255,6 +256,7 @@ const GROUPS: SettingGroup[] = [
             [m.settings_queue_auto_start, m.settings_queue_auto_start_hint],
             [m.settings_queue_bed_clear, m.settings_queue_bed_clear_hint],
             [m.settings_queue_delay, m.settings_queue_delay_hint],
+            [m.settings_queue_off_peak, m.settings_queue_off_peak_hint],
             [m.settings_light_trigger, m.settings_light_trigger_hint],
             [m.settings_delete_after_print, m.settings_delete_after_print_hint],
             [m.settings_poll_interval, m.settings_poll_interval_hint],

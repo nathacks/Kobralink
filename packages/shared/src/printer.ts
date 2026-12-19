@@ -68,6 +68,7 @@ export const printerSettingsSchema = z.object({
     queueAutoStart: z.boolean().default(false),
     queueBedClearConfirm: z.boolean().default(true),
     queueAutoStartDelaySec: z.number().int().min(0).max(3600).default(15),
+    queueOffPeakOnly: z.boolean().default(false),
     failureDetection: z.boolean().default(true),
     lightTrigger: z.boolean().default(false),
     energySensor: z.union([z.literal(''), z.string().trim().regex(ENERGY_SENSOR_PATTERN)]).default(''),

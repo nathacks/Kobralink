@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { homeAssistantApiSettingsSchema } from './home-assistant';
 import { mcpModeSchema } from './mcp';
 import { patchSchema } from './patch';
+import { tariffSlotSchema } from './tariff';
 
 export const notificationEventsSchema = z.object({
     printStarted: z.boolean().default(false),
@@ -82,6 +83,7 @@ export const DEFAULT_DRY_PRESETS: AceDryPreset[] = [
 export const costSettingsSchema = z.object({
     energyPricePerKwh: z.number().min(0).max(100).default(0),
     printerPowerW: z.number().min(0).max(5000).default(0),
+    offPeakSlots: z.array(tariffSlotSchema).max(24).default([]),
 });
 export type CostSettings = z.infer<typeof costSettingsSchema>;
 

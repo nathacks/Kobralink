@@ -3,6 +3,7 @@ import { Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { formatDate } from '@/lib/format';
 import { m } from '@/lib/i18n';
 
 export function secondsLeft(startsAt: string, now = Date.now()): number {
@@ -38,7 +39,7 @@ export function AutoStartCountdown({
         mutationFn: () => api.queue.cancelAutoStart(printerId),
         onSuccess: (status) => qc.setQueryData(['printers', printerId, 'queue-status'], status),
     });
-    const text = m.queue_starts_in({ seconds: left });
+    const text = left > 3600 ? m.queue_starts_at({ date: formatDate(startsAt) }) : m.queue_starts_in({ seconds: left });
     return (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl bg-primary/15 px-4 py-3 text-sm">
             <Timer className="size-4 shrink-0 text-primary-strong" />

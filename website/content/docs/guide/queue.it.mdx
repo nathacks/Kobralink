@@ -79,3 +79,20 @@ file successivo parte subito, senza conto alla rovescia. Attivare l'attivatore l
 
 La **modalità manutenzione** toglie una stampante dalla coda finché non la termini. Se l'avvio automatico è attivo, terminarla
 può avviare il file successivo.
+
+## Ore fuori punta [#off-peak]
+
+Molte tariffe rendono l'elettricità più economica in certe ore: fasce F1/F2/F3 in Italia, ore piene/vuote in Francia,
+periodi orari in Spagna, Economy 7 nel Regno Unito, Tarifa Branca in Brasile…
+
+1. In **Impostazioni → Generale → Costo delle stampe**, aggiungete una **fascia fuori punta** per ogni periodo più
+   economico (per esempio F2 e F3): giorni, inizio, fine e prezzo del kWh. Una fascia può superare la mezzanotte
+   (22:00 → 06:00, la mattina appartiene al giorno di inizio). Fuori dalle fasce vale il prezzo dell'elettricità sopra.
+   Conta l'ora del server: impostate `TZ` in Docker.
+2. Nelle impostazioni di ogni stampante, attivate **Avvia solo nelle ore fuori punta**, accanto all'avvio automatico.
+
+L'avvio automatico, anche con la luce, attende allora la fascia successiva: il conto alla rovescia mostra l'ora di
+partenza. Avviare a mano il file successivo resta sempre possibile. Il costo dell'energia di ogni stampa segue le fasce
+attraversate, anche quando i kWh sono misurati da una presa smart.
+
+I prezzi orari di mercato (PUN, Tibber, Octopus Agile) e le tariffe a giorni non vengono letti automaticamente.

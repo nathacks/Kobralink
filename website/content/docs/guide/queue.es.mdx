@@ -79,3 +79,19 @@ siguiente archivo empieza enseguida, sin cuenta atrás. Activar el disparador de
 
 El **modo mantenimiento** saca una impresora de la cola hasta que lo termines. Si el inicio automático está activo, terminarlo
 puede iniciar el siguiente archivo.
+
+## Horas valle [#off-peak]
+
+Muchas tarifas abaratan la electricidad a ciertas horas: periodos punta, llano y valle en España, horas valle en Francia,
+fasce F1/F2/F3 en Italia, Economy 7 en Reino Unido, Tarifa Branca en Brasil…
+
+1. En **Ajustes → General → Coste de las impresiones**, añada una **franja valle** por periodo más barato: días, inicio,
+   fin y precio del kWh. Una franja puede pasar la medianoche (22:00 → 06:00, la mañana pertenece al día en que empezó).
+   Fuera de las franjas se aplica el precio de la electricidad de arriba. Se usa la hora del servidor: defina `TZ` en Docker.
+2. En los ajustes de cada impresora, active **Iniciar solo en horas valle**, junto al inicio automático.
+
+El inicio automático, también con la luz, espera entonces a la siguiente franja: la cuenta atrás muestra la hora de
+inicio. Lanzar el siguiente archivo a mano sigue siendo posible en cualquier momento. El coste de la energía de cada
+impresión sigue las franjas que ha atravesado, también cuando los kWh los mide un enchufe inteligente.
+
+Los precios horarios del mercado (PVPC, Tibber, Octopus Agile) y las tarifas por días no se leen automáticamente.

@@ -1,5 +1,5 @@
 import { type AppSettings, appSettingsSchema, printerSettingsSchema } from '@kobralink/shared';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -227,7 +227,27 @@ describe('editing the new settings', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
         await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
         expect(mocks.save.mock.calls[0][0]).toEqual({
-            costs: { energyPricePerKwh: 0.5, printerPowerW: 150 },
+            costs: { energyPricePerKwh: 0.5, printerPowerW: 150, offPeakSlots: [] },
+        });
+    });
+
+    it('adds an off-peak slot at the current price and edits its days, hours and price', async () => {
+        await renderWithProviders(<CostsCard settings={stored} />);
+        await userEvent.click(screen.getByRole('button', { name: m.settings_off_peak_add() }));
+        const sunday = screen.getAllByRole('button', { pressed: true }).at(-1) as HTMLElement;
+        await userEvent.click(sunday);
+        fireEvent.change(screen.getByLabelText(m.settings_off_peak_start()), { target: { value: '23:30' } });
+        const price = screen.getByLabelText(m.settings_off_peak_price());
+        await userEvent.clear(price);
+        await userEvent.type(price, '0.18');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+        expect(mocks.save.mock.calls[0][0]).toEqual({
+            costs: {
+                energyPricePerKwh: 0.3,
+                printerPowerW: 150,
+                offPeakSlots: [{ days: [1, 2, 3, 4, 5, 6], start: '23:30', end: '06:00', pricePerKwh: 0.18 }],
+            },
         });
     });
 

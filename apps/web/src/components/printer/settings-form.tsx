@@ -409,6 +409,26 @@ export function PrinterSettingsForm({
                             ) : null
                         }
                     </form.Subscribe>
+                    <form.Subscribe selector={(s) => s.values.settings.queueAutoStart}>
+                        {(autoStart) =>
+                            autoStart ? (
+                                <form.Field name="settings.queueOffPeakOnly">
+                                    {(field) => (
+                                        <Row
+                                            label={m.settings_queue_off_peak()}
+                                            hint={m.settings_queue_off_peak_hint()}
+                                        >
+                                            <Switch
+                                                checked={field.state.value}
+                                                aria-label={m.settings_queue_off_peak()}
+                                                onCheckedChange={field.handleChange}
+                                            />
+                                        </Row>
+                                    )}
+                                </form.Field>
+                            ) : null
+                        }
+                    </form.Subscribe>
                     <form.Field name="settings.lightTrigger">
                         {(field) => (
                             <Row label={m.settings_light_trigger()} hint={m.settings_light_trigger_hint()}>

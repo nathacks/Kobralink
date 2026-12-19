@@ -25,5 +25,6 @@ export * from './sse';
 export * from './state';
 export * from './stats';
 export * from './system';
+export * from './tariff';
 export * from './timelapse';
 export * from './users';

@@ -80,3 +80,19 @@ na hora, sem contagem regressiva. Ativar o gatilho da luz ativa também o iníci
 
 O **modo manutenção** tira uma impressora da fila até você encerrá-lo. Se o início automático estiver ativo, encerrá-lo pode
 iniciar o próximo arquivo.
+
+## Fora de ponta [#off-peak]
+
+Muitas tarifas deixam a energia mais barata em certos horários: Tarifa Branca no Brasil (ponta, intermediário e fora de
+ponta), horas vazias na França, faixas F1/F2/F3 na Itália, Economy 7 no Reino Unido…
+
+1. Em **Configurações → Geral → Custo das impressões**, adicione uma **faixa fora de ponta** por período mais barato:
+   dias, início, fim e preço do kWh. Uma faixa pode passar da meia-noite (22:00 → 06:00, a manhã pertence ao dia em que
+   começou). Fora das faixas vale o preço da energia acima. Vale o horário do servidor: defina `TZ` no Docker.
+2. Nas configurações de cada impressora, ative **Iniciar só fora de ponta**, ao lado do início automático.
+
+O início automático, inclusive pela luz, espera então a próxima faixa: a contagem regressiva mostra o horário de início.
+Iniciar o próximo arquivo manualmente continua possível a qualquer momento. O custo da energia de cada impressão segue as
+faixas pelas quais passou, também quando os kWh são medidos por uma tomada inteligente.
+
+Preços horários de mercado (Tibber, Octopus Agile) e tarifas por dia não são lidos automaticamente.

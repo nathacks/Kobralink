@@ -10,6 +10,7 @@ import {
     hexDistance,
     isTargeted,
     materialFamily,
+    nextOffPeakStart,
     type PrinterLiveState,
     type PrinterTargetInfo,
     printerSpecs,
@@ -35,6 +36,7 @@ import { m } from '../i18n/locale';
 import { NotificationService } from '../notifications/notification.service';
 import { PrintersService } from '../printers/printers.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { SettingsService } from '../settings/settings.service';
 import { SpoolmanService } from '../spoolman/spoolman.service';
 import { LocalSpoolService } from '../spools/local-spool.service';
 
@@ -141,6 +143,7 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         private readonly notifications: NotificationService,
         private readonly spoolman: SpoolmanService,
         private readonly localSpools: LocalSpoolService,
+        private readonly settings: SettingsService,
     ) {
         super();
     }
@@ -231,11 +234,23 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         });
     }
 
+    private offPeakStart(bridge: PrinterBridge, from: number): number {
+        if (!bridge.settings.queueOffPeakOnly) return from;
+        return nextOffPeakStart(this.settings.get().costs.offPeakSlots, from) ?? from;
+    }
+
     private scheduleStart(bridge: PrinterBridge, w: Watch): number {
         cancelTimer(w);
-        const delayMs = bridge.settings.queueAutoStartDelaySec * 1000;
-        w.startAt = Date.now() + delayMs;
-        this.log.log(`Queue: auto-start on ${bridge.config.name} in ${delayMs / 1000} s`);
+        const now = Date.now();
+        const earliest = now + bridge.settings.queueAutoStartDelaySec * 1000;
+        const at = this.offPeakStart(bridge, earliest);
+        const delayMs = at - now;
+        w.startAt = at;
+        this.log.log(
+            at > earliest
+                ? `Queue: auto-start on ${bridge.config.name} waits for off-peak hours (${new Date(at).toISOString()})`
+                : `Queue: auto-start on ${bridge.config.name} in ${Math.round(delayMs / 1000)} s`,
+        );
         w.timer = setTimeout(() => {
             w.timer = null;
             w.startAt = null;
@@ -413,7 +428,8 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         const bridge = this.bridges.get(printerId);
         const w = this.watches.get(printerId);
         if (!bridge?.settings.queueAutoStart || !w) return { started: null, startsAt: null };
-        if (immediate || bridge.settings.queueAutoStartDelaySec <= 0) {
+        const offPeakNow = this.offPeakStart(bridge, Date.now()) <= Date.now();
+        if (offPeakNow && (immediate || bridge.settings.queueAutoStartDelaySec <= 0)) {
             cancelTimer(w);
             return { started: await this.dispatch(printerId).catch(() => null), startsAt: null };
         }
@@ -576,8 +592,13 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         const bridge = this.bridges.get(printerId);
         const p = await this.prisma.client.printer.findUnique({ where: { id: printerId } });
         if (!bridge || !p || !bridge.settings.queueAutoStart || !this.ready(p, bridge.snapshot())) return;
-        if (this.watches.get(printerId)?.timer) return;
+        const w = this.watches.get(printerId);
+        if (!w || w.timer) return;
         if (this.recentlyStarted(printerId)) return;
+        if (this.offPeakStart(bridge, Date.now()) > Date.now()) {
+            if (await this.nextFor(printerId)) this.scheduleStart(bridge, w);
+            return;
+        }
         await this.dispatch(printerId).catch(() => null);
     }
 

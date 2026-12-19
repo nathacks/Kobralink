@@ -46,6 +46,7 @@ export interface JobLike {
     filename: string;
     file?: { filaments?: string } | null;
     energyKwh?: number | null;
+    startedAt?: Date | null;
 }
 
 export function parseUsage(raw: string): SpoolUsageEntry[] {
@@ -91,6 +92,7 @@ export function priceJob(job: JobLike, ctx: PricingContext): PricedJob {
             ctx.costs,
             (job.printerId && ctx.printers?.get(job.printerId)) || {},
             job.energyKwh ?? null,
+            job.startedAt ? job.startedAt.getTime() : null,
         ),
     };
 }

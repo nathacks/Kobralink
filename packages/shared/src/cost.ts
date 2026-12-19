@@ -1,6 +1,7 @@
 import { materialFamily } from './filament';
 import type { CostSettings } from './settings';
 import { filamentWeightG, materialDensity } from './spools';
+import { averageEnergyPrice } from './tariff';
 
 export interface JobCost {
     filament: number;
@@ -23,11 +24,16 @@ export function jobCost(
     costs: CostSettings,
     printer: PrinterEnergy = {},
     energyKwh: number | null = null,
+    startedAtMs: number | null = null,
 ): JobCost {
     const hours = Math.max(0, durationSec) / 3600;
     const powerW = printer.powerW ?? costs.printerPowerW;
     const kwh = energyKwh ?? (powerW / 1000) * hours;
-    const energy = kwh * costs.energyPricePerKwh;
+    const price =
+        startedAtMs === null
+            ? costs.energyPricePerKwh
+            : averageEnergyPrice(costs.energyPricePerKwh, costs.offPeakSlots ?? [], startedAtMs, durationSec);
+    const energy = kwh * price;
     const filament = Math.max(0, filamentCost);
     return {
         filament: round2(filament),
