@@ -16,6 +16,12 @@ Configurez-les dans **Paramètres → Notifications**, puis utilisez **Envoyer u
 | Navigateur | Rien. Affichées quand l'onglet est en arrière-plan |
 | Notifications push | Rien. À activer sur chaque appareil |
 
+### Photo de la caméra
+
+En fin d'impression, en cas d'annulation ou de pause, et quand l'IA détecte un échec, Discord, Telegram et ntfy reçoivent
+aussi une image de la caméra de l'imprimante. Désactivez-la avec **Joindre une photo de la caméra**. Si un canal refuse
+l'image (un serveur ntfy sans pièces jointes, par exemple), le message part sans elle. Le webhook et le web push restent en texte seul.
+
 ### Notifications push
 
 Les notifications push arrivent même navigateur fermé. Elles nécessitent **HTTPS** (ou localhost), voir

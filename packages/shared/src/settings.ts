@@ -27,6 +27,7 @@ export const notificationSettingsSchema = z.object({
     telegramToken: z.string().trim().default(''),
     telegramChatId: z.string().trim().default(''),
     ntfyUrl: z.string().trim().default(''),
+    snapshot: z.boolean().default(true),
     events: notificationEventsSchema.default(notificationEventsSchema.parse({})),
 });
 export type NotificationSettings = z.infer<typeof notificationSettingsSchema>;

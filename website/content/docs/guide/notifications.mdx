@@ -16,6 +16,12 @@ Set them up in **Settings → Notifications**, then use **Send a test**.
 | Browser | Nothing. Shown when the tab is in the background |
 | Web push | Nothing. Turn it on for each device |
 
+### Camera photo
+
+When a print finishes, is cancelled or paused, and when the AI detects a failure, Discord, Telegram and ntfy also get a
+picture from the printer camera. Turn it off with **Attach a camera photo**. If a channel refuses the picture (an ntfy
+server with attachments turned off, for example), the message is sent without it. The webhook and web push stay text only.
+
 ### Web push
 
 Push notifications arrive even with the browser closed. They need **HTTPS** (or localhost), see

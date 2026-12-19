@@ -64,6 +64,7 @@ const GROUPS: SettingGroup[] = [
             [m.notif_telegram_token],
             [m.notif_telegram_chat],
             [m.notif_webhook, m.notif_webhook_hint],
+            [m.notif_snapshot, m.notif_snapshot_hint],
             [m.notif_events],
             [m.notif_ev_print_started],
             [m.notif_ev_print_finished],

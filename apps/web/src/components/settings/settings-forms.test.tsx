@@ -248,6 +248,15 @@ describe('editing the new settings', () => {
         expect(payload.notifications.events.scheduledPrint).toBe(false);
     });
 
+    it('turns the camera photo off for notifications', async () => {
+        await renderWithProviders(<NotificationsCard settings={stored} />);
+        expect(switchAfter(m.notif_snapshot()).getAttribute('aria-checked')).toBe('true');
+        await userEvent.click(switchAfter(m.notif_snapshot()));
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+        expect((mocks.save.mock.calls[0][0] as AppSettings).notifications.snapshot).toBe(false);
+    });
+
     it('turns the bed-clear confirmation off for a printer', async () => {
         const settings = printerSettingsSchema.parse({ queueAutoStart: true, queueBedClearConfirm: true });
         const printer = {

@@ -180,6 +180,13 @@ export function NotificationsCard({ settings }: { settings: AppSettings }) {
                 {text('telegramChatId', m.notif_telegram_chat(), '-1001234567890')}
             </div>
             {text('webhookUrl', m.notif_webhook(), 'https://…', m.notif_webhook_hint())}
+            <form.Field name="snapshot">
+                {(field) => (
+                    <SwitchRow label={m.notif_snapshot()} hint={m.notif_snapshot_hint()}>
+                        <Switch checked={field.state.value} onCheckedChange={field.handleChange} />
+                    </SwitchRow>
+                )}
+            </form.Field>
             <div>
                 <div className="mb-2 text-sm font-medium">{m.notif_events()}</div>
                 <div className="grid gap-x-6 sm:grid-cols-2">

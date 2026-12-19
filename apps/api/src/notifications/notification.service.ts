@@ -8,6 +8,7 @@ import {
     type PrinterLiveState,
 } from '@kobralink/shared';
 import { Injectable, Logger } from '@nestjs/common';
+import type { CameraCache } from '../bridge/camera';
 import type { BridgeDomainEvent, CommandRefused, PrinterBridge } from '../bridge/printer-bridge';
 import { m, printerErrorText, runWithLocale } from '../i18n/locale';
 import { maintenanceTaskName } from '../maintenance/preset-names';
@@ -15,6 +16,13 @@ import { SettingsService } from '../settings/settings.service';
 import { PushService } from './push.service';
 
 const HISTORY_MAX = 200;
+const SNAPSHOT_MAX_AGE_MS = 120_000;
+const SNAPSHOT_EVENTS = new Set<KobralinkEventType>([
+    'print_finished',
+    'print_cancelled',
+    'print_paused',
+    'alert_print_failure',
+]);
 
 type EventData = NonNullable<BridgeDomainEvent['data']>;
 
@@ -92,20 +100,26 @@ export class NotificationService extends EventEmitter<{
 
     private dispatch(bridge: PrinterBridge, ev: BridgeDomainEvent): void {
         const event = this.build(bridge.id, bridge.config.name, ev.type, ev.data ?? {});
-        this.push(event);
+        this.push(event, bridge.camera);
     }
 
-    push(event: KobralinkEvent): void {
+    push(event: KobralinkEvent, camera?: CameraCache): void {
         this.history.push(event);
         if (this.history.length > HISTORY_MAX) this.history.splice(0, this.history.length - HISTORY_MAX);
         this.emit('notification', event);
         const cfg = this.settings.get().notifications;
         if (!cfg.events[EVENT_FLAG[event.type]]) return;
-        void this.deliver(event, cfg);
+        void this.deliver(event, cfg, false, camera);
     }
 
-    emitCustom(printerId: string, printerName: string, type: KobralinkEventType, data: EventData = {}): void {
-        this.push(this.build(printerId, printerName, type, data));
+    emitCustom(
+        printerId: string,
+        printerName: string,
+        type: KobralinkEventType,
+        data: EventData = {},
+        camera?: CameraCache,
+    ): void {
+        this.push(this.build(printerId, printerName, type, data), camera);
     }
 
     build(printerId: string, printerName: string, type: KobralinkEventType, data: EventData): KobralinkEvent {
@@ -144,16 +158,27 @@ export class NotificationService extends EventEmitter<{
         event: KobralinkEvent,
         cfg: NotificationSettings,
         collect = false,
+        camera?: CameraCache,
     ): Promise<{ delivered: string[]; failed: { channel: string; error: string }[] }> {
         const delivered: string[] = [];
         const failed: { channel: string; error: string }[] = [];
         const tasks: [string, Promise<void>][] = [];
+        const telegram = Boolean(cfg.telegramToken && cfg.telegramChatId);
+        const photo =
+            camera && cfg.snapshot && SNAPSHOT_EVENTS.has(event.type) && (cfg.discordUrl || cfg.ntfyUrl || telegram)
+                ? await grabSnapshot(camera)
+                : null;
+        const withPhoto = (send: (p: Buffer | null) => Promise<void>) =>
+            photo ? send(photo).catch(() => send(null)) : send(null);
         if (cfg.webhookUrl) tasks.push(['webhook', this.sendWebhook(cfg.webhookUrl, event)]);
-        if (cfg.discordUrl) tasks.push(['discord', this.sendDiscord(cfg.discordUrl, event)]);
-        if (cfg.telegramToken && cfg.telegramChatId) {
-            tasks.push(['telegram', this.sendTelegram(cfg.telegramToken, cfg.telegramChatId, event)]);
+        if (cfg.discordUrl) tasks.push(['discord', withPhoto((p) => this.sendDiscord(cfg.discordUrl, event, p))]);
+        if (telegram) {
+            tasks.push([
+                'telegram',
+                withPhoto((p) => this.sendTelegram(cfg.telegramToken, cfg.telegramChatId, event, p)),
+            ]);
         }
-        if (cfg.ntfyUrl) tasks.push(['ntfy', this.sendNtfy(cfg.ntfyUrl, event)]);
+        if (cfg.ntfyUrl) tasks.push(['ntfy', withPhoto((p) => this.sendNtfy(cfg.ntfyUrl, event, p))]);
         if (await this.webPush.hasSubscribers()) tasks.push(['push', this.webPush.send(event)]);
         await Promise.all(
             tasks.map(([channel, p]) =>
@@ -169,15 +194,21 @@ export class NotificationService extends EventEmitter<{
         return { delivered, failed };
     }
 
-    private async post(url: string, body: unknown, headers: Record<string, string> = {}): Promise<void> {
+    private async post(
+        url: string,
+        body: unknown,
+        headers: Record<string, string> = {},
+        method = 'POST',
+    ): Promise<void> {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 8000);
+        const timer = setTimeout(() => ctrl.abort(), 15000);
         try {
-            const isText = typeof body === 'string';
+            const raw = body instanceof FormData || body instanceof Uint8Array;
+            const contentType = typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json';
             const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'content-type': isText ? 'text/plain; charset=utf-8' : 'application/json', ...headers },
-                body: isText ? body : JSON.stringify(body),
+                method,
+                headers: raw ? headers : { 'content-type': contentType, ...headers },
+                body: raw || typeof body === 'string' ? (body as FormData | Uint8Array | string) : JSON.stringify(body),
                 signal: ctrl.signal,
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -190,9 +221,9 @@ export class NotificationService extends EventEmitter<{
         return this.post(url, event);
     }
 
-    private sendDiscord(url: string, event: KobralinkEvent): Promise<void> {
+    private sendDiscord(url: string, event: KobralinkEvent, photo: Buffer | null = null): Promise<void> {
         const color = event.type.startsWith('alert') ? 0xef4444 : event.type === 'print_finished' ? 0x10b981 : 0x3b82f6;
-        return this.post(url, {
+        const payload = {
             username: 'Kobralink',
             embeds: [
                 {
@@ -202,36 +233,68 @@ export class NotificationService extends EventEmitter<{
                     color,
                     footer: { text: event.printerName },
                     timestamp: new Date(event.ts).toISOString(),
+                    ...(photo ? { image: { url: 'attachment://snapshot.jpg' } } : {}),
                 },
             ],
-        });
+        };
+        if (!photo) return this.post(url, payload);
+        const form = new FormData();
+        form.append('payload_json', JSON.stringify(payload));
+        form.append('files[0]', jpegBlob(photo), 'snapshot.jpg');
+        return this.post(url, form);
     }
 
-    private sendTelegram(token: string, chatId: string, event: KobralinkEvent): Promise<void> {
-        return this.post(`https://api.telegram.org/bot${token}/sendMessage`, {
-            chat_id: chatId,
-            text: `*${escapeMd(event.title)}*\n${escapeMd(event.body)}${event.url ? `\n[${escapeMd(this.openLabel())}](${escapeUrl(event.url)})` : ''}`,
-            parse_mode: 'MarkdownV2',
-        });
+    private sendTelegram(
+        token: string,
+        chatId: string,
+        event: KobralinkEvent,
+        photo: Buffer | null = null,
+    ): Promise<void> {
+        const text = `*${escapeMd(event.title)}*\n${escapeMd(event.body)}${event.url ? `\n[${escapeMd(this.openLabel())}](${escapeUrl(event.url)})` : ''}`;
+        const api = `https://api.telegram.org/bot${token}`;
+        if (!photo) return this.post(`${api}/sendMessage`, { chat_id: chatId, text, parse_mode: 'MarkdownV2' });
+        const form = new FormData();
+        form.append('chat_id', chatId);
+        form.append('caption', text);
+        form.append('parse_mode', 'MarkdownV2');
+        form.append('photo', jpegBlob(photo), 'snapshot.jpg');
+        return this.post(`${api}/sendPhoto`, form);
     }
 
     private openLabel(): string {
         return runWithLocale(this.settings.get().locale, () => m.notify_open_link());
     }
 
-    private sendNtfy(url: string, event: KobralinkEvent): Promise<void> {
+    private sendNtfy(url: string, event: KobralinkEvent, photo: Buffer | null = null): Promise<void> {
         const tags = event.type.startsWith('alert')
             ? 'rotating_light'
             : event.type === 'print_finished'
               ? 'white_check_mark'
               : 'printer';
-        return this.post(url, event.body, {
+        const headers = {
             Title: headerValue(event.title),
             Tags: tags,
             Priority: event.type.startsWith('alert') ? '4' : '3',
             ...(event.url ? { Click: event.url, Actions: headerValue(`view, ${this.openLabel()}, ${event.url}`) } : {}),
-        });
+        };
+        if (!photo) return this.post(url, event.body, headers);
+        return this.post(
+            url,
+            new Uint8Array(photo),
+            { ...headers, Filename: 'snapshot.jpg', Message: headerValue(event.body) },
+            'PUT',
+        );
     }
+}
+
+async function grabSnapshot(camera: CameraCache): Promise<Buffer | null> {
+    const fresh = camera.hasUrl ? await camera.waitForFrame() : null;
+    if (fresh) return fresh;
+    return camera.latestJpeg && Date.now() - camera.latestJpegAt < SNAPSHOT_MAX_AGE_MS ? camera.latestJpeg : null;
+}
+
+function jpegBlob(photo: Buffer): Blob {
+    return new Blob([new Uint8Array(photo)], { type: 'image/jpeg' });
 }
 
 function escapeMd(s: string): string {

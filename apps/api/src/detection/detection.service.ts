@@ -351,11 +351,17 @@ export class DetectionService implements OnModuleInit, OnModuleDestroy {
             this.log.warn(`Print failure detected on ${w.bridge.config.name} (score ${score}) → ${cfg.action}`);
             const act = cfg.action === 'pause' ? w.bridge.pause() : w.bridge.cancel();
             void act.catch((e) => this.log.warn(`Failure action ${cfg.action} failed: ${(e as Error).message}`));
-            this.notifications.emitCustom(w.bridge.id, w.bridge.config.name, 'alert_print_failure', {
-                score,
-                action: cfg.action,
-                filename,
-            });
+            this.notifications.emitCustom(
+                w.bridge.id,
+                w.bridge.config.name,
+                'alert_print_failure',
+                {
+                    score,
+                    action: cfg.action,
+                    filename,
+                },
+                w.bridge.camera,
+            );
             return;
         }
         if (p.isFailing(s)) {
@@ -363,11 +369,17 @@ export class DetectionService implements OnModuleInit, OnModuleDestroy {
             w.warned = true;
             w.triggeredAt = Date.now();
             this.log.warn(`Possible print failure on ${w.bridge.config.name} (score ${score})`);
-            this.notifications.emitCustom(w.bridge.id, w.bridge.config.name, 'alert_print_failure', {
-                score,
-                action: 'notify',
-                filename,
-            });
+            this.notifications.emitCustom(
+                w.bridge.id,
+                w.bridge.config.name,
+                'alert_print_failure',
+                {
+                    score,
+                    action: 'notify',
+                    filename,
+                },
+                w.bridge.camera,
+            );
         } else if (p.score(s) < 0.3) {
             w.warned = false;
         }

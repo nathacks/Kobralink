@@ -775,6 +775,8 @@
     "notif_telegram_chat": "Telegram — ID del chat",
     "notif_webhook": "Webhook genérico",
     "notif_webhook_hint": "POST JSON: type, printerName, title, body, ts, data.",
+    "notif_snapshot": "Adjuntar una foto de la cámara",
+    "notif_snapshot_hint": "Impresión terminada, cancelada, en pausa y alerta IA: Discord, Telegram y ntfy reciben la imagen de la cámara.",
     "notif_events": "Eventos",
     "notif_ev_print_started": "Impresión iniciada",
     "notif_ev_print_finished": "Impresión terminada",

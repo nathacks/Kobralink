@@ -775,6 +775,8 @@
     "notif_telegram_chat": "Telegram — 聊天 ID",
     "notif_webhook": "通用 Webhook",
     "notif_webhook_hint": "POST JSON：type、printerName、title、body、ts、data。",
+    "notif_snapshot": "附带摄像头照片",
+    "notif_snapshot_hint": "打印完成、取消、暂停和 AI 警报：Discord、Telegram 和 ntfy 会收到摄像头画面。",
     "notif_events": "事件",
     "notif_ev_print_started": "打印已开始",
     "notif_ev_print_finished": "打印已完成",
