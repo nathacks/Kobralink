@@ -43,6 +43,18 @@ y lo guarda con tus archivos.
 - El tiempo es una estimación. La falda, si la hay, queda solo alrededor del original.
 - Cada copia se puede omitir por separado durante la impresión.
 
+### Pausa antes de una capa [#pause-at-layer]
+
+Para cambiar de filamento a mitad o insertar imanes, tuercas o una etiqueta, indique una o varias capas en **Pausa antes de
+la capa** (por ejemplo `12, 40`). El diálogo muestra la altura de cada una. La impresora se detiene al terminar la capa
+anterior: haga su cambio y pulse **Reanudar** en Kobralink o en la pantalla de la impresora.
+
+Kobralink guarda una copia `… (pause 12, 40).gcode` e inserta el comando de pausa del perfil con el que se laminó el
+archivo (`machine_pause_gcode`) o, si no, el del modelo: `M601` para Kobra 3, Kobra 3 Max y Kobra S1, `M600` para Kobra X,
+Kobra 4, Kobra 3 V2 y Kobra S1 Max, `PAUSE` para Klipper. La Kobra 3 necesita el firmware 2.3.5.3 o posterior. El archivo
+debe marcar sus capas (`;LAYER_CHANGE`), como hacen Anycubic Slicer Next y OrcaSlicer. También funciona con varias copias,
+la cola y las impresiones programadas.
+
 ## Durante una impresión
 
 La impresión empieza tras la calibración; la tarjeta indica el paso actual (calentamiento, nivelación, calibración de flujo…).

@@ -42,6 +42,18 @@ you print, it writes a new G-code named `… (x3).gcode` that prints every copy 
 - The time is an estimate. The skirt, if any, stays around the original only.
 - Each copy can be skipped on its own during the print.
 
+### Pause before a layer [#pause-at-layer]
+
+To swap filament halfway or insert magnets, nuts or a label, enter one or more layers in **Pause before layer** (for
+example `12, 40`). The dialog shows the height of each. The printer stops once the previous layer is done: make your change,
+then press **Resume** in Kobralink or on the printer screen.
+
+Kobralink saves a copy `… (pause 12, 40).gcode` and inserts the pause command of the profile the file was sliced with
+(`machine_pause_gcode`), or else the one of the model: `M601` for Kobra 3, Kobra 3 Max and Kobra S1, `M600` for Kobra X,
+Kobra 4, Kobra 3 V2 and Kobra S1 Max, `PAUSE` for Klipper. The Kobra 3 needs firmware 2.3.5.3 or later. The file must mark
+its layers (`;LAYER_CHANGE`), as Anycubic Slicer Next and OrcaSlicer do. It also works with several copies, the queue and
+scheduled prints.
+
 ## During a print
 
 The print starts after calibration; the card names the current step (heating, leveling, flow calibration…). You can

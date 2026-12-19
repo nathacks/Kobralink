@@ -43,6 +43,19 @@ ihn zu deinen Dateien.
 - Die Zeit ist eine Schätzung. Ein eventueller Skirt bleibt nur um das Original.
 - Jede Kopie kann während des Drucks einzeln übersprungen werden.
 
+### Pause vor einer Schicht [#pause-at-layer]
+
+Um mittendrin das Filament zu wechseln oder Magnete, Muttern oder ein Etikett einzusetzen, geben Sie eine oder mehrere
+Schichten bei **Pause vor Schicht** ein (zum Beispiel `12, 40`). Der Dialog zeigt die Höhe jeder Schicht. Der Drucker hält
+an, sobald die vorherige Schicht fertig ist: Nehmen Sie Ihre Änderung vor und drücken Sie dann **Fortsetzen** in Kobralink
+oder am Druckerbildschirm.
+
+Kobralink speichert eine Kopie `… (pause 12, 40).gcode` und fügt den Pausenbefehl des Profils ein, mit dem die Datei
+geslict wurde (`machine_pause_gcode`), sonst den des Modells: `M601` für Kobra 3, Kobra 3 Max und Kobra S1, `M600` für
+Kobra X, Kobra 4, Kobra 3 V2 und Kobra S1 Max, `PAUSE` für Klipper. Der Kobra 3 braucht Firmware 2.3.5.3 oder neuer. Die
+Datei muss ihre Schichten markieren (`;LAYER_CHANGE`), wie es Anycubic Slicer Next und OrcaSlicer tun. Das funktioniert
+auch mit mehreren Exemplaren, der Warteschlange und geplanten Drucken.
+
 ## Während des Drucks
 
 Der Druck beginnt nach der Kalibrierung; die Karte nennt den aktuellen Schritt (Aufheizen, Nivellieren, Flusskalibrierung…).

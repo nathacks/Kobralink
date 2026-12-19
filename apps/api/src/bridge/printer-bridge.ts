@@ -4,6 +4,7 @@ import net from 'node:net';
 import {
     copyObjectName,
     duplicateGcode,
+    insertPauses,
     type KobraAxisData,
     type KobraFanData,
     type KobraFileData,
@@ -16,9 +17,11 @@ import {
     type KobraPeripheralsData,
     type KobraPrintData,
     type KobraSkipData,
+    PauseLayerError,
     type PrintStartPayload,
     readLight,
     redactPrinterUrl,
+    slicerPauseCommand,
     uploadGcode,
 } from '@kobralink/kobra-protocol';
 import {
@@ -44,6 +47,7 @@ import {
     type PrinterSample,
     type PrinterSettings,
     type PrintOption,
+    pauseGcodeFor,
     readFeatures,
     readPeripherals,
     type SpoolmanPricing,
@@ -1852,7 +1856,8 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
         const source = await this.gcode.readData(fileId);
         if (!source) throw new BridgeRequestError(m.api_file_not_in_store());
         const quantity = opts.quantity ?? 1;
-        const loaded = quantity > 1 ? await this.withCopies(source, quantity) : source;
+        const copied = quantity > 1 ? await this.withCopies(source, quantity) : source;
+        const loaded = opts.pauseLayers?.length ? await this.withPauses(copied, opts.pauseLayers) : copied;
         if (quantity > 1) {
             const excluded = opts.excludedObjects ?? [];
             opts = {
@@ -1890,6 +1895,30 @@ export class PrinterBridge extends EventEmitter<BridgeEvents> {
         const data = duplicateGcode(source.data, offsets);
         const name = source.file.filename.replace(/(\.[^.]+)?$/, (ext) => ` (x${quantity})${ext}`);
         this.log.log(`${quantity} copies of ${source.file.filename} → ${name} (${data.length} B)`);
+        return { file: await this.gcode.save(this.config.id, name, data), data };
+    }
+
+    private async withPauses(
+        source: { file: StoredFile; data: Buffer },
+        layers: number[],
+    ): Promise<{ file: StoredFile; data: Buffer }> {
+        const command = slicerPauseCommand(source.data) ?? pauseGcodeFor(this.config.modeId);
+        let data: Buffer;
+        try {
+            data = insertPauses(source.data, layers, command);
+        } catch (e) {
+            if (!(e instanceof PauseLayerError)) throw e;
+            throw new BridgeRequestError(
+                e.layers
+                    ? m.api_pause_layer_range({ layer: String(e.layer), max: String(e.layers) })
+                    : m.api_pause_no_layers(),
+            );
+        }
+        const list = [...new Set(layers)].sort((a, b) => a - b).join(', ');
+        const name = source.file.filename.replace(/(\.[^.]+)?$/, (ext) => ` (pause ${list})${ext}`);
+        this.log.log(
+            `Pause (${command.replace(/\n/g, ' ')}) before layers ${list} of ${source.file.filename} → ${name}`,
+        );
         return { file: await this.gcode.save(this.config.id, name, data), data };
     }
 
@@ -2051,6 +2080,7 @@ export interface StartPrintOptions {
     timelapse?: boolean;
     failureDetection?: boolean;
     quantity?: number;
+    pauseLayers?: number[];
 }
 
 export class BridgeOfflineError extends Error {}

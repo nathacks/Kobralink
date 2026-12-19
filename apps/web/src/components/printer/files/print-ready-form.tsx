@@ -42,6 +42,7 @@ import { PrintPreview3D } from '@/components/printer/files/print-preview-3d';
 import { ObjectPicker } from '@/components/printer/skip/object-picker';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -76,6 +77,15 @@ export interface PrintReadyResult {
     timelapse: boolean;
     failureDetection: boolean;
     quantity?: number;
+    pauseLayers?: number[];
+}
+
+export function parsePauseLayers(raw: string): number[] {
+    const layers = raw
+        .split(/[\s,;]+/)
+        .map((v) => Number.parseInt(v, 10))
+        .filter((n) => Number.isInteger(n) && n >= 2);
+    return [...new Set(layers)].sort((a, b) => a - b).slice(0, 20);
 }
 
 export interface Channel {
@@ -195,6 +205,8 @@ export function PrintReadyForm({
     const [acceptShort, setAcceptShort] = useState(false);
     const [queueChoice, setQueueChoice] = useState('this');
     const [quantity, setQuantity] = useState(1);
+    const [pauseDraft, setPauseDraft] = useState('');
+    const pauseLayers = parsePauseLayers(pauseDraft);
     const spoolOf = useSpoolLookup(printerId);
     const printerBed = usePrinter(printerId, (p) => buildVolumeFor(p?.modeId, p?.settings.profile.buildVolumeMm));
     const copyInfo = file.copyInfo;
@@ -264,6 +276,7 @@ export function PrintReadyForm({
         timelapse,
         failureDetection,
         ...(quantity > 1 ? { quantity } : {}),
+        ...(pauseLayers.length ? { pauseLayers } : {}),
     });
 
     const submit = (): PrintReadyResult => {
@@ -340,6 +353,13 @@ export function PrintReadyForm({
                             onChange={setQuantity}
                         />
                     )}
+                    <PauseRow
+                        value={pauseDraft}
+                        layers={pauseLayers}
+                        layerHeight={file.layerHeight}
+                        firstLayerHeight={file.firstLayerHeight}
+                        onChange={setPauseDraft}
+                    />
                     <div className="flex flex-wrap gap-2">
                         {shown.estPrintTimeSec > 0 && (
                             <Pill>
@@ -681,6 +701,42 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
             <h3 className="px-1 text-sm font-medium text-muted-foreground">{title}</h3>
             {children}
         </section>
+    );
+}
+
+function PauseRow({
+    value,
+    layers,
+    layerHeight,
+    firstLayerHeight,
+    onChange,
+}: {
+    value: string;
+    layers: number[];
+    layerHeight: number;
+    firstLayerHeight: number;
+    onChange: (value: string) => void;
+}) {
+    const at = (n: number) =>
+        m.print_pause_at({ layer: n, z: ((firstLayerHeight || layerHeight) + (n - 1) * layerHeight).toFixed(2) });
+    return (
+        <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+                <label htmlFor="print-pause" className="text-sm font-medium">
+                    {m.print_pause()}
+                </label>
+                <Input
+                    id="print-pause"
+                    value={value}
+                    placeholder={m.print_pause_placeholder()}
+                    onChange={(e) => onChange(e.target.value.replace(/[^\d,; ]/g, '').slice(0, 80))}
+                    className="h-8 w-40 rounded-full px-3"
+                />
+            </div>
+            <p className="text-xs text-muted-foreground">
+                {layers.length && layerHeight > 0 ? layers.map(at).join(' · ') : m.print_pause_hint()}
+            </p>
+        </div>
     );
 }
 

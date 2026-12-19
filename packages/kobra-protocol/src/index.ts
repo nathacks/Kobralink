@@ -2,6 +2,7 @@ export * from './credentials';
 export * from './errors';
 export * from './gcode';
 export * from './gcode-copies';
+export * from './gcode-pause';
 export * from './light';
 export * from './mqtt-client';
 export * from './redact';

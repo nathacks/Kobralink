@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { ANYCUBIC_PRINTER_SPECS, printerSpecs } from '../src/printer-specs';
+import { ANYCUBIC_PRINTER_SPECS, pauseGcodeFor, printerSpecs } from '../src/printer-specs';
 
 describe('printerSpecs', () => {
     it('finds the official specs of a model by its LAN model id', () => {
@@ -27,5 +27,16 @@ describe('printerSpecs', () => {
             if (s.defaultNozzleMm !== null) expect(s.nozzleSizesMm).toContain(s.defaultNozzleMm);
             expect(s.ratedPowerW !== null && s.ratedPowerByMainsW !== null).toBe(false);
         }
+    });
+});
+
+describe('pause command', () => {
+    it('follows the OrcaSlicer profiles and falls back to the Klipper macro', () => {
+        expect(pauseGcodeFor('20024')).toBe('M601');
+        expect(pauseGcodeFor('20025')).toBe('M601');
+        expect(pauseGcodeFor('20030')).toBe('M600');
+        expect(pauseGcodeFor('20029')).toBe('M600');
+        expect(pauseGcodeFor('moonraker')).toBe('PAUSE');
+        for (const s of ANYCUBIC_PRINTER_SPECS) expect(['M600', 'M601']).toContain(s.pauseGcode);
     });
 });

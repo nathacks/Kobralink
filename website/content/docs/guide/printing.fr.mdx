@@ -43,6 +43,19 @@ garde avec vos fichiers.
 - Le temps est une estimation. La jupe, s'il y en a une, reste autour de l'original seulement.
 - Chaque copie peut être ignorée séparément pendant l'impression.
 
+### Pause avant une couche [#pause-at-layer]
+
+Pour changer de filament en cours de route ou insérer des aimants, des écrous ou une étiquette, indiquez une ou plusieurs
+couches dans **Pause avant la couche** (par exemple `12, 40`). La fenêtre affiche la hauteur de chacune. L'imprimante
+s'arrête une fois la couche précédente terminée : faites votre changement puis appuyez sur **Reprendre** dans Kobralink ou
+sur l'écran de l'imprimante.
+
+Kobralink enregistre une copie `… (pause 12, 40).gcode` et y insère la commande de pause du profil qui a découpé le fichier
+(`machine_pause_gcode`), sinon celle du modèle : `M601` pour Kobra 3, Kobra 3 Max et Kobra S1, `M600` pour Kobra X,
+Kobra 4, Kobra 3 V2 et Kobra S1 Max, `PAUSE` pour Klipper. La Kobra 3 demande le firmware 2.3.5.3 ou plus récent. Le
+fichier doit marquer ses couches (`;LAYER_CHANGE`), comme ceux d'Anycubic Slicer Next et d'OrcaSlicer. Ça marche aussi
+avec plusieurs exemplaires, la file et les impressions programmées.
+
 ## Pendant une impression
 
 L'impression démarre après la calibration ; la carte nomme l'étape en cours (chauffe, nivellement, calibration du débit…).

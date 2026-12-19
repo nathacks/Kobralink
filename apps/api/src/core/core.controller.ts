@@ -283,6 +283,7 @@ export class CoreController {
                 timelapse: body.timelapse,
                 failureDetection: body.failureDetection,
                 quantity: body.quantity,
+                pauseLayers: body.pauseLayers,
             }),
         );
     }

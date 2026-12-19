@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatMoney } from '@/lib/format';
 import { m } from '@/lib/i18n';
 import { renderWithProviders } from '@/test/render';
-import { PrintReadyForm } from './print-ready-form';
+import { PrintReadyForm, parsePauseLayers } from './print-ready-form';
 
 vi.mock('@/lib/queries', () => ({
     appSettingsQuery: { queryKey: ['settings'], queryFn: async () => mocks.settings },
@@ -113,6 +113,31 @@ describe('PrintReadyForm', () => {
         } finally {
             delete live.features;
         }
+    });
+
+    it('parses the pause layers, dropping the first layer, duplicates and junk', () => {
+        expect(parsePauseLayers('40, 12;12 1 abc 0')).toEqual([12, 40]);
+        expect(parsePauseLayers('')).toEqual([]);
+    });
+
+    it('sends the pause layers and shows their height', async () => {
+        const onPrint = vi.fn().mockResolvedValue(undefined);
+        await renderWithProviders(
+            <PrintReadyForm
+                printerId="p1"
+                file={{ ...file, layerHeight: 0.2, firstLayerHeight: 0.2 }}
+                onPrint={onPrint}
+            />,
+        );
+        expect(screen.getByText(m.print_pause_hint())).toBeTruthy();
+        await userEvent.type(screen.getByLabelText(m.print_pause()), '40, 12');
+        expect(
+            screen.getByText(
+                `${m.print_pause_at({ layer: 12, z: '2.40' })} · ${m.print_pause_at({ layer: 40, z: '8.00' })}`,
+            ),
+        ).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: /print/i }));
+        expect(onPrint).toHaveBeenCalledWith(expect.objectContaining({ pauseLayers: [12, 40] }));
     });
 
     it('sends the options chosen for this print', async () => {

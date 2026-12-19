@@ -189,6 +189,11 @@ export const startPrintSchema = z.object({
         .max(MAX_COPIES)
         .optional()
         .describe('Number of identical pieces printed side by side on the bed, 1 by default'),
+    pauseLayers: z
+        .array(z.number().int().min(2).max(100_000))
+        .max(20)
+        .optional()
+        .describe('Layers (2 and up) before which the printer pauses, to swap filament or insert magnets or nuts'),
 });
 
 export const skipObjectsSchema = z.object({ names: z.array(z.string().min(1)).min(1).max(500) });

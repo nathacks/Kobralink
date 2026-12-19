@@ -43,6 +43,18 @@ file.
 - Il tempo è una stima. L'eventuale skirt resta solo intorno all'originale.
 - Ogni copia può essere saltata singolarmente durante la stampa.
 
+### Pausa prima di un layer [#pause-at-layer]
+
+Per cambiare filamento a metà o inserire magneti, dadi o un'etichetta, indicate uno o più layer in **Pausa prima del layer**
+(per esempio `12, 40`). La finestra mostra l'altezza di ciascuno. La stampante si ferma finito il layer precedente: fate la
+modifica e premete **Riprendi** in Kobralink o sullo schermo della stampante.
+
+Kobralink salva una copia `… (pause 12, 40).gcode` e inserisce il comando di pausa del profilo con cui il file è stato
+slicato (`machine_pause_gcode`), altrimenti quello del modello: `M601` per Kobra 3, Kobra 3 Max e Kobra S1, `M600` per
+Kobra X, Kobra 4, Kobra 3 V2 e Kobra S1 Max, `PAUSE` per Klipper. La Kobra 3 richiede il firmware 2.3.5.3 o successivo. Il
+file deve indicare i layer (`;LAYER_CHANGE`), come fanno Anycubic Slicer Next e OrcaSlicer. Funziona anche con più copie,
+la coda e le stampe programmate.
+
 ## Durante la stampa
 
 La stampa inizia dopo la calibrazione; la scheda indica il passaggio in corso (riscaldamento, livellamento, calibrazione del
