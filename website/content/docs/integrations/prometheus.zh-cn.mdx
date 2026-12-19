@@ -55,3 +55,11 @@ scrape_configs:
 kobralink_nozzle_temperature_celsius
   * on (printer_id) group_left (name) kobralink_printer_info
 ```
+
+## Grafana 仪表盘
+
+**设置 → Prometheus** 提供了现成的仪表盘：点击 **kobralink-grafana.json**，然后在 Grafana 中打开
+**Dashboards → New → Import**，上传该文件并选择抓取 Kobralink 的 Prometheus 数据源。
+
+它显示每台打印机的连接、状态、进度、剩余时间、层数和错误代码，以及喷嘴和热床温度及其目标值、风扇、ACE 的湿度和温度以及打印机存储。
+顶部的 **Printer** 列表按名称显示打印机，可一次选择一台或多台。

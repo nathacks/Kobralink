@@ -55,3 +55,12 @@ Print metrics are 0 when nothing is printing.
 kobralink_nozzle_temperature_celsius
   * on (printer_id) group_left (name) kobralink_printer_info
 ```
+
+## Grafana dashboard
+
+**Settings → Prometheus** has a ready-made dashboard: click **kobralink-grafana.json**, then in Grafana open
+**Dashboards → New → Import**, upload the file and pick the Prometheus data source that scrapes Kobralink.
+
+It shows connection, state, progress, remaining time, layer and error code for each printer, then nozzle and bed
+temperatures with their targets, fan, ACE humidity and temperature, and printer storage. The **Printer** list at the top
+shows printers by name, one or several at a time.

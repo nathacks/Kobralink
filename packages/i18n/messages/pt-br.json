@@ -1090,6 +1090,8 @@
     "api_key_bad_scope": "Usos de chave inválidos: marque ao menos um uso, um único acesso MCP, e uma chave MCP deve cobrir todas as impressoras.",
     "prometheus_hint": "O Kobralink expõe as métricas de cada impressora no formato Prometheus: temperaturas e alvos, estado, progresso, camadas, ventoinha, armazenamento, umidade e temperatura dos ACE. O Grafana pode então criar gráficos e alertas.",
     "prometheus_url": "Endereço das métricas",
+    "prometheus_grafana": "Painel do Grafana",
+    "prometheus_grafana_hint": "Importe no Grafana (Dashboards → New → Import) e escolha sua fonte de dados Prometheus.",
     "prometheus_key_hint": "Substitua kl_… por uma chave de API com o uso “Métricas do Prometheus”. Uma chave limitada a uma impressora só vê essa impressora.",
     "slicer_keys_camera_hint": "Para um stream da câmera sem cabeçalhos (tag img), acrescente ?api_key=<chave> à URL.",
     "nav_filament": "Filamento",

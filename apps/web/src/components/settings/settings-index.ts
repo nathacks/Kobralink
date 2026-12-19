@@ -170,7 +170,7 @@ const GROUPS: SettingGroup[] = [
         to: '/settings/prometheus',
         card: () => 'Prometheus',
         hint: m.prometheus_hint,
-        items: [[m.prometheus_url], [m.api_keys_created_scrape]],
+        items: [[m.prometheus_url], [m.api_keys_created_scrape], [m.prometheus_grafana, m.prometheus_grafana_hint]],
     },
     { to: '/settings/macros', card: m.macros_title, hint: m.macros_hint, items: [[m.macros_add]] },
     { to: '/settings/users', card: m.users_title, hint: m.users_hint, items: [[m.users_add]] },

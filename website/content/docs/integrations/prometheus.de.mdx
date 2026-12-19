@@ -57,3 +57,12 @@ Druckmetriken sind 0, wenn nichts gedruckt wird.
 kobralink_nozzle_temperature_celsius
   * on (printer_id) group_left (name) kobralink_printer_info
 ```
+
+## Grafana-Dashboard
+
+**Einstellungen → Prometheus** bietet ein fertiges Dashboard: Klicken Sie auf **kobralink-grafana.json**, öffnen Sie dann
+in Grafana **Dashboards → New → Import**, laden Sie die Datei hoch und wählen Sie die Prometheus-Datenquelle, die Kobralink abfragt.
+
+Es zeigt Verbindung, Status, Fortschritt, Restzeit, Schicht und Fehlercode jedes Druckers, dann Düsen- und Betttemperatur
+mit ihren Zielwerten, Lüfter, Feuchtigkeit und Temperatur der ACE sowie den Druckerspeicher. Die Liste **Printer** oben
+zeigt die Drucker mit Namen, einzeln oder mehrere gleichzeitig.

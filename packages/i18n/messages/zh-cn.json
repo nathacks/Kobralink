@@ -1090,6 +1090,8 @@
     "api_key_bad_scope": "密钥用途无效：至少勾选一项用途，只能选择一种 MCP 权限，且 MCP 密钥必须覆盖所有打印机。",
     "prometheus_hint": "Kobralink 以 Prometheus 格式提供每台打印机的指标：温度与目标温度、状态、进度、层数、风扇、存储、ACE 湿度与温度。之后可用 Grafana 绘制图表并设置告警。",
     "prometheus_url": "指标地址",
+    "prometheus_grafana": "Grafana 仪表盘",
+    "prometheus_grafana_hint": "在 Grafana 中导入（Dashboards → New → Import），并选择你的 Prometheus 数据源。",
     "prometheus_key_hint": "将 kl_… 替换为勾选了“Prometheus 指标”用途的 API 密钥。绑定到某台打印机的密钥只能看到该打印机。",
     "slicer_keys_camera_hint": "对于不带请求头的摄像头流（img 标签），请在 URL 后附加 ?api_key=<key>。",
     "nav_filament": "耗材",

@@ -55,3 +55,12 @@ Le metriche di stampa valgono 0 quando non si stampa nulla.
 kobralink_nozzle_temperature_celsius
   * on (printer_id) group_left (name) kobralink_printer_info
 ```
+
+## Dashboard Grafana
+
+**Impostazioni → Prometheus** offre una dashboard pronta: fate clic su **kobralink-grafana.json**, poi in Grafana aprite
+**Dashboards → New → Import**, caricate il file e scegliete la sorgente dati Prometheus che legge Kobralink.
+
+Mostra connessione, stato, avanzamento, tempo rimanente, layer e codice di errore di ogni stampante, poi le temperature di
+ugello e piatto con i loro obiettivi, la ventola, umidità e temperatura degli ACE e la memoria della stampante. L'elenco
+**Printer** in alto mostra le stampanti per nome, una o più alla volta.

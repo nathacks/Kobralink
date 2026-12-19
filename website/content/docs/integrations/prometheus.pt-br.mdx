@@ -55,3 +55,12 @@ As métricas de impressão valem 0 quando nada está imprimindo.
 kobralink_nozzle_temperature_celsius
   * on (printer_id) group_left (name) kobralink_printer_info
 ```
+
+## Painel do Grafana
+
+**Configurações → Prometheus** oferece um painel pronto: clique em **kobralink-grafana.json** e, no Grafana, abra
+**Dashboards → New → Import**, envie o arquivo e escolha a fonte de dados Prometheus que lê o Kobralink.
+
+Ele mostra conexão, estado, progresso, tempo restante, camada e código de erro de cada impressora, depois as temperaturas
+do bico e da mesa com seus alvos, o ventilador, a umidade e a temperatura dos ACE e o armazenamento da impressora. A lista
+**Printer** no topo mostra as impressoras pelo nome, uma ou várias de cada vez.

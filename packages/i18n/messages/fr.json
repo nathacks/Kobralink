@@ -1090,6 +1090,8 @@
     "api_key_bad_scope": "Usages de clé invalides : cochez au moins un usage, un seul accès MCP, et une clé MCP couvre toutes les imprimantes.",
     "prometheus_hint": "Kobralink expose les métriques de chaque imprimante au format Prometheus : températures et consignes, état, progression, couches, ventilateur, stockage, humidité et température des ACE. Grafana peut ensuite en faire des graphiques et des alertes.",
     "prometheus_url": "Adresse des métriques",
+    "prometheus_grafana": "Tableau de bord Grafana",
+    "prometheus_grafana_hint": "Importez-le dans Grafana (Dashboards → New → Import) et choisissez votre source Prometheus.",
     "prometheus_key_hint": "Remplacez kl_… par une clé API avec l'usage « Métriques Prometheus ». Une clé limitée à une imprimante ne voit que celle-ci.",
     "slicer_keys_camera_hint": "Pour un flux caméra sans en-tête (balise img), ajoutez ?api_key=<clé> à l'URL.",
     "nav_filament": "Filament",

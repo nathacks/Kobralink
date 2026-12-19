@@ -1090,6 +1090,8 @@
     "api_key_bad_scope": "Ungültige Schlüsselverwendungen: mindestens eine Verwendung, nur ein MCP-Zugriff, und ein MCP-Schlüssel muss alle Drucker abdecken.",
     "prometheus_hint": "Kobralink stellt die Metriken jedes Druckers im Prometheus-Format bereit: Temperaturen und Zielwerte, Status, Fortschritt, Schichten, Lüfter, Speicher, Luftfeuchtigkeit und Temperatur der ACE. Grafana kann daraus Diagramme und Warnungen erstellen.",
     "prometheus_url": "Adresse der Metriken",
+    "prometheus_grafana": "Grafana-Dashboard",
+    "prometheus_grafana_hint": "In Grafana importieren (Dashboards → New → Import) und die Prometheus-Datenquelle wählen.",
     "prometheus_key_hint": "Ersetzen Sie kl_… durch einen API-Schlüssel mit der Verwendung „Prometheus-Metriken“. Ein an einen Drucker gebundener Schlüssel sieht nur diesen.",
     "slicer_keys_camera_hint": "Für einen Kamerastream ohne Header (img-Tag) hängen Sie ?api_key=<key> an die URL an.",
     "nav_filament": "Filament",
