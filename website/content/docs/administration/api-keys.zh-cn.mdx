@@ -9,6 +9,7 @@ description: 用于 Moonraker 客户端、Prometheus 和 AI 助手的密钥。
 | --- | --- |
 | Moonraker | 通过 Moonraker 端口完全控制打印机，包括摄像头 |
 | Prometheus 指标 | 只读访问 `/api/v1/metrics` |
+| 日历 (iCal) | 只读访问 `/api/v1/calendar.ics`，见 [日历](/zh-cn/docs/integrations/calendar) |
 | AI 助手（MCP） | MCP 服务器，只读或控制 |
 
 一个密钥可以有多个用途，覆盖一台或所有打印机。带 MCP 用途的密钥始终覆盖所有打印机。观察者不能创建密钥。

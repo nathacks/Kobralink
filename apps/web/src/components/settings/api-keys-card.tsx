@@ -33,6 +33,7 @@ import { alertConfirmationDialogStore } from '@/stores/alert-confirmation-dialog
 const apiKeysQueryKey = ['api-keys'] as const;
 const ALL = 'all';
 export const METRICS_PATH = '/api/v1/metrics';
+export const CALENDAR_PATH = '/api/v1/calendar.ics';
 
 type McpChoice = 'none' | McpAccess;
 
@@ -69,6 +70,8 @@ function useLabel(use: ApiKeyUse): string {
             return 'Moonraker';
         case 'metrics':
             return 'Prometheus';
+        case 'calendar':
+            return 'iCal';
         case 'mcp_read':
             return `MCP · ${m.mcp_access_read()}`;
         case 'mcp_control':
@@ -203,16 +206,19 @@ export function ApiKeysCard() {
     const [primary] = useHosts();
     const mcpUrl = useApiUrl(MCP_PATH);
     const metricsUrl = useApiUrl(METRICS_PATH);
+    const calendarUrl = useApiUrl(CALENDAR_PATH);
     const [name, setName] = useState('');
     const [printerId, setPrinterId] = useState(ALL);
     const [moonraker, setMoonraker] = useState(false);
     const [metrics, setMetrics] = useState(false);
+    const [calendar, setCalendar] = useState(false);
     const [mcp, setMcp] = useState<McpChoice>('none');
     const [created, setCreated] = useState<Secret[] | null>(null);
     const scope = mcp === 'none' ? printerId : ALL;
     const uses: ApiKeyUse[] = [
         ...(moonraker ? (['moonraker'] as const) : []),
         ...(metrics ? (['metrics'] as const) : []),
+        ...(calendar ? (['calendar'] as const) : []),
         ...(mcp === 'none' ? [] : [`mcp_${mcp}` as const]),
     ];
     const printerName = (id: string | null) =>
@@ -239,6 +245,9 @@ export function ApiKeysCard() {
                 ...(mcp !== 'none' && mcpUrl ? [{ label: m.mcp_commands(), value: mcpCommand(mcpUrl, key) }] : []),
                 ...(metrics && metricsUrl
                     ? [{ label: m.api_keys_created_scrape(), value: prometheusScrape(metricsUrl, key) }]
+                    : []),
+                ...(calendar && calendarUrl
+                    ? [{ label: m.api_keys_created_calendar(), value: `${calendarUrl}?key=${encodeURIComponent(key)}` }]
                     : []),
             ]);
             setName('');
@@ -311,6 +320,13 @@ export function ApiKeysCard() {
                                 aria-label={m.api_keys_use_metrics()}
                                 checked={metrics}
                                 onCheckedChange={setMetrics}
+                            />
+                        </SwitchRow>
+                        <SwitchRow label={m.api_keys_use_calendar()} hint={m.api_keys_use_calendar_hint()}>
+                            <Switch
+                                aria-label={m.api_keys_use_calendar()}
+                                checked={calendar}
+                                onCheckedChange={setCalendar}
                             />
                         </SwitchRow>
                         <SwitchRow

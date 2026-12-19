@@ -1,0 +1,26 @@
+---
+title: Kalender
+description: Drucke in Google Kalender, Apple Kalender oder Outlook verfolgen.
+---
+
+Kobralink veröffentlicht einen iCal-Feed unter `/api/v1/calendar.ics` auf dem Port des Dashboards. Die Kalender-App aktualisiert ihn selbst.
+
+## Abonnieren
+
+1. Erstellen Sie unter [Einstellungen → API-Schlüssel](/de/docs/administration/api-keys) einen Schlüssel mit der Verwendung **Kalender (iCal)**.
+2. Kopieren Sie die nach dem Erstellen angezeigte **Kalender-Abo-URL** (`…/api/v1/calendar.ics?key=kl_…`).
+3. Fügen Sie sie als Kalender per URL hinzu: **Weitere Kalender → Per URL** in Google Kalender, **Ablage → Neues Kalenderabonnement** in Apple Kalender, **Kalender hinzufügen → Aus dem Internet abonnieren** in Outlook.
+
+Google und Outlook laden den Feed von ihren eigenen Servern: Die Kobralink-Adresse muss aus dem Internet erreichbar sein, siehe [HTTPS](/de/docs/administration/https). Apple Kalender im selben Netzwerk funktioniert mit der lokalen Adresse.
+
+Ein an einen Drucker gebundener Schlüssel zeigt nur diesen Drucker. Jeder mit der URL kann den Kalender lesen: Widerrufen Sie den Schlüssel, um den Zugriff zu sperren.
+
+## Ereignisse
+
+| Ereignis | Zeiten |
+| --- | --- |
+| Laufender Druck | Start → geschätztes Ende |
+| Geplanter Druck | Geplante Zeit → Zeit + Schätzung der Datei |
+| Warteschlange | Nacheinander auf dem zugewiesenen Drucker, nach dem laufenden Druck, hinter geplante Drucke verschoben |
+
+Die Zeiten der Warteschlange sind Schätzungen: Die Warteschlange wartet, bis das Druckbett geräumt ist. Einträge ohne Drucker gehen an den ersten passenden Drucker. Kalender-Apps aktualisieren alle 15 Minuten bis alle paar Stunden.

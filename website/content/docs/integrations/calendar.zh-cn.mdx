@@ -1,0 +1,26 @@
+---
+title: 日历
+description: 在 Google 日历、Apple 日历或 Outlook 中查看打印。
+---
+
+Kobralink 在仪表盘端口的 `/api/v1/calendar.ics` 发布 iCal 订阅源，日历应用会自动刷新。
+
+## 订阅
+
+1. 在 [设置 → API 密钥](/zh-cn/docs/administration/api-keys) 中创建一个用途为 **日历 (iCal)** 的密钥。
+2. 复制创建后显示的 **日历订阅 URL**（`…/api/v1/calendar.ics?key=kl_…`）。
+3. 通过 URL 添加日历：Google 日历中 **其他日历 → 通过网址添加**，Apple 日历中 **文件 → 新建日历订阅**，Outlook 中 **添加日历 → 从 Web 订阅**。
+
+Google 和 Outlook 从自己的服务器读取订阅源：Kobralink 地址必须能从互联网访问，见 [HTTPS](/zh-cn/docs/administration/https)。同一网络中的 Apple 日历可使用本地地址。
+
+绑定到某台打印机的密钥只显示该打印机。任何拥有该 URL 的人都能读取日历：撤销密钥即可切断访问。
+
+## 事件
+
+| 事件 | 时间 |
+| --- | --- |
+| 当前打印 | 开始 → 预计结束 |
+| 计划打印 | 计划时间 → 时间 + 文件预估 |
+| 队列 | 在指定打印机上依次排列，排在当前打印之后，并避开计划打印 |
+
+队列时间为估计值：队列会等待清空打印床。未指定打印机的项目归入第一台匹配的打印机。日历应用每 15 分钟到几小时刷新一次。

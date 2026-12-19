@@ -151,6 +151,7 @@ const GROUPS: SettingGroup[] = [
             [m.api_keys_scope],
             [m.api_keys_use_moonraker, m.api_keys_use_moonraker_hint],
             [m.api_keys_use_metrics, m.api_keys_use_metrics_hint],
+            [m.api_keys_use_calendar, m.api_keys_use_calendar_hint],
             [m.api_keys_use_mcp],
             [m.api_keys_create],
         ],

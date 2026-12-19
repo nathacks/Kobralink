@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const API_KEY_USES = ['moonraker', 'metrics', 'mcp_read', 'mcp_control'] as const;
+export const API_KEY_USES = ['moonraker', 'metrics', 'calendar', 'mcp_read', 'mcp_control'] as const;
 export const apiKeyUseSchema = z.enum(API_KEY_USES);
 export type ApiKeyUse = z.infer<typeof apiKeyUseSchema>;
 

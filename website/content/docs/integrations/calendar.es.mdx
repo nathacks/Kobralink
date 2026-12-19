@@ -1,0 +1,26 @@
+---
+title: Calendario
+description: Seguir las impresiones en Google Calendar, Apple Calendar u Outlook.
+---
+
+Kobralink publica un feed iCal en `/api/v1/calendar.ics`, en el puerto del panel. La aplicación de calendario lo actualiza sola.
+
+## Suscribirse
+
+1. En [Ajustes → Claves API](/es/docs/administration/api-keys), cree una clave con el uso **Calendario (iCal)**.
+2. Copie la **URL de suscripción al calendario** que aparece tras crearla (`…/api/v1/calendar.ics?key=kl_…`).
+3. Añádala como calendario desde una URL: **Otros calendarios → Desde URL** en Google Calendar, **Archivo → Nueva suscripción a calendario** en Apple Calendar, **Agregar calendario → Suscribirse desde web** en Outlook.
+
+Google y Outlook leen el feed desde sus propios servidores: la dirección de Kobralink debe ser accesible desde internet, ver [HTTPS](/es/docs/administration/https). Apple Calendar en la misma red funciona con la dirección local.
+
+Una clave vinculada a una impresora solo muestra esa impresora. Cualquiera con la URL puede leer el calendario: revoque la clave para cortar el acceso.
+
+## Eventos
+
+| Evento | Horarios |
+| --- | --- |
+| Impresión en curso | Inicio → fin estimado |
+| Impresión programada | Hora prevista → hora + estimación del archivo |
+| Cola | Uno tras otro en la impresora asignada, después de la impresión en curso, desplazados tras las impresiones programadas |
+
+Los horarios de la cola son estimaciones: la cola espera a que se vacíe la cama. Los elementos sin impresora van a la primera impresora compatible. Las aplicaciones actualizan cada 15 minutos a unas horas.

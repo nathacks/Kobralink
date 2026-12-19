@@ -65,6 +65,15 @@ describe('ApiKeysCard', () => {
         expect(await screen.findByText(/credentials: kl_secret/)).toBeTruthy();
     });
 
+    it('creates a calendar key and shows the subscription URL', async () => {
+        await renderWithProviders(<ApiKeysCard />, { queryClient: client('admin') });
+        await userEvent.type(screen.getByLabelText(m.api_keys_name()), 'Agenda');
+        await userEvent.click(screen.getByRole('switch', { name: m.api_keys_use_calendar() }));
+        await userEvent.click(screen.getByRole('button', { name: m.api_keys_create() }));
+        expect(auth.create).toHaveBeenCalledWith({ name: 'Agenda', metadata: { printerId: null, uses: ['calendar'] } });
+        expect(await screen.findByText(/\/api\/v1\/calendar\.ics\?key=kl_secret$/)).toBeTruthy();
+    });
+
     it('lists every key with its uses and printers', async () => {
         auth.list.mockResolvedValue({
             data: {

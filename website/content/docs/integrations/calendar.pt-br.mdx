@@ -1,0 +1,26 @@
+---
+title: Calendário
+description: Acompanhar as impressões no Google Agenda, Apple Calendário ou Outlook.
+---
+
+O Kobralink publica um feed iCal em `/api/v1/calendar.ics`, na porta do painel. O app de calendário o atualiza sozinho.
+
+## Assinar
+
+1. Em [Configurações → Chaves de API](/pt-br/docs/administration/api-keys), crie uma chave com o uso **Calendário (iCal)**.
+2. Copie a **URL de assinatura do calendário** exibida após a criação (`…/api/v1/calendar.ics?key=kl_…`).
+3. Adicione-a como agenda a partir de URL: **Outras agendas → Do URL** no Google Agenda, **Arquivo → Nova assinatura de calendário** no Apple Calendário, **Adicionar calendário → Assinar da Web** no Outlook.
+
+Google e Outlook leem o feed de seus próprios servidores: o endereço do Kobralink precisa ser acessível pela internet, veja [HTTPS](/pt-br/docs/administration/https). O Apple Calendário na mesma rede funciona com o endereço local.
+
+Uma chave ligada a uma impressora só mostra essa impressora. Qualquer pessoa com a URL pode ler o calendário: revogue a chave para cortar o acesso.
+
+## Eventos
+
+| Evento | Horários |
+| --- | --- |
+| Impressão em andamento | Início → fim estimado |
+| Impressão agendada | Hora prevista → hora + estimativa do arquivo |
+| Fila | Um após o outro na impressora atribuída, depois da impressão em andamento, empurrados após as impressões agendadas |
+
+Os horários da fila são estimativas: a fila espera a mesa ser liberada. Itens sem impressora vão para a primeira impressora compatível. Os apps atualizam a cada 15 minutos até algumas horas.

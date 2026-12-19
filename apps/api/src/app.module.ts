@@ -7,6 +7,7 @@ import { createAuth } from './auth/auth';
 import { SetupController } from './auth/setup.controller';
 import { AutomationModule } from './automations/automation.module';
 import { BridgeModule } from './bridge/bridge.module';
+import { CalendarModule } from './calendar/calendar.module';
 import { WriteGuard } from './common/write.guard';
 import { loadEnv } from './config/env';
 import { CoreModule } from './core/core.module';
@@ -62,6 +63,7 @@ const env = loadEnv();
         UsersModule,
         SystemModule,
         MetricsModule,
+        CalendarModule,
         ...(env.webDir
             ? [
                   ServeStaticModule.forRoot({

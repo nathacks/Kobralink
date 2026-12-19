@@ -1,4 +1,4 @@
 {
     "title": "Integrações",
-    "pages": ["moonraker", "home-assistant", "spoolman", "prometheus", "mcp"]
+    "pages": ["moonraker", "home-assistant", "spoolman", "prometheus", "calendar", "mcp"]
 }
