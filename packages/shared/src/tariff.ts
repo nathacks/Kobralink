@@ -2,12 +2,14 @@ import { z } from 'zod';
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
-export const tariffSlotSchema = z.object({
+export const timeSlotSchema = z.object({
     days: z.array(z.number().int().min(0).max(6)).min(1).max(7),
     start: hhmm,
     end: hhmm,
-    pricePerKwh: z.number().min(0).max(100),
 });
+export type TimeSlot = z.infer<typeof timeSlotSchema>;
+
+export const tariffSlotSchema = timeSlotSchema.extend({ pricePerKwh: z.number().min(0).max(100) });
 export type TariffSlot = z.infer<typeof tariffSlotSchema>;
 
 const MINUTE = 60_000;
@@ -18,7 +20,7 @@ function minutes(hm: string): number {
     return h * 60 + m;
 }
 
-export function slotAt(slots: readonly TariffSlot[], at: Date): TariffSlot | null {
+export function slotAt<T extends TimeSlot>(slots: readonly T[], at: Date): T | null {
     const day = at.getDay();
     const prev = (day + 6) % 7;
     const now = at.getHours() * 60 + at.getMinutes();
@@ -50,13 +52,23 @@ export function averageEnergyPrice(
     return sum / steps;
 }
 
-export function nextOffPeakStart(slots: readonly TariffSlot[], fromMs: number): number | null {
-    if (!slots.length) return null;
-    if (slotAt(slots, new Date(fromMs))) return fromMs;
+export function nextStart(
+    fromMs: number,
+    durationSec: number,
+    rules: { offPeak?: readonly TimeSlot[] | null; presence?: readonly TimeSlot[] | null },
+): number | null {
+    const offPeak = rules.offPeak?.length ? rules.offPeak : null;
+    const presence = rules.presence?.length ? rules.presence : null;
+    if (!offPeak && !presence) return fromMs;
+    const endOffset = Math.max(0, durationSec) * 1000;
+    const fits = (t: number) =>
+        (!offPeak || slotAt(offPeak, new Date(t)) !== null) &&
+        (!presence || slotAt(presence, new Date(t + endOffset)) !== null);
+    if (fits(fromMs)) return fromMs;
     const first = Math.ceil(fromMs / MINUTE) * MINUTE;
     for (let i = 0; i < SCAN_LIMIT_MIN; i++) {
         const t = first + i * MINUTE;
-        if (slotAt(slots, new Date(t))) return t;
+        if (fits(t)) return t;
     }
     return null;
 }

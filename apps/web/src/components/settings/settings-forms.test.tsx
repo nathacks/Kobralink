@@ -15,6 +15,7 @@ import { DryPresetsCard } from './dry-presets-card';
 import { GENERAL_KEYS, GeneralCard } from './general-card';
 import { HaMqttCard } from './ha-mqtt-card';
 import { NotificationsCard } from './notifications-card';
+import { PresenceCard } from './presence-card';
 import { SPOOLMAN_KEYS, SpoolmanCard } from './spoolman-card';
 
 const mocks = vi.hoisted(() => ({
@@ -248,6 +249,18 @@ describe('editing the new settings', () => {
                 printerPowerW: 150,
                 offPeakSlots: [{ days: [1, 2, 3, 4, 5, 6], start: '23:30', end: '06:00', pricePerKwh: 0.18 }],
             },
+        });
+    });
+
+    it('saves attended hours without a price field', async () => {
+        await renderWithProviders(<PresenceCard settings={stored} />);
+        await userEvent.click(screen.getByRole('button', { name: m.settings_off_peak_add() }));
+        expect(screen.queryByLabelText(m.settings_off_peak_price())).toBeNull();
+        fireEvent.change(screen.getByLabelText(m.settings_off_peak_end()), { target: { value: '23:00' } });
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
+        expect(mocks.save.mock.calls[0][0]).toEqual({
+            presenceSlots: [{ days: [1, 2, 3, 4, 5, 6, 0], start: '08:00', end: '23:00' }],
         });
     });
 

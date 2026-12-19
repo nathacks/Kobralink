@@ -93,3 +93,16 @@ the next file by hand still works at any time. The energy cost of every print fo
 the kWh are measured by a smart plug.
 
 Day-based tariffs (EDF Tempo red days) and hourly market prices (Tibber, Octopus Agile) are not read automatically.
+
+## Attended hours [#attended]
+
+A print that ends at 3 a.m. waits on the bed until morning. To avoid that:
+
+1. In **Settings → General → Attended hours**, add the slots when someone can take the part off the bed, for example
+   08:00 → 22:00 every day. A slot can cross midnight. Times are the server's.
+2. In the settings of each printer, turn on **Finish only during attended hours** next to the automatic start.
+
+The automatic start is then delayed so that the estimated end of the next file falls within attended hours. A 6 h print
+whose bed is cleared at 22:00, with attended hours from 08:00, starts at 02:00 and ends at 08:00. This combines with
+**Start only during off-peak hours**: the start then has to be off-peak and the end attended. The estimate is the one from
+the slicer, without the extra copies. Starting by hand still works at any time. With no slot, nothing is delayed.

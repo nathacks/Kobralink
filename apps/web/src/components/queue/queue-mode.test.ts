@@ -26,6 +26,14 @@ describe('queueModeText', () => {
             m.queue_mode_auto({ when: m.queue_when_after({ seconds: 15 }) }),
         );
     });
+
+    it('says when the start waits for off-peak or attended hours, only for an automatic start', () => {
+        const auto = { ...base, queueAutoStart: true, queueBedClearConfirm: false };
+        const plain = m.queue_mode_auto({ when: m.queue_when_after({ seconds: 15 }) });
+        expect(queueModeText({ ...auto, queueAttendedEnd: true })).toBe(plain + m.queue_mode_window());
+        expect(queueModeText({ ...auto, queueOffPeakOnly: true })).toBe(plain + m.queue_mode_window());
+        expect(queueModeText({ ...base, queueAttendedEnd: true })).not.toContain(m.queue_mode_window());
+    });
 });
 
 describe('secondsLeft', () => {

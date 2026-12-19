@@ -95,3 +95,17 @@ inicio. Lanzar el siguiente archivo a mano sigue siendo posible en cualquier mom
 impresión sigue las franjas que ha atravesado, también cuando los kWh los mide un enchufe inteligente.
 
 Los precios horarios del mercado (PVPC, Tibber, Octopus Agile) y las tarifas por días no se leen automáticamente.
+
+## Horas de presencia [#attended]
+
+Una impresión que termina a las 3 de la madrugada espera en la cama hasta la mañana. Para evitarlo:
+
+1. En **Ajustes → General → Horas de presencia**, añada las franjas en las que alguien puede retirar la pieza, por ejemplo
+   08:00 → 22:00 todos los días. Una franja puede pasar la medianoche. Se usa la hora del servidor.
+2. En los ajustes de cada impresora, active **Terminar solo en horas de presencia**, junto al inicio automático.
+
+El inicio automático se retrasa entonces para que el fin estimado del siguiente archivo caiga en las horas de presencia.
+Una impresión de 6 h cuya cama se vacía a las 22:00, con presencia desde las 08:00, empieza a las 02:00 y termina a las
+08:00. Se combina con **Iniciar solo en horas valle**: el inicio debe estar en horas valle y el fin en horas de presencia.
+La estimación es la del laminador, sin las copias adicionales. El inicio manual sigue siendo posible en cualquier momento.
+Sin franjas, no se retrasa nada.

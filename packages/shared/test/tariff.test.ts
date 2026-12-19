@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { jobCost } from '../src/cost';
 import { costSettingsSchema } from '../src/settings';
-import { averageEnergyPrice, nextOffPeakStart, slotAt, type TariffSlot } from '../src/tariff';
+import { averageEnergyPrice, nextStart, slotAt, type TariffSlot } from '../src/tariff';
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 const night: TariffSlot = { days: ALL, start: '22:00', end: '06:00', pricePerKwh: 0.1 };
@@ -38,9 +38,25 @@ describe('off-peak slots', () => {
     });
 
     it('finds the next off-peak start', () => {
-        expect(nextOffPeakStart([night], at(1, 23).getTime())).toBe(at(1, 23).getTime());
-        expect(nextOffPeakStart([night], at(1, 10, 30).getTime())).toBe(at(1, 22).getTime());
-        expect(nextOffPeakStart([sundayAfternoon], at(1, 10).getTime())).toBe(at(7, 12).getTime());
-        expect(nextOffPeakStart([], at(1, 10).getTime())).toBeNull();
+        const offPeak = (slots: TariffSlot[], t: Date) => nextStart(t.getTime(), 3600, { offPeak: slots });
+        expect(offPeak([night], at(1, 23))).toBe(at(1, 23).getTime());
+        expect(offPeak([night], at(1, 10, 30))).toBe(at(1, 22).getTime());
+        expect(offPeak([sundayAfternoon], at(1, 10))).toBe(at(7, 12).getTime());
+        expect(offPeak([], at(1, 10))).toBe(at(1, 10).getTime());
+    });
+
+    it('delays a start so the print ends while someone is there', () => {
+        const day = { days: ALL, start: '08:00', end: '20:00' };
+        expect(nextStart(at(1, 10).getTime(), 2 * 3600, { presence: [day] })).toBe(at(1, 10).getTime());
+        expect(nextStart(at(1, 22).getTime(), 6 * 3600, { presence: [day] })).toBe(at(2, 2).getTime());
+        expect(nextStart(at(1, 22).getTime(), 6 * 3600, { presence: [day], offPeak: [night] })).toBe(
+            at(2, 2).getTime(),
+        );
+        expect(nextStart(at(1, 12).getTime(), 9 * 3600, { presence: [day], offPeak: [night] })).toBe(
+            at(1, 23).getTime(),
+        );
+        expect(nextStart(at(1, 10).getTime(), 30 * 3600, { presence: [{ ...day, days: [0] }] })).toBe(
+            at(6, 2).getTime(),
+        );
     });
 });

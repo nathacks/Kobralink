@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { homeAssistantApiSettingsSchema } from './home-assistant';
 import { mcpModeSchema } from './mcp';
 import { patchSchema } from './patch';
-import { tariffSlotSchema } from './tariff';
+import { tariffSlotSchema, timeSlotSchema } from './tariff';
 
 export const notificationEventsSchema = z.object({
     printStarted: z.boolean().default(false),
@@ -95,6 +95,7 @@ export const appSettingsSchema = z.object({
     currency: z.string().trim().min(1).max(8).default('EUR'),
     filamentPricePerKg: z.number().min(0).max(100000).default(0),
     costs: costSettingsSchema.default(costSettingsSchema.parse({})),
+    presenceSlots: z.array(timeSlotSchema).max(24).default([]),
     spoolmanUrl: z.string().trim().default(''),
     spoolmanSyncRateSec: z.number().int().min(0).max(3600).default(0),
     verboseHttpLog: z.boolean().default(false),

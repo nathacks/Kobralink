@@ -10,7 +10,7 @@ import {
     hexDistance,
     isTargeted,
     materialFamily,
-    nextOffPeakStart,
+    nextStart,
     type PrinterLiveState,
     type PrinterTargetInfo,
     printerSpecs,
@@ -218,7 +218,8 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         }
         if (!w.armed || s.kobraState !== 'free' || !s.connected) return;
         w.armed = false;
-        if (bridge.settings.queueAutoStart && (await this.nextFor(bridge.id))) this.scheduleStart(bridge, w);
+        const next = bridge.settings.queueAutoStart ? await this.nextFor(bridge.id) : null;
+        if (next) this.scheduleStart(bridge, w, next.estPrintTimeSec);
         await this.notifyNext(bridge, w, false);
     }
 
@@ -234,21 +235,25 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         });
     }
 
-    private offPeakStart(bridge: PrinterBridge, from: number): number {
-        if (!bridge.settings.queueOffPeakOnly) return from;
-        return nextOffPeakStart(this.settings.get().costs.offPeakSlots, from) ?? from;
+    private startTime(bridge: PrinterBridge, from: number, estSec: number): number {
+        const s = this.settings.get();
+        const at = nextStart(from, estSec, {
+            offPeak: bridge.settings.queueOffPeakOnly ? s.costs.offPeakSlots : null,
+            presence: bridge.settings.queueAttendedEnd ? s.presenceSlots : null,
+        });
+        return at ?? from;
     }
 
-    private scheduleStart(bridge: PrinterBridge, w: Watch): number {
+    private scheduleStart(bridge: PrinterBridge, w: Watch, estSec: number): number {
         cancelTimer(w);
         const now = Date.now();
         const earliest = now + bridge.settings.queueAutoStartDelaySec * 1000;
-        const at = this.offPeakStart(bridge, earliest);
+        const at = this.startTime(bridge, earliest, estSec);
         const delayMs = at - now;
         w.startAt = at;
         this.log.log(
             at > earliest
-                ? `Queue: auto-start on ${bridge.config.name} waits for off-peak hours (${new Date(at).toISOString()})`
+                ? `Queue: auto-start on ${bridge.config.name} waits for off-peak or attended hours (${new Date(at).toISOString()})`
                 : `Queue: auto-start on ${bridge.config.name} in ${Math.round(delayMs / 1000)} s`,
         );
         w.timer = setTimeout(() => {
@@ -428,13 +433,18 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         const bridge = this.bridges.get(printerId);
         const w = this.watches.get(printerId);
         if (!bridge?.settings.queueAutoStart || !w) return { started: null, startsAt: null };
-        const offPeakNow = this.offPeakStart(bridge, Date.now()) <= Date.now();
-        if (offPeakNow && (immediate || bridge.settings.queueAutoStartDelaySec <= 0)) {
+        const next = await this.nextFor(printerId);
+        const now = Date.now();
+        const allowedNow = !next || this.startTime(bridge, now, next.estPrintTimeSec) <= now;
+        if (allowedNow && (immediate || bridge.settings.queueAutoStartDelaySec <= 0)) {
             cancelTimer(w);
             return { started: await this.dispatch(printerId).catch(() => null), startsAt: null };
         }
-        if (!(await this.nextFor(printerId))) return { started: null, startsAt: null };
-        return { started: null, startsAt: new Date(this.scheduleStart(bridge, w)).toISOString() };
+        if (!next) return { started: null, startsAt: null };
+        return {
+            started: null,
+            startsAt: new Date(this.scheduleStart(bridge, w, next.estPrintTimeSec)).toISOString(),
+        };
     }
 
     private async reject(printerId: string, detail: { failureReason?: string; note?: string }): Promise<void> {
@@ -595,8 +605,9 @@ export class QueueService extends EventEmitter<{ bed_cleared: [printerId: string
         const w = this.watches.get(printerId);
         if (!w || w.timer) return;
         if (this.recentlyStarted(printerId)) return;
-        if (this.offPeakStart(bridge, Date.now()) > Date.now()) {
-            if (await this.nextFor(printerId)) this.scheduleStart(bridge, w);
+        const next = await this.nextFor(printerId);
+        if (next && this.startTime(bridge, Date.now(), next.estPrintTimeSec) > Date.now()) {
+            this.scheduleStart(bridge, w, next.estPrintTimeSec);
             return;
         }
         await this.dispatch(printerId).catch(() => null);

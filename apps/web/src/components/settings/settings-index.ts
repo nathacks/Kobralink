@@ -54,6 +54,12 @@ const GROUPS: SettingGroup[] = [
         ],
     },
     {
+        to: '/settings/general',
+        card: m.settings_presence,
+        hint: m.settings_presence_hint,
+        items: [[m.settings_presence_slots, m.settings_presence_slots_hint]],
+    },
+    {
         to: '/settings/notifications',
         card: m.notif_title,
         hint: m.notif_hint,
@@ -257,6 +263,7 @@ const GROUPS: SettingGroup[] = [
             [m.settings_queue_bed_clear, m.settings_queue_bed_clear_hint],
             [m.settings_queue_delay, m.settings_queue_delay_hint],
             [m.settings_queue_off_peak, m.settings_queue_off_peak_hint],
+            [m.settings_queue_attended, m.settings_queue_attended_hint],
             [m.settings_light_trigger, m.settings_light_trigger_hint],
             [m.settings_delete_after_print, m.settings_delete_after_print_hint],
             [m.settings_poll_interval, m.settings_poll_interval_hint],

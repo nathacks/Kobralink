@@ -96,3 +96,18 @@ l'heure de départ. Lancer le fichier suivant à la main reste possible à tout 
 impression suit les plages qu'elle a traversées, y compris quand les kWh sont mesurés par une prise connectée.
 
 Les tarifs par jour (jours rouges EDF Tempo) et les prix horaires du marché (Tibber, Octopus Agile) ne sont pas lus automatiquement.
+
+## Heures de présence [#attended]
+
+Une impression qui finit à 3 h du matin attend sur le plateau jusqu'au matin. Pour l'éviter :
+
+1. Dans **Paramètres → Général → Heures de présence**, ajoutez les plages où quelqu'un peut retirer la pièce, par exemple
+   08:00 → 22:00 tous les jours. Une plage peut passer minuit. Les heures sont celles du serveur.
+2. Dans les réglages de chaque imprimante, activez **Finir seulement pendant les heures de présence**, à côté du démarrage
+   automatique.
+
+Le démarrage automatique est alors décalé pour que la fin estimée du fichier suivant tombe dans les heures de présence.
+Une impression de 6 h dont le plateau est vidé à 22:00, avec une présence à partir de 08:00, démarre à 02:00 et finit à
+08:00. Ça se combine avec **Démarrer uniquement en heures creuses** : le départ doit alors être en heures creuses et la fin
+pendant la présence. L'estimation est celle du slicer, sans les copies supplémentaires. Le démarrage manuel reste possible
+à tout moment. Sans plage, rien n'est décalé.

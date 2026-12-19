@@ -96,3 +96,17 @@ partenza. Avviare a mano il file successivo resta sempre possibile. Il costo del
 attraversate, anche quando i kWh sono misurati da una presa smart.
 
 I prezzi orari di mercato (PUN, Tibber, Octopus Agile) e le tariffe a giorni non vengono letti automaticamente.
+
+## Ore di presenza [#attended]
+
+Una stampa che finisce alle 3 di notte resta sul piatto fino al mattino. Per evitarlo:
+
+1. In **Impostazioni → Generale → Ore di presenza**, aggiungete le fasce in cui qualcuno può togliere il pezzo, per esempio
+   08:00 → 22:00 tutti i giorni. Una fascia può superare la mezzanotte. Conta l'ora del server.
+2. Nelle impostazioni di ogni stampante, attivate **Finire solo nelle ore di presenza**, accanto all'avvio automatico.
+
+L'avvio automatico viene allora posticipato perché la fine stimata del file successivo cada nelle ore di presenza. Una
+stampa di 6 h il cui piatto viene liberato alle 22:00, con presenza dalle 08:00, parte alle 02:00 e finisce alle 08:00. Si
+combina con **Avvia solo nelle ore fuori punta**: la partenza deve essere fuori punta e la fine nelle ore di presenza. La
+stima è quella dello slicer, senza le copie aggiuntive. L'avvio manuale resta sempre possibile. Senza fasce non viene
+posticipato nulla.

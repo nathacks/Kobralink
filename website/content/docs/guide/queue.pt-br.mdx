@@ -96,3 +96,16 @@ Iniciar o próximo arquivo manualmente continua possível a qualquer momento. O 
 faixas pelas quais passou, também quando os kWh são medidos por uma tomada inteligente.
 
 Preços horários de mercado (Tibber, Octopus Agile) e tarifas por dia não são lidos automaticamente.
+
+## Horas de presença [#attended]
+
+Uma impressão que termina às 3 da manhã fica esperando na mesa até de manhã. Para evitar isso:
+
+1. Em **Configurações → Geral → Horas de presença**, adicione as faixas em que alguém pode tirar a peça, por exemplo
+   08:00 → 22:00 todos os dias. Uma faixa pode passar da meia-noite. Vale o horário do servidor.
+2. Nas configurações de cada impressora, ative **Terminar só nas horas de presença**, ao lado do início automático.
+
+O início automático é então adiado para que o fim estimado do próximo arquivo caia nas horas de presença. Uma impressão
+de 6 h cuja mesa é limpa às 22:00, com presença a partir das 08:00, começa às 02:00 e termina às 08:00. Isso se combina com
+**Iniciar só fora de ponta**: o início precisa ser fora de ponta e o fim nas horas de presença. A estimativa é a do
+fatiador, sem as cópias extras. Iniciar manualmente continua possível a qualquer momento. Sem faixas, nada é adiado.

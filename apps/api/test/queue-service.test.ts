@@ -489,6 +489,29 @@ describe('bed clear', () => {
         }
     });
 
+    it('delays the start so the print ends during attended hours', async () => {
+        const hm = (ms: number) => {
+            const d = new Date(ms);
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        };
+        const opens = Math.ceil((Date.now() + 3 * 3600_000) / 60_000) * 60_000;
+        appSettings = appSettingsSchema.parse({
+            presenceSlots: [{ days: [0, 1, 2, 3, 4, 5, 6], start: hm(opens), end: hm(opens + 2 * 3600_000) }],
+        });
+        try {
+            attach('p1', { queueAutoStart: true, queueAttendedEnd: true });
+            await svc.add('f1', [], false, {}, { printerId: 'p1', targetTags: [] }, false);
+            expect(printStoredFile).not.toHaveBeenCalled();
+            expect((await svc.status('p1')).autoStartAt).toBe(new Date(opens - 600_000).toISOString());
+            svc.cancelAutoStart('p1');
+            appSettings = appSettingsSchema.parse({});
+            await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });
+            expect((await svc.confirmBedClear('p1', 'good', true)).started?.fileId).toBe('f1');
+        } finally {
+            appSettings = appSettingsSchema.parse({});
+        }
+    });
+
     it('waits the configured time after the bed is confirmed, and the wait can be cancelled', async () => {
         attach('p1', { queueAutoStart: true, queueAutoStartDelaySec: 15 });
         await db.client.printer.update({ where: { id: 'p1' }, data: { awaitingBedClear: true } });

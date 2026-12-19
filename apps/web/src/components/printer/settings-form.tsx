@@ -412,20 +412,36 @@ export function PrinterSettingsForm({
                     <form.Subscribe selector={(s) => s.values.settings.queueAutoStart}>
                         {(autoStart) =>
                             autoStart ? (
-                                <form.Field name="settings.queueOffPeakOnly">
-                                    {(field) => (
-                                        <Row
-                                            label={m.settings_queue_off_peak()}
-                                            hint={m.settings_queue_off_peak_hint()}
-                                        >
-                                            <Switch
-                                                checked={field.state.value}
-                                                aria-label={m.settings_queue_off_peak()}
-                                                onCheckedChange={field.handleChange}
-                                            />
-                                        </Row>
-                                    )}
-                                </form.Field>
+                                <>
+                                    <form.Field name="settings.queueOffPeakOnly">
+                                        {(field) => (
+                                            <Row
+                                                label={m.settings_queue_off_peak()}
+                                                hint={m.settings_queue_off_peak_hint()}
+                                            >
+                                                <Switch
+                                                    checked={field.state.value}
+                                                    aria-label={m.settings_queue_off_peak()}
+                                                    onCheckedChange={field.handleChange}
+                                                />
+                                            </Row>
+                                        )}
+                                    </form.Field>
+                                    <form.Field name="settings.queueAttendedEnd">
+                                        {(field) => (
+                                            <Row
+                                                label={m.settings_queue_attended()}
+                                                hint={m.settings_queue_attended_hint()}
+                                            >
+                                                <Switch
+                                                    checked={field.state.value}
+                                                    aria-label={m.settings_queue_attended()}
+                                                    onCheckedChange={field.handleChange}
+                                                />
+                                            </Row>
+                                        )}
+                                    </form.Field>
+                                </>
                             ) : null
                         }
                     </form.Subscribe>

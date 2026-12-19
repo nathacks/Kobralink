@@ -96,3 +96,18 @@ nächste Datei manuell zu starten bleibt jederzeit möglich. Die Energiekosten j
 durchlaufen hat, auch wenn die kWh von einer smarten Steckdose gemessen werden.
 
 Stündliche Börsenpreise (Tibber, Octopus Agile) und tagesbasierte Tarife werden nicht automatisch gelesen.
+
+## Anwesenheitszeiten [#attended]
+
+Ein Druck, der um 3 Uhr nachts fertig wird, wartet bis zum Morgen auf dem Druckbett. Um das zu vermeiden:
+
+1. Fügen Sie unter **Einstellungen → Allgemein → Anwesenheitszeiten** die Fenster hinzu, in denen jemand das Teil abnehmen
+   kann, zum Beispiel täglich 08:00 → 22:00. Ein Fenster kann über Mitternacht gehen. Es zählt die Serverzeit.
+2. Schalten Sie in den Einstellungen jedes Druckers **Nur während der Anwesenheitszeiten fertig werden** neben dem
+   automatischen Start ein.
+
+Der automatische Start wird dann so verschoben, dass das geschätzte Ende der nächsten Datei in die Anwesenheitszeiten
+fällt. Ein 6-Stunden-Druck, dessen Druckbett um 22:00 geräumt wird, startet bei Anwesenheit ab 08:00 um 02:00 und endet
+um 08:00. Das lässt sich mit **Nur in der Nebenzeit starten** kombinieren: Der Start muss dann in der Nebenzeit liegen und
+das Ende in der Anwesenheit. Die Schätzung stammt vom Slicer, ohne zusätzliche Kopien. Manuell starten bleibt jederzeit
+möglich. Ohne Fenster wird nichts verschoben.
