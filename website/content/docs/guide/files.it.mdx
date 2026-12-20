@@ -4,7 +4,7 @@ description: La libreria G-code, la memoria della stampante e le anteprime.
 ---
 
 Ogni G-code inviato a Kobralink, da OrcaSlicer o dal browser, è conservato in **una sola libreria per tutte le stampanti**. Sono
-accettati solo file `.gcode` e `.bgcode`.
+accettati file `.gcode` e `.bgcode`, e anche modelli 3D quando lo [slicing sul server](#slicing) è disponibile.
 
 ## Schede
 
@@ -49,6 +49,33 @@ file.
 Tutti i tag della libreria compaiono sotto la ricerca: fate clic su uno per vedere solo i suoi file, su più tag per i file
 che li hanno tutti. La ricerca guarda nomi di file e tag (funziona anche `#cliente`). I file creati da Kobralink (copie,
 pause) partono senza tag.
+
+## Slicing dei modelli 3D sul server [#slicing]
+
+Se OrcaSlicer è installato sulla macchina che esegue Kobralink, puoi trascinare un file **STL, 3MF, OBJ o STEP** nella
+libreria: Kobralink lo elabora e aggiunge il G-code, pronto da stampare, mettere in coda o programmare.
+
+**1. Crea un profilo di slicing.** In OrcaSlicer o Anycubic Slicer Next scegli stampante, filamento e impostazioni, poi esporta
+il progetto in 3MF (va bene qualsiasi modello). In **Impostazioni → OrcaSlicer → Slicing sul server**, clicca **Importa un
+3MF**: Kobralink ne conserva le impostazioni, non il modello. Crea tutti i profili che ti servono (PLA standard, PETG fine…).
+
+**2. Esegui lo slicing.** Trascina il modello sulla scheda dei file. Nella finestra **Esegui lo slicing del modello** scegli il
+profilo e, se vuoi, cambia supporti, brim e riempimento. Un 3MF creato in OrcaSlicer può anche essere elaborato con le
+**Impostazioni del progetto**, quelle salvate nel file. Compare un avviso quando il profilo è stato fatto per un altro modello
+di stampante.
+
+L'avanzamento compare sopra i file; alla fine il G-code appare con l'etichetta **Web**. Se OrcaSlicer rifiuta il modello, il
+suo messaggio resta sopra i file finché non lo chiudi. Si elabora un modello alla volta, per 10 minuti al massimo, e sono
+accettati file fino a 100 MB. Un G-code ricavato da un 3MF prende l'immagine del piatto del progetto; uno ricavato da un STL non
+ha miniatura.
+
+**Dove viene cercato OrcaSlicer:** la variabile `KOBRALINK_ORCASLICER`, poi l'installazione standard (`/Applications` su macOS,
+`Program Files` su Windows, `/opt/orca-slicer` su Linux), poi `orca-slicer` nel `PATH`. La scheda delle impostazioni mostra la
+versione trovata. Kobralink usa una propria cartella dati di OrcaSlicer, vuota, e non tocca mai le tue impostazioni di
+OrcaSlicer. L'immagine Docker non include OrcaSlicer: monta nel container un OrcaSlicer per Linux estratto e imposta
+`KOBRALINK_ORCASLICER` (non ancora testato).
+
+Gli script di post-elaborazione salvati in un 3MF vengono sempre rimossi prima dello slicing.
 
 ## Memoria della stampante
 

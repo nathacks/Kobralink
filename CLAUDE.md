@@ -103,6 +103,11 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
   (`home-assistant/plugs.ts` = Shelly Gen2 RPC + Tasmota, `home-assistant/tapo.ts` = protocole local KLAP v2) pour
   on/off/état et `readKwh` (lu par `EnergyService` en début/fin d'impression). `plugPassword` masqué (`SECRET_MASK`) dans le DTO,
   conservé si le masque revient au PATCH ; `POST /printers/:id/power/test` teste les valeurs non enregistrées.
+- Découpage serveur : `apps/api/src/slicer/`, OrcaSlicer CLI trouvé par `resolveOrca()` (`KOBRALINK_ORCASLICER` > install standard > `PATH`),
+  jamais embarqué. Les profils système `.opc` d'Orca 2.5 ne se chargent pas en CLI : un profil = `Metadata/project_settings.config`
+  d'un 3MF exporté (table `slice_profile`). STL/OBJ/STEP → `--export-3mf` (datadir vide) → config injectée → `--slice 0`.
+  Orca recharge le preset système d'origine et n'applique que les clés de `different_settings_to_system[0]` : toute surcharge y
+  est ajoutée (`applyOverrides`). `post_process` toujours vidé. File en mémoire, un job à la fois, web en polling.
 - Web push : `notifications/push.service.ts` (lib `web-push`, clés VAPID générées dans `dataDir/.vapid.json`, table
   `push_subscription` par utilisateur), envoyé comme les autres canaux par `NotificationService`. Front : `public/sw.js` +
   `manifest.webmanifest`, `src/lib/push.ts` ; HTTPS ou localhost obligatoire, désactivé dans Electron.

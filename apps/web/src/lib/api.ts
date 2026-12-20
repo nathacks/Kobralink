@@ -14,6 +14,7 @@ import type {
     CompleteMaintenanceInput,
     CreatedShareLinkDto,
     CreateShareLinkInput,
+    CreateSliceJobInput,
     CreateUserInput,
     DetectionModelDto,
     FailureDetectionStatusDto,
@@ -65,6 +66,9 @@ import type {
     SharedPrinterDto,
     ShareLinkDto,
     SkipStateDto,
+    SliceJobDto,
+    SliceProfileDto,
+    SlicerStatusDto,
     SlotFilamentInfo,
     SlotProfileRef,
     SpoolmanSpool,
@@ -421,6 +425,25 @@ export const api = {
         snapshotUrl: (id: string) => `/api/v1/printers/${id}/camera/snapshot`,
     },
 
+    slicer: {
+        status: () => request<SlicerStatusDto>('/api/v1/slicer/status'),
+        profiles: () => request<SliceProfileDto[]>('/api/v1/slicer/profiles'),
+        importProfile: (file: File) => {
+            const fd = new FormData();
+            fd.append('file', file, file.name);
+            return request<SliceProfileDto>('/api/v1/slicer/profiles', { method: 'POST', body: fd });
+        },
+        removeProfile: (id: string) => request<void>(`/api/v1/slicer/profiles/${id}`, { method: 'DELETE' }),
+        jobs: (printerId: string) =>
+            request<SliceJobDto[]>(`/api/v1/slicer/jobs?printerId=${encodeURIComponent(printerId)}`),
+        slice: (file: File, input: CreateSliceJobInput) => {
+            const fd = new FormData();
+            fd.append('options', JSON.stringify(input));
+            fd.append('file', file, file.name);
+            return request<SliceJobDto>('/api/v1/slicer/jobs', { method: 'POST', body: fd });
+        },
+        dismiss: (id: string) => request<void>(`/api/v1/slicer/jobs/${id}`, { method: 'DELETE' }),
+    },
     files: {
         all: () => request<GcodeFileDto[]>('/api/v1/files'),
         setTags: (fileId: string, tags: string[]) =>

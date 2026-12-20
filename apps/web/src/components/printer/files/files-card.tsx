@@ -1,3 +1,4 @@
+import { SLICE_MODEL_EXTENSIONS } from '@kobralink/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, Plus, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -17,6 +18,7 @@ import { FileTagsEditor } from './file-tags-editor';
 import { FileTile } from './file-tile';
 import { HistoryList } from './history-list';
 import { PrinterFilesGrid } from './printer-files-grid';
+import { SliceJobs } from './slice-jobs';
 import { TabButton } from './tab-button';
 import { TimelapseList } from './timelapse-list';
 import { DropOverlay, UploadEmptyState } from './upload-empty-state';
@@ -147,7 +149,11 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
                     className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-primary/40 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground disabled:opacity-50"
                 >
                     <Plus className="size-6" />
-                    {actions.isUploading ? m.files_uploading() : m.files_add_gcode()}
+                    {actions.isUploading
+                        ? m.files_uploading()
+                        : actions.canSlice
+                          ? m.files_add_gcode_or_model()
+                          : m.files_add_gcode()}
                 </button>
             </div>
         );
@@ -224,11 +230,14 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
                         </span>
                     </div>
                 )}
+                <SliceJobs printerId={printerId} />
             </div>
             <input
                 ref={inputRef}
                 type="file"
-                accept=".gcode,.bgcode"
+                accept={
+                    actions.canSlice ? ['.gcode', '.bgcode', ...SLICE_MODEL_EXTENSIONS].join(',') : '.gcode,.bgcode'
+                }
                 multiple
                 className="hidden"
                 onChange={(e) => {

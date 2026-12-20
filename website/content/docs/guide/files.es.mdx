@@ -4,7 +4,7 @@ description: La biblioteca G-code, el almacenamiento de la impresora y las vista
 ---
 
 Cada G-code enviado a Kobralink, desde OrcaSlicer o desde el navegador, se guarda en **una sola biblioteca para todas las
-impresoras**. Solo se aceptan archivos `.gcode` y `.bgcode`.
+impresoras**. Se aceptan archivos `.gcode` y `.bgcode`, y también modelos 3D cuando el [laminado en el servidor](#slicing) está disponible.
 
 ## Pestañas
 
@@ -49,6 +49,32 @@ minúsculas, 32 caracteres como máximo, 20 por archivo.
 Todas las etiquetas de la biblioteca aparecen bajo la búsqueda: haga clic en una para ver solo sus archivos, en varias para
 ver los que las tienen todas. La búsqueda mira los nombres de archivo y las etiquetas (`#cliente` también funciona). Los
 archivos creados por Kobralink (copias, pausas) empiezan sin etiquetas.
+
+## Laminar modelos 3D en el servidor [#slicing]
+
+Si OrcaSlicer está instalado en la máquina que ejecuta Kobralink, puedes soltar un archivo **STL, 3MF, OBJ o STEP** en la
+biblioteca: Kobralink lo lamina y añade el G-code, listo para imprimir, poner en cola o programar.
+
+**1. Crear un perfil de laminado.** En OrcaSlicer o Anycubic Slicer Next, elige tu impresora, filamento y ajustes, y exporta
+el proyecto en 3MF (sirve cualquier modelo). En **Ajustes → OrcaSlicer → Laminado en el servidor**, pulsa **Importar un 3MF**:
+Kobralink guarda sus ajustes, no el modelo. Crea tantos perfiles como necesites (PLA estándar, PETG fino…).
+
+**2. Laminar.** Suelta el modelo en la tarjeta de archivos. En la ventana **Laminar el modelo**, elige el perfil y, si quieres,
+cambia los soportes, el borde (brim) y el relleno. Un 3MF hecho en OrcaSlicer también se puede laminar con los **Ajustes del
+proyecto**, los guardados en el archivo. Aparece un aviso cuando el perfil se hizo para otro modelo de impresora.
+
+El progreso aparece encima de los archivos; al terminar, el G-code aparece con la etiqueta **Web**. Si OrcaSlicer rechaza el
+modelo, su mensaje se queda encima de los archivos hasta que lo cierres. Se lamina un modelo a la vez, durante 10 minutos
+como máximo, y se aceptan archivos de hasta 100 MB. Un G-code laminado desde un 3MF usa la imagen de la placa del proyecto;
+uno laminado desde un STL no tiene miniatura.
+
+**Dónde se busca OrcaSlicer:** la variable `KOBRALINK_ORCASLICER`, luego la instalación estándar (`/Applications` en macOS,
+`Program Files` en Windows, `/opt/orca-slicer` en Linux) y luego `orca-slicer` en el `PATH`. La tarjeta de ajustes muestra la
+versión encontrada. Kobralink usa su propia carpeta de datos de OrcaSlicer, vacía, y nunca toca tus ajustes de OrcaSlicer.
+La imagen Docker no incluye OrcaSlicer: monta un OrcaSlicer para Linux extraído en el contenedor y define
+`KOBRALINK_ORCASLICER` (aún no probado).
+
+Los scripts de posprocesado guardados en un 3MF siempre se eliminan antes de laminar.
 
 ## Almacenamiento de la impresora
 

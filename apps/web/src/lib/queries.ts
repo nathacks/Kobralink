@@ -184,3 +184,18 @@ export const haSwitchesQuery = queryOptions({
     staleTime: 30_000,
     retry: false,
 });
+
+export const slicerStatusQuery = queryOptions({
+    queryKey: ['slicer', 'status'],
+    queryFn: api.slicer.status,
+    staleTime: 5 * 60_000,
+});
+
+export const sliceProfilesQuery = queryOptions({ queryKey: ['slicer', 'profiles'], queryFn: api.slicer.profiles });
+
+export const sliceJobsQuery = (printerId: string) =>
+    queryOptions({
+        queryKey: ['slicer', 'jobs', printerId],
+        queryFn: () => api.slicer.jobs(printerId),
+        refetchInterval: (q) => (q.state.data?.some((j) => j.state !== 'done' && j.state !== 'error') ? 1000 : false),
+    });

@@ -33,6 +33,11 @@ describe('gcode parsing', () => {
     it('layer heights', () => {
         expect(parseLayerHeights(sample)).toEqual({ layerHeight: 0.2, firstLayerHeight: 0.25 });
     });
+    it('layer heights from a config block at the top of a large file', () => {
+        const top = Buffer.from(`; CONFIG_BLOCK_START\n${'; filler = 1\n'.repeat(3000)}; layer_height = 0.16\n`);
+        const data = Buffer.concat([top, Buffer.from('G1 X1\n'.repeat(20000))]);
+        expect(parseLayerHeights(data).layerHeight).toBe(0.16);
+    });
     it('thumbnail', () => {
         expect(extractThumbnail(sample)).toBe('aGVsbG8=d29ybGQ=');
     });

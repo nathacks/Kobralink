@@ -4,7 +4,7 @@ description: La bibliothèque G-code, le stockage de l'imprimante et les aperçu
 ---
 
 Chaque G-code envoyé à Kobralink, depuis OrcaSlicer ou le navigateur, est gardé dans **une seule bibliothèque pour toutes les
-imprimantes**. Seuls les fichiers `.gcode` et `.bgcode` sont acceptés.
+imprimantes**. Seuls les fichiers `.gcode` et `.bgcode` sont acceptés, ainsi que les modèles 3D quand le [découpage sur le serveur](#slicing) est disponible.
 
 ## Onglets
 
@@ -49,6 +49,34 @@ plus, 20 par fichier.
 Tous les tags de la bibliothèque s'affichent sous la recherche : cliquez sur l'un d'eux pour ne voir que ses fichiers, sur
 plusieurs pour voir les fichiers qui les ont tous. La recherche porte sur les noms de fichier et les tags (`#client` marche
 aussi). Les fichiers créés par Kobralink (exemplaires, pauses) démarrent sans tag.
+
+## Découper des modèles 3D sur le serveur [#slicing]
+
+Si OrcaSlicer est installé sur la machine qui fait tourner Kobralink, vous pouvez déposer un fichier **STL, 3MF, OBJ ou STEP**
+dans la bibliothèque : Kobralink le découpe et ajoute le G-code, prêt à imprimer, à mettre en file ou à programmer.
+
+**1. Créer un profil de découpe.** Dans OrcaSlicer ou Anycubic Slicer Next, choisissez votre imprimante, votre filament et vos
+réglages, puis exportez le projet en 3MF (n'importe quel modèle convient). Dans **Réglages → OrcaSlicer → Découpage sur le
+serveur**, cliquez sur **Importer un 3MF** : Kobralink garde ses réglages, pas le modèle. Créez autant de profils que
+nécessaire (PLA standard, PETG fin…).
+
+**2. Découper.** Déposez le modèle sur la carte des fichiers. Dans la fenêtre **Découper le modèle**, choisissez le profil et,
+si vous voulez, changez les supports, la bordure (brim) et le remplissage. Un 3MF fait dans OrcaSlicer peut aussi être
+découpé avec les **Réglages du projet**, ceux enregistrés dans le fichier. Un avertissement s'affiche quand le profil a été
+fait pour un autre modèle d'imprimante.
+
+L'avancement s'affiche au-dessus des fichiers ; une fois fini, le G-code apparaît avec le badge **Web**. Si OrcaSlicer refuse
+le modèle, son message reste au-dessus des fichiers jusqu'à ce que vous le fermiez. Un seul modèle est découpé à la fois,
+pendant 10 minutes au plus, et les fichiers jusqu'à 100 Mo sont acceptés. Un G-code découpé depuis un 3MF reprend l'image
+du plateau du projet ; un G-code découpé depuis un STL n'a pas de miniature.
+
+**Où OrcaSlicer est cherché :** la variable `KOBRALINK_ORCASLICER`, puis l'installation standard (`/Applications` sur macOS,
+`Program Files` sur Windows, `/opt/orca-slicer` sur Linux), puis `orca-slicer` dans le `PATH`. La carte des réglages affiche
+la version trouvée. Kobralink utilise son propre dossier de données OrcaSlicer, vide, et ne touche jamais à vos réglages
+OrcaSlicer. L'image Docker ne contient pas OrcaSlicer : montez un OrcaSlicer pour Linux extrait dans le conteneur et
+renseignez `KOBRALINK_ORCASLICER` (pas encore testé).
+
+Les scripts de post-traitement enregistrés dans un 3MF sont toujours retirés avant le découpage.
 
 ## Stockage de l'imprimante
 

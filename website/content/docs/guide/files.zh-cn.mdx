@@ -3,8 +3,8 @@ title: 文件
 description: G-code 文件库、打印机存储和预览。
 ---
 
-发送到 Kobralink 的每个 G-code（来自 OrcaSlicer 或浏览器）都保存在**所有打印机共用的一个文件库**中。只接受 `.gcode` 和
-`.bgcode` 文件。
+发送到 Kobralink 的每个 G-code（来自 OrcaSlicer 或浏览器）都保存在**所有打印机共用的一个文件库**中。接受 `.gcode` 和
+`.bgcode` 文件；启用[服务器端切片](#slicing)时也接受 3D 模型。
 
 ## 页签
 
@@ -36,6 +36,28 @@ description: G-code 文件库、打印机存储和预览。
 
 文件库中的所有标签显示在搜索框下方：点击一个只看带该标签的文件，点击多个则只看同时带有这些标签的文件。搜索会匹配文件名和标签（也可输入
 `#客户`）。由 Kobralink 生成的文件（多份、暂停）一开始没有标签。
+
+## 在服务器上切片 3D 模型 [#slicing]
+
+如果运行 Kobralink 的机器上安装了 OrcaSlicer，可以把 **STL、3MF、OBJ 或 STEP** 文件拖入文件库：Kobralink 会切片并添加 G-code，
+之后可以直接打印、加入队列或定时打印。
+
+**1. 创建切片配置。** 在 OrcaSlicer 或 Anycubic Slicer Next 中选择打印机、耗材和设置，然后将项目导出为 3MF（任意模型都可以）。在
+**设置 → OrcaSlicer → 服务器端切片** 中点击 **导入 3MF**：Kobralink 只保存其中的设置，不保存模型。可以按需创建多个配置（PLA 标准、
+PETG 精细……）。
+
+**2. 切片。** 把模型拖到文件卡片上。在 **切片模型** 窗口中选择配置，也可以修改支撑、裙边 (brim) 和填充。在 OrcaSlicer 中制作的
+3MF 也可以用 **项目设置**（文件中保存的设置）切片。如果配置是为其他打印机型号制作的，会显示警告。
+
+进度显示在文件上方；完成后 G-code 会带着 **Web** 标记出现。如果 OrcaSlicer 拒绝该模型，错误信息会留在文件上方，直到你关闭它。
+每次只切片一个模型，最长 10 分钟，文件最大 100 MB。由 3MF 切出的 G-code 会使用项目中的打印板图片；由 STL 切出的没有缩略图。
+
+**OrcaSlicer 的查找顺序：** 变量 `KOBRALINK_ORCASLICER`，然后是标准安装位置（macOS 为 `/Applications`，Windows 为
+`Program Files`，Linux 为 `/opt/orca-slicer`），最后是 `PATH` 中的 `orca-slicer`。设置中的卡片会显示找到的版本。Kobralink 使用
+自己的空 OrcaSlicer 数据目录，不会改动你的 OrcaSlicer 设置。Docker 镜像不包含 OrcaSlicer：请把解压后的 Linux 版 OrcaSlicer 挂载到
+容器中并设置 `KOBRALINK_ORCASLICER`（尚未测试）。
+
+3MF 中保存的后处理脚本在切片前总是会被移除。
 
 ## 打印机存储
 

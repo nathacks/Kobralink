@@ -149,6 +149,12 @@ const GROUPS: SettingGroup[] = [
         hint: m.slicer_keys_hint,
         items: [[m.slicer_keys_require, m.slicer_keys_require_hint]],
     },
+    {
+        to: '/settings/slicer',
+        card: m.slice_settings_title,
+        hint: m.slice_settings_hint,
+        items: [[m.slice_profiles, m.slice_profile_import_hint]],
+    },
     { to: '/settings/slicer', card: m.slicer_steps_title },
     { to: '/settings/slicer', card: m.slicer_notes_title },
     {

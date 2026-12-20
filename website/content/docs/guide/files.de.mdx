@@ -4,7 +4,7 @@ description: Die G-Code-Bibliothek, der Druckerspeicher und die Vorschauen.
 ---
 
 Jeder an Kobralink gesendete G-Code, aus OrcaSlicer oder dem Browser, liegt in **einer Bibliothek für alle Drucker**. Nur
-`.gcode`- und `.bgcode`-Dateien werden angenommen.
+`.gcode`- und `.bgcode`-Dateien werden angenommen, dazu 3D-Modelle, wenn [Slicen auf dem Server](#slicing) verfügbar ist.
 
 ## Tabs
 
@@ -48,6 +48,33 @@ anderswo genutzte Tags werden vorgeschlagen, ein Klick auf einen Tag entfernt ih
 Alle Tags der Bibliothek erscheinen unter der Suche: Klicken Sie auf einen, um nur seine Dateien zu sehen, auf mehrere für
 die Dateien, die alle haben. Die Suche durchsucht Dateinamen und Tags (`#kunde` geht auch). Von Kobralink erzeugte Dateien
 (Exemplare, Pausen) haben anfangs keine Tags.
+
+## 3D-Modelle auf dem Server slicen [#slicing]
+
+Ist OrcaSlicer auf dem Rechner installiert, auf dem Kobralink läuft, kannst du eine **STL-, 3MF-, OBJ- oder STEP**-Datei in die
+Bibliothek ziehen: Kobralink sliced sie und fügt den G-Code hinzu, bereit zum Drucken, Einreihen oder Planen.
+
+**1. Slicing-Profil anlegen.** Wähle in OrcaSlicer oder Anycubic Slicer Next Drucker, Filament und Einstellungen und exportiere
+das Projekt als 3MF (ein beliebiges Modell genügt). Klicke unter **Einstellungen → OrcaSlicer → Slicen auf dem Server** auf
+**3MF importieren**: Kobralink übernimmt die Einstellungen, nicht das Modell. Lege so viele Profile an wie nötig (PLA
+Standard, PETG fein…).
+
+**2. Slicen.** Zieh das Modell auf die Dateikarte. Wähle im Fenster **Modell slicen** das Profil und ändere bei Bedarf Stützen,
+Brim und Füllung. Ein in OrcaSlicer erstelltes 3MF lässt sich auch mit den **Projekteinstellungen** slicen, also den in der
+Datei gespeicherten. Eine Warnung erscheint, wenn das Profil für ein anderes Druckermodell gemacht wurde.
+
+Der Fortschritt steht über den Dateien; danach erscheint der G-Code mit dem Badge **Web**. Lehnt OrcaSlicer das Modell ab,
+bleibt seine Meldung über den Dateien, bis du sie schließt. Es wird jeweils ein Modell gesliced, höchstens 10 Minuten lang,
+und Dateien bis 100 MB werden angenommen. Ein aus einem 3MF geslicter G-Code übernimmt das Plattenbild des Projekts; einer aus
+einer STL hat kein Vorschaubild.
+
+**Wo OrcaSlicer gesucht wird:** die Variable `KOBRALINK_ORCASLICER`, dann die Standardinstallation (`/Applications` unter macOS,
+`Program Files` unter Windows, `/opt/orca-slicer` unter Linux), dann `orca-slicer` im `PATH`. Die Karte in den Einstellungen
+zeigt die gefundene Version. Kobralink nutzt einen eigenen, leeren OrcaSlicer-Datenordner und rührt deine
+OrcaSlicer-Einstellungen nie an. Das Docker-Image enthält kein OrcaSlicer: Binde ein entpacktes OrcaSlicer für Linux in den
+Container ein und setze `KOBRALINK_ORCASLICER` (noch nicht getestet).
+
+In einem 3MF gespeicherte Nachbearbeitungsskripte werden vor dem Slicen immer entfernt.
 
 ## Druckerspeicher
 

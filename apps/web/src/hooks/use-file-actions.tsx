@@ -1,13 +1,21 @@
-import type { AddQueueItemInput, GcodeFileDto, SchedulePrintInput, StartPrintInput } from '@kobralink/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    type AddQueueItemInput,
+    type GcodeFileDto,
+    isModelFilename,
+    type SchedulePrintInput,
+    type StartPrintInput,
+} from '@kobralink/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { PrintReadyForm } from '@/components/printer/files/print-ready-form';
+import { SliceDialog } from '@/components/printer/files/slice-dialog';
 import { useLiveState, usePrinter } from '@/hooks/use-printers';
 import { api } from '@/lib/api';
 import { parseFilename } from '@/lib/filename';
 import { formatDate } from '@/lib/format';
 import { m } from '@/lib/i18n';
+import { slicerStatusQuery } from '@/lib/queries';
 import { alertConfirmationDialogStore } from '@/stores/alert-confirmation-dialog';
 import { confirmationDialogStore } from '@/stores/confirmation-dialog';
 
@@ -21,6 +29,7 @@ export function useFileActions(printerId: string) {
     const settings = usePrinter(printerId, (p) => p?.settings);
     const qc = useQueryClient();
     const [uploadingCount, setUploadingCount] = useState(0);
+    const canSlice = useQuery(slicerStatusQuery).data?.available ?? false;
     const openAlertDialog = alertConfirmationDialogStore.actions.openAlertDialog;
     const openDialog = confirmationDialogStore.actions.openDialog;
     const busy = printState === 'printing' || printState === 'paused';
@@ -110,9 +119,14 @@ export function useFileActions(printerId: string) {
         });
 
     const uploadMany = async (dropped: FileList | null) => {
-        const accepted = Array.from(dropped ?? []).filter(isGcode);
+        const all = Array.from(dropped ?? []);
+        const models = canSlice ? all.filter((f) => isModelFilename(f.name)) : [];
+        if (models.length) {
+            openDialog({ title: m.slice_title(), content: <SliceDialog printerId={printerId} files={models} /> });
+        }
+        const accepted = all.filter(isGcode);
         if (!accepted.length) {
-            if (dropped?.length) toast.error(m.files_drop_invalid());
+            if (all.length && !models.length) toast.error(m.files_drop_invalid());
             return;
         }
         setUploadingCount(accepted.length);
@@ -133,7 +147,7 @@ export function useFileActions(printerId: string) {
         }
         const single = uploaded[0];
         if (!single) return;
-        if (settings?.printStartDialog ?? true) {
+        if ((settings?.printStartDialog ?? true) && !models.length) {
             openPrintDialog(single, true);
         } else {
             toast.success(m.files_added({ name: single.filename }), {
@@ -147,6 +161,7 @@ export function useFileActions(printerId: string) {
         canPrint: canPrint && !print.isPending,
         isUploading: upload.isPending || uploadingCount > 0,
         uploadingCount,
+        canSlice,
         requestPrint,
         requestDelete,
         enqueue: (f: GcodeFileDto) => enqueue.mutate({ fileId: f.id, printerId }),

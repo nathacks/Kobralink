@@ -21,6 +21,7 @@ export * from './queue';
 export * from './schedule';
 export * from './settings';
 export * from './share';
+export * from './slicer';
 export * from './spools';
 export * from './sse';
 export * from './state';

@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyzeCopies, extractFilamentInfo, extractPrintTarget, parseGcodeMetadata } from '@kobralink/kobra-protocol';
+import {
+    analyzeCopies,
+    extractFilamentInfo,
+    extractPrintTarget,
+    parseGcodeMetadata,
+    parseLayerHeights,
+} from '@kobralink/kobra-protocol';
 import type {
     CopyInfo,
     GcodeFilament,
@@ -21,7 +27,7 @@ export interface StoredFile extends GcodeFileDto {
 
 const ALLOWED_EXT = ['.gcode', '.bgcode'];
 const MAX_NAME_BYTES = 200;
-export const META_VERSION = 3;
+export const META_VERSION = 4;
 
 @Injectable()
 export class GcodeService implements OnApplicationBootstrap {
@@ -77,6 +83,7 @@ export class GcodeService implements OnApplicationBootstrap {
                 where: { id: row.id },
                 data: {
                     ...extractPrintTarget(data),
+                    ...parseLayerHeights(data),
                     copyInfo: JSON.stringify(analyzeCopies(data)),
                     metaVersion: META_VERSION,
                 },

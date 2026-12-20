@@ -40,7 +40,7 @@ export function parseEstimatedTime(data: Buffer): number {
 }
 
 export function parseLayerHeights(data: Buffer): { layerHeight: number; firstLayerHeight: number } {
-    const text = headAndTail(data, 16384, 65536);
+    const text = headAndTail(data, 131072, 65536);
     const grab = (re: RegExp) => {
         const m = re.exec(text);
         if (!m) return 0;

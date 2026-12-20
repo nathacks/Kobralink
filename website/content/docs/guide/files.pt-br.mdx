@@ -4,7 +4,7 @@ description: A biblioteca de G-code, o armazenamento da impressora e as prévias
 ---
 
 Todo G-code enviado ao Kobralink, pelo OrcaSlicer ou pelo navegador, fica em **uma única biblioteca para todas as
-impressoras**. Só arquivos `.gcode` e `.bgcode` são aceitos.
+impressoras**. São aceitos arquivos `.gcode` e `.bgcode`, e também modelos 3D quando o [fatiamento no servidor](#slicing) está disponível.
 
 ## Abas
 
@@ -49,6 +49,32 @@ Enter; as tags já usadas em outros arquivos são sugeridas, e um clique numa ta
 Todas as tags da biblioteca aparecem embaixo da busca: clique numa para ver só os arquivos dela, em várias para ver os que
 têm todas. A busca olha os nomes dos arquivos e as tags (`#cliente` também funciona). Arquivos criados pelo Kobralink
 (cópias, pausas) começam sem tags.
+
+## Fatiar modelos 3D no servidor [#slicing]
+
+Se o OrcaSlicer estiver instalado na máquina que executa o Kobralink, você pode soltar um arquivo **STL, 3MF, OBJ ou STEP** na
+biblioteca: o Kobralink fatia e adiciona o G-code, pronto para imprimir, colocar na fila ou agendar.
+
+**1. Crie um perfil de fatiamento.** No OrcaSlicer ou no Anycubic Slicer Next, escolha a impressora, o filamento e as
+configurações, e exporte o projeto em 3MF (qualquer modelo serve). Em **Configurações → OrcaSlicer → Fatiamento no servidor**,
+clique em **Importar um 3MF**: o Kobralink guarda as configurações, não o modelo. Crie quantos perfis precisar (PLA padrão,
+PETG fino…).
+
+**2. Fatie.** Solte o modelo no cartão de arquivos. Na janela **Fatiar o modelo**, escolha o perfil e, se quiser, mude os
+suportes, a borda (brim) e o preenchimento. Um 3MF feito no OrcaSlicer também pode ser fatiado com as **Configurações do
+projeto**, as salvas no arquivo. Um aviso aparece quando o perfil foi feito para outro modelo de impressora.
+
+O andamento aparece acima dos arquivos; no fim, o G-code aparece com o selo **Web**. Se o OrcaSlicer recusar o modelo, a
+mensagem fica acima dos arquivos até você fechá-la. Um modelo é fatiado por vez, por no máximo 10 minutos, e arquivos de até
+100 MB são aceitos. Um G-code fatiado de um 3MF usa a imagem da mesa do projeto; um fatiado de um STL não tem miniatura.
+
+**Onde o OrcaSlicer é procurado:** a variável `KOBRALINK_ORCASLICER`, depois a instalação padrão (`/Applications` no macOS,
+`Program Files` no Windows, `/opt/orca-slicer` no Linux), depois `orca-slicer` no `PATH`. O cartão das configurações mostra a
+versão encontrada. O Kobralink usa a própria pasta de dados do OrcaSlicer, vazia, e nunca mexe nas suas configurações do
+OrcaSlicer. A imagem Docker não inclui o OrcaSlicer: monte um OrcaSlicer para Linux extraído no contêiner e defina
+`KOBRALINK_ORCASLICER` (ainda não testado).
+
+Scripts de pós-processamento salvos em um 3MF são sempre removidos antes do fatiamento.
 
 ## Armazenamento da impressora
 

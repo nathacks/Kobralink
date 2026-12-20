@@ -1,0 +1,281 @@
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { extractThumbnail } from '@kobralink/kobra-protocol';
+import { modelProfileMismatch } from '@kobralink/shared';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import type { GcodeService } from '../src/gcode/gcode.service';
+import { installI18n } from '../src/i18n/locale';
+import type { PrismaService } from '../src/prisma/prisma.service';
+import { orcaCandidates, orcaError, parseOrcaVersion, resolveOrca, sliceArgs } from '../src/slicer/orca';
+import {
+    applyOverrides,
+    CONFIG_ENTRY,
+    profileSummary,
+    readProjectConfig,
+    withThumbnail,
+    writeProjectConfig,
+} from '../src/slicer/project';
+import { SlicerService } from '../src/slicer/slicer.service';
+
+installI18n();
+
+const CONFIG = {
+    printer_model: 'Anycubic Kobra X',
+    printer_settings_id: 'Anycubic Kobra X 0.4 nozzle',
+    print_settings_id: '0.20mm Standard @Anycubic Kobra X',
+    filament_settings_id: ['Anycubic PLA @Anycubic Kobra X'],
+    layer_height: '0.2',
+    sparse_infill_density: '15%',
+    enable_support: '0',
+    brim_type: 'auto_brim',
+    post_process: ['/bin/evil'],
+};
+const PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAYAAAC56t6BAAAAEUlEQVR4nGNgYGD4z8DAwMAAAA0ABRC0WFUAAAAASUVORK5CYII=',
+    'base64',
+);
+
+function project(config: object | null, extra: Record<string, Uint8Array> = {}) {
+    const files: Record<string, Uint8Array> = { '3D/3dmodel.model': strToU8('<model/>'), ...extra };
+    if (config) files[CONFIG_ENTRY] = strToU8(JSON.stringify(config));
+    return Buffer.from(zipSync(files));
+}
+
+describe('OrcaSlicer binary', () => {
+    it('prefers KOBRALINK_ORCASLICER, then known install paths, then PATH', () => {
+        expect(orcaCandidates('darwin', { KOBRALINK_ORCASLICER: '/x/orca' })).toEqual(['/x/orca']);
+        const mac = orcaCandidates('darwin', { PATH: '/usr/bin' });
+        expect(mac[0]).toBe('/Applications/OrcaSlicer.app/Contents/MacOS/OrcaSlicer');
+        expect(mac).toContain('/usr/bin/orca-slicer');
+        const win = orcaCandidates('win32', { ProgramFiles: 'C:\\Program Files' });
+        expect(win[0]).toBe('C:\\Program Files\\OrcaSlicer\\orca-slicer.exe');
+        expect(resolveOrca(['/nope', process.execPath])).toBe(process.execPath);
+        expect(resolveOrca(['/nope'])).toBeNull();
+    });
+
+    it('reads the version and the error line', () => {
+        expect(parseOrcaVersion('OrcaSlicer-2.5.2:\nUsage: orca-slicer')).toBe('2.5.2');
+        expect(
+            orcaError(
+                'warning: x.json: value "enabled" is not valid\nAdd "G92 E0" to layer_gcode.\nrun found error, exit\n',
+                205,
+            ),
+        ).toBe('Add "G92 E0" to layer_gcode.');
+        expect(orcaError("operator():file m.json's from unsupportedrun found error, exit", 1)).toBe(
+            "file m.json's from unsupported",
+        );
+        expect(orcaError('', 134)).toBe('exit code 134');
+    });
+
+    it('builds the argument lists', () => {
+        expect(sliceArgs.slice('/d', '/o', '/p.3mf', true)).toEqual([
+            '--datadir',
+            '/d',
+            '--arrange',
+            '1',
+            '--slice',
+            '0',
+            '--outputdir',
+            '/o',
+            '/p.3mf',
+        ]);
+        expect(sliceArgs.slice('/d', '/o', '/p.3mf', false)).not.toContain('--arrange');
+        expect(sliceArgs.toProject('/d', '/o', 'bare.3mf', '/m.stl')).toEqual([
+            '--datadir',
+            '/d',
+            '--outputdir',
+            '/o',
+            '--export-3mf',
+            'bare.3mf',
+            '/m.stl',
+        ]);
+    });
+});
+
+describe('3MF settings', () => {
+    it('reads, rewrites and summarises the project settings', () => {
+        expect(readProjectConfig(project(null))).toBeNull();
+        expect(readProjectConfig(Buffer.from('not a zip'))).toBeNull();
+        expect(readProjectConfig(project({ hello: 1 }))).toBeNull();
+        expect(readProjectConfig(project(CONFIG))).toEqual(CONFIG);
+        const next = writeProjectConfig(project({ layer_height: '0.1' }), { layer_height: '0.3' });
+        const files = unzipSync(next);
+        expect(strFromU8(files['3D/3dmodel.model'])).toBe('<model/>');
+        expect(JSON.parse(strFromU8(files[CONFIG_ENTRY]))).toEqual({ layer_height: '0.3' });
+        expect(profileSummary(CONFIG)).toEqual({
+            printerModel: 'Anycubic Kobra X',
+            printerPreset: 'Anycubic Kobra X 0.4 nozzle',
+            processPreset: '0.20mm Standard @Anycubic Kobra X',
+            filamentPresets: ['Anycubic PLA @Anycubic Kobra X'],
+            layerHeight: 0.2,
+            infill: 15,
+            supports: false,
+            brim: true,
+        });
+    });
+
+    it('applies overrides and always drops post-processing scripts', () => {
+        expect(applyOverrides(CONFIG, {}).post_process).toEqual([]);
+        const on = applyOverrides({ ...CONFIG, brim_type: 'no_brim' }, { supports: true, infill: 40, brim: true });
+        expect([on.enable_support, on.sparse_infill_density, on.brim_type]).toEqual(['1', '40%', 'outer_only']);
+        expect(applyOverrides(CONFIG, { brim: true }).brim_type).toBe('auto_brim');
+        expect(applyOverrides(CONFIG, { brim: false }).brim_type).toBe('no_brim');
+        const based = { ...CONFIG, different_settings_to_system: ['wall_loops', 'filament_x', ''] };
+        expect(applyOverrides(based, { infill: 20, supports: true }).different_settings_to_system).toEqual([
+            'wall_loops;enable_support;sparse_infill_density',
+            'filament_x',
+            '',
+        ]);
+        expect(applyOverrides(based, {}).different_settings_to_system).toEqual(based.different_settings_to_system);
+    });
+
+    it('adds the plate picture as a G-code thumbnail', () => {
+        const gcode = Buffer.from('; HEADER_BLOCK_START\n; HEADER_BLOCK_END\nG1 X1\n');
+        const out = withThumbnail(gcode, PNG);
+        expect(extractThumbnail(out)).toBe(PNG.toString('base64'));
+        expect(out.toString()).toContain('; thumbnail begin 2x3 ');
+        expect(out.toString().endsWith('G1 X1\n')).toBe(true);
+        expect(withThumbnail(out, PNG)).toBe(out);
+        expect(withThumbnail(gcode, undefined)).toBe(gcode);
+    });
+
+    it('warns when the profile is for another printer model', () => {
+        expect(modelProfileMismatch('Anycubic Kobra X', 'Kobra X')).toBe(false);
+        expect(modelProfileMismatch('Bambu Lab A1 mini', 'Kobra X')).toBe(true);
+        expect(modelProfileMismatch('Bambu Lab A1 mini', null)).toBe(false);
+    });
+});
+
+const FAKE_ORCA = `#!/bin/sh
+out=""; name=""; input=""; mode=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --outputdir) out="$2"; shift;;
+    --export-3mf) name="$2"; mode=export; shift;;
+    --datadir|--arrange) shift;;
+    --slice) mode=slice; shift;;
+    --help) echo "OrcaSlicer-9.9.1:"; exit 0;;
+    *) input="$1";;
+  esac
+  shift
+done
+echo "$mode $(basename "$input")" >> "$FAKE_ORCA_LOG"
+if [ -f "$FAKE_ORCA_LOG.fail" ]; then echo "$input: Model needs support"; echo "run found error, exit"; exit 205; fi
+if [ "$mode" = export ]; then cp "$FAKE_ORCA_BARE" "$out/$name"; exit 0; fi
+cp "$input" "$FAKE_ORCA_SEEN"
+printf '; HEADER_BLOCK_START\\n; estimated printing time (normal mode) = 1m 2s\\n; HEADER_BLOCK_END\\nG1 X1\\n' > "$out/plate_1.gcode"
+`;
+
+describe('slicing jobs', () => {
+    let dir: string;
+    const saved: { printerId: string | null; name: string; data: Buffer; web: boolean }[] = [];
+    let svc: SlicerService;
+    let profileConfig = '';
+
+    beforeAll(() => {
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-slicer-'));
+        const bin = path.join(dir, 'orca');
+        fs.writeFileSync(bin, FAKE_ORCA, { mode: 0o755 });
+        fs.writeFileSync(path.join(dir, 'bare.3mf'), project({ layer_height: '0.1' }));
+        process.env.FAKE_ORCA_LOG = path.join(dir, 'log.txt');
+        process.env.FAKE_ORCA_BARE = path.join(dir, 'bare.3mf');
+        process.env.FAKE_ORCA_SEEN = path.join(dir, 'seen.3mf');
+        const prisma = {
+            client: {
+                sliceProfile: {
+                    findUnique: async () => ({ id: 'p1', name: 'PLA fin', config: profileConfig }),
+                    create: async ({ data }: { data: { name: string; config: string } }) => {
+                        profileConfig = data.config;
+                        return { id: 'p1', ...data, createdAt: new Date(0) };
+                    },
+                },
+            },
+        };
+        const gcode = {
+            save: async (printerId: string | null, name: string, data: Buffer, web: boolean) => {
+                saved.push({ printerId, name, data, web });
+                return { id: `f${saved.length}` };
+            },
+        };
+        svc = new SlicerService(prisma as unknown as PrismaService, gcode as unknown as GcodeService);
+        svc.binary = () => bin;
+        svc.rootDir = path.join(dir, 'root');
+    });
+
+    afterAll(() => {
+        fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('reports the binary and its version', async () => {
+        expect(await svc.status()).toEqual({ available: true, path: path.join(dir, 'orca'), version: '9.9.1' });
+    });
+
+    it('stores a profile without post-processing scripts', async () => {
+        const p = await svc.importProfile('mine.3mf', project(CONFIG));
+        expect(p.name).toBe('0.20mm Standard @Anycubic Kobra X');
+        expect(JSON.parse(profileConfig).post_process).toEqual([]);
+        await expect(svc.importProfile('x.3mf', project(null))).rejects.toThrow();
+    });
+
+    it('converts an STL, injects the profile and saves the G-code', async () => {
+        const job = await svc.createJob('benchy.stl', Buffer.from('solid x'), {
+            printerId: 'pr1',
+            profileId: 'p1',
+            overrides: { supports: true },
+        });
+        expect(job.state).toBe('queued');
+        await svc.whenIdle();
+        const [done] = svc.listJobs('pr1');
+        expect(done).toMatchObject({ state: 'done', fileIds: ['f1'], profileName: 'PLA fin', error: null });
+        expect(fs.readFileSync(path.join(dir, 'log.txt'), 'utf8').trim().split('\n')).toEqual([
+            'export model.stl',
+            'slice project.3mf',
+        ]);
+        const seen = readProjectConfig(fs.readFileSync(path.join(dir, 'seen.3mf')));
+        expect(seen).toMatchObject({ enable_support: '1', post_process: [], printer_model: 'Anycubic Kobra X' });
+        expect(saved[0]).toMatchObject({ printerId: 'pr1', name: 'benchy.gcode', web: true });
+        expect(fs.readdirSync(path.join(dir, 'root', 'jobs'))).toEqual([]);
+        expect(svc.listJobs('other')).toEqual([]);
+    });
+
+    it('slices a 3MF with its own settings and keeps its plate picture', async () => {
+        fs.rmSync(path.join(dir, 'log.txt'));
+        await svc.createJob('part.3mf', project(CONFIG, { 'Metadata/plate_1.png': PNG }), {
+            printerId: 'pr1',
+            profileId: null,
+            overrides: {},
+        });
+        await svc.whenIdle();
+        expect(fs.readFileSync(path.join(dir, 'log.txt'), 'utf8').trim()).toBe('slice project.3mf');
+        expect(readProjectConfig(fs.readFileSync(path.join(dir, 'seen.3mf')))?.post_process).toEqual([]);
+        expect(extractThumbnail(saved[1].data)).toBe(PNG.toString('base64'));
+        await expect(
+            svc.createJob('part.stl', Buffer.from('x'), { printerId: 'pr1', profileId: null, overrides: {} }),
+        ).rejects.toThrow();
+    });
+
+    it('keeps the OrcaSlicer error and lets the user dismiss it', async () => {
+        fs.writeFileSync(`${process.env.FAKE_ORCA_LOG}.fail`, '');
+        const job = await svc.createJob('bad.stl', Buffer.from('x'), {
+            printerId: 'pr2',
+            profileId: 'p1',
+            overrides: {},
+        });
+        await svc.whenIdle();
+        expect(svc.listJobs('pr2')[0]).toMatchObject({ state: 'error', error: 'Model needs support' });
+        svc.removeJob(job.id);
+        expect(svc.listJobs('pr2')).toEqual([]);
+        fs.rmSync(`${process.env.FAKE_ORCA_LOG}.fail`);
+    });
+
+    it('refuses to slice when OrcaSlicer is missing', async () => {
+        const fresh = new SlicerService({} as PrismaService, {} as GcodeService);
+        fresh.binary = () => null;
+        expect(await fresh.status()).toEqual({ available: false, path: null, version: null });
+        await expect(
+            fresh.createJob('a.stl', Buffer.from('x'), { printerId: 'p', profileId: 'p1', overrides: {} }),
+        ).rejects.toThrow();
+    });
+});

@@ -617,3 +617,12 @@ model ShareLink {
   @@map("share_link")
 }
 
+
+model SliceProfile {
+  id        String   @id @default(cuid())
+  name      String
+  config    String
+  createdAt DateTime @default(now())
+
+  @@map("slice_profile")
+}
