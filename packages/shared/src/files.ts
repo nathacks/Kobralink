@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { JobCost } from './cost';
+import { printerTagSchema } from './printer';
 import type { SpoolUsageEntry } from './spools';
 
 export const FAILURE_REASONS = [
@@ -39,6 +40,7 @@ export interface GcodeFileDto {
     hasSvg: boolean;
     webUnverified: boolean;
     copyInfo: CopyInfo | null;
+    tags: string[];
     createdAt: string;
     lastJob: { status: string; startedAt: string; durationSec: number | null } | null;
 }
@@ -195,6 +197,9 @@ export const startPrintSchema = z.object({
         .optional()
         .describe('Layers (2 and up) before which the printer pauses, to swap filament or insert magnets or nuts'),
 });
+
+export const setFileTagsSchema = z.object({ tags: z.array(printerTagSchema).max(20) });
+export type SetFileTagsInput = z.infer<typeof setFileTagsSchema>;
 
 export const skipObjectsSchema = z.object({ names: z.array(z.string().min(1)).min(1).max(500) });
 export type SkipObjectsInput = z.infer<typeof skipObjectsSchema>;

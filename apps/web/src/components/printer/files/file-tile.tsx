@@ -1,5 +1,5 @@
 import type { GcodeFileDto } from '@kobralink/shared';
-import { Box, Clock, Coins, Download, Eye, ListPlus, MoreVertical, Play, Trash2 } from 'lucide-react';
+import { Box, Clock, Coins, Download, Eye, ListPlus, MoreVertical, Play, Tag, Trash2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -24,6 +24,7 @@ export function FileTile({
     onDelete,
     onQueue,
     onPreview,
+    onTags,
 }: {
     file: GcodeFileDto;
     printerId: string;
@@ -34,6 +35,7 @@ export function FileTile({
     onDelete: () => void;
     onQueue: () => void;
     onPreview: () => void;
+    onTags?: () => void;
 }) {
     const { name, plate } = parseFilename(file.filename);
     const usedFilaments = file.filaments.filter((f) => f.isUsed);
@@ -103,6 +105,12 @@ export function FileTile({
                             <ListPlus />
                             <span>{m.queue_add()}</span>
                         </DropdownMenuItem>
+                        {onTags && (
+                            <DropdownMenuItem onSelect={onTags} className="rounded-xl cursor-pointer">
+                                <Tag />
+                                <span>{m.files_tags()}</span>
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuItem asChild className="rounded-xl cursor-pointer">
                             <a href={api.files.downloadUrl(printerId, file.id)} download>
                                 <Download />
@@ -126,6 +134,22 @@ export function FileTile({
                     <h3 className="line-clamp-2 text-sm font-medium leading-snug" title={file.filename}>
                         {name}
                     </h3>
+                    {file.tags.length > 0 && (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                            {file.tags.map((t) => (
+                                <span
+                                    key={t}
+                                    className={cn(
+                                        'rounded-full px-2 py-0.5 text-[11px]',
+                                        highlight ? 'bg-primary-foreground/20' : 'bg-background/60',
+                                        muted,
+                                    )}
+                                >
+                                    #{t}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                     {(plate !== null || file.webUnverified) && (
                         <div className={cn('mt-1 flex flex-wrap items-center gap-1.5 text-xs', muted)}>
                             {plate !== null && <span>{m.files_plate({ n: plate })}</span>}

@@ -6,12 +6,14 @@ import { ScrollAreaWithShadow } from '@/components/ui/scroll-area-with-shadow';
 import { useCostEstimate } from '@/hooks/use-cost-estimate';
 import { useFileActions } from '@/hooks/use-file-actions';
 import { useFileDrop } from '@/hooks/use-file-drop';
+import { useCanOperate } from '@/hooks/use-role';
 import { parseFilename } from '@/lib/filename';
 import { formatMoney } from '@/lib/format';
 import { m } from '@/lib/i18n';
 import { filesQuery, historyQuery } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 import { confirmationDialogStore } from '@/stores/confirmation-dialog';
+import { FileTagsEditor } from './file-tags-editor';
 import { FileTile } from './file-tile';
 import { HistoryList } from './history-list';
 import { PrinterFilesGrid } from './printer-files-grid';
@@ -29,6 +31,11 @@ const TABS: { id: Tab; label: () => string }[] = [
     { id: 'timelapses', label: m.files_tab_timelapses },
 ];
 
+export function matchesSearch(file: { filename: string; tags: string[] }, search: string): boolean {
+    const q = search.trim().toLowerCase().replace(/^#/, '');
+    return !q || file.filename.toLowerCase().includes(q) || file.tags.some((t) => t.includes(q));
+}
+
 export function FilesCard({ printerId, className }: { printerId: string; className?: string }) {
     const files = useQuery(filesQuery(printerId));
     const jobs = useQuery(historyQuery(printerId));
@@ -38,10 +45,12 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
 
     const [tab, setTab] = useState<Tab>('files');
     const [search, setSearch] = useState('');
+    const [tagFilter, setTagFilter] = useState<string[]>([]);
 
     const openDialog = confirmationDialogStore.actions.openDialog;
 
     const actions = useFileActions(printerId);
+    const canOperate = useCanOperate();
     const cost = useCostEstimate(printerId);
     const estimatedCost = (f: Parameters<typeof cost.estimate>[0]) => {
         const e = cost.estimate(f);
@@ -51,9 +60,12 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
 
     const pick = () => inputRef.current?.click();
     const searchable = tab === 'files' || tab === 'web' || tab === 'printer';
+    const allTags = [...new Set((files.data ?? []).flatMap((f) => f.tags))].sort();
+    const activeTags = tagFilter.filter((t) => allTags.includes(t));
     const list = (files.data ?? [])
         .filter((f) => (tab === 'web' ? f.webUnverified : true))
-        .filter((f) => f.filename.toLowerCase().includes(search.toLowerCase()));
+        .filter((f) => matchesSearch(f, search))
+        .filter((f) => activeTags.every((t) => f.tags.includes(t)));
     const webCount = files.data?.filter((f) => f.webUnverified).length ?? 0;
 
     const renderContent = () => {
@@ -117,6 +129,15 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
                             })
                         }
                         onDelete={() => actions.requestDelete(f)}
+                        onTags={
+                            canOperate
+                                ? () =>
+                                      openDialog({
+                                          title: `${m.files_tags()} · ${parseFilename(f.filename).name}`,
+                                          content: <FileTagsEditor file={f} known={allTags} />,
+                                      })
+                                : undefined
+                        }
                     />
                 ))}
                 <button
@@ -168,6 +189,30 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
                             className="w-full bg-transparent outline-none placeholder:text-muted-foreground"
                         />
                     </label>
+                )}
+                {(tab === 'files' || tab === 'web') && allTags.length > 0 && (
+                    <fieldset className="mt-2 flex flex-wrap gap-1.5">
+                        <legend className="sr-only">{m.files_tags_filter()}</legend>
+                        {allTags.map((t) => {
+                            const on = activeTags.includes(t);
+                            return (
+                                <button
+                                    key={t}
+                                    type="button"
+                                    aria-pressed={on}
+                                    onClick={() =>
+                                        setTagFilter(on ? activeTags.filter((x) => x !== t) : [...activeTags, t])
+                                    }
+                                    className={cn(
+                                        'rounded-full px-2.5 py-1 text-xs',
+                                        on ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-accent',
+                                    )}
+                                >
+                                    #{t}
+                                </button>
+                            );
+                        })}
+                    </fieldset>
                 )}
                 {actions.isUploading && (
                     <div className="mt-3 flex items-center gap-2 rounded-2xl bg-primary/10 px-4 py-2.5 text-xs font-medium text-primary-strong">

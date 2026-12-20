@@ -218,6 +218,14 @@ export class GcodeService implements OnApplicationBootstrap {
         return true;
     }
 
+    async setTags(id: string, tags: string[]): Promise<StoredFile | null> {
+        const r = await this.prisma.client.gcodeFile.updateMany({
+            where: { id },
+            data: { tags: JSON.stringify([...new Set(tags)]) },
+        });
+        return r.count ? this.get(id) : null;
+    }
+
     async clearWebUnverified(id: string): Promise<boolean> {
         const r = await this.prisma.client.gcodeFile.updateMany({
             where: { id },
@@ -386,6 +394,7 @@ export class GcodeService implements OnApplicationBootstrap {
             hasSvg: Boolean(row.svgImage),
             webUnverified: row.webUnverified,
             copyInfo: parseCopyInfo(row.copyInfo),
+            tags: parseList(row.tags),
             createdAt: row.createdAt.toISOString(),
             lastJob: lastJob
                 ? {

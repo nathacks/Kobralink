@@ -210,6 +210,7 @@ model GcodeFile {
   extentY          Float?
   maxZ             Float?
   copyInfo         String           @default("")
+  tags             String           @default("[]")
   metaVersion      Int              @default(0)
   createdAt        DateTime         @default(now())
   jobs             PrintJob[]

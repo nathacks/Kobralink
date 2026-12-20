@@ -1,0 +1,1 @@
+ALTER TABLE "gcode_file" ADD COLUMN "tags" TEXT NOT NULL DEFAULT '[]';

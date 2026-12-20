@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnv } from '../src/config/env';
 import { GcodeService, toJobDto } from '../src/gcode/gcode.service';
-import { seedPrinter, type TestDb, testDb } from './helpers/db';
+import { seedFile, seedPrinter, type TestDb, testDb } from './helpers/db';
 
 let db: TestDb;
 let svc: GcodeService;
@@ -215,5 +215,18 @@ describe('finishJob duration', () => {
         expect(byId.get(zero)).toBe(0);
         expect(byId.get(unknown)).toBeGreaterThanOrEqual(0);
         expect(byId.get(unknown)).not.toBeNull();
+    });
+});
+
+describe('file tags', () => {
+    it('stores the tags of a library file without duplicates and keeps them in the list', async () => {
+        await seedFile(db.client, 'tagged', 'bracket.gcode');
+        const { setFileTagsSchema } = await import('@kobralink/shared');
+        const { tags } = setFileTagsSchema.parse({ tags: [' Garage ', 'garage', 'PETG'] });
+        const file = await svc.setTags('tagged', tags);
+        expect(file?.tags).toEqual(['garage', 'petg']);
+        expect((await svc.list()).find((f) => f.id === 'tagged')?.tags).toEqual(['garage', 'petg']);
+        expect(await svc.setTags('missing', ['x'])).toBeNull();
+        expect(setFileTagsSchema.safeParse({ tags: ['x'.repeat(33)] }).success).toBe(false);
     });
 });

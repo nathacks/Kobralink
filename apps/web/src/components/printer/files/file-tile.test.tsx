@@ -12,6 +12,7 @@ const file = {
     thumbnail: '',
     filaments: [{ slotIndex: 0, material: 'PETG', colorHex: '#26a69a', isUsed: true }],
     webUnverified: false,
+    tags: [],
     lastJob: null,
 } as unknown as GcodeFileDto;
 

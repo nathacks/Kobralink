@@ -423,6 +423,8 @@ export const api = {
 
     files: {
         all: () => request<GcodeFileDto[]>('/api/v1/files'),
+        setTags: (fileId: string, tags: string[]) =>
+            request<GcodeFileDto>(`/api/v1/files/${fileId}`, { method: 'PATCH', body: JSON.stringify({ tags }) }),
         list: (id: string) => request<GcodeFileDto[]>(`/api/v1/printers/${id}/files`),
         historyAll: (printerId?: string, limit = 100) =>
             request<PrintJobDto[]>(`/api/v1/history?printerId=${encodeURIComponent(printerId ?? '')}&limit=${limit}`),
