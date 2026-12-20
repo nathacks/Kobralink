@@ -61,3 +61,14 @@ d'impression prévient quand elle est trop courte, et la file d'attente en tient
 
 Une alerte de bobine presque vide est envoyée sous le seuil défini dans les paramètres de l'imprimante (*Bobine presque vide*,
 désactivé par défaut).
+
+### Étiquettes QR [#spool-labels]
+
+Le bouton QR à côté d'une bobine locale affiche une étiquette à imprimer et coller sur la bobine : QR code, nom, marque,
+matériau, couleur et poids. Scannée avec l'appareil photo du téléphone, elle ouvre une page Kobralink qui liste les slots de
+chaque imprimante. Touchez le slot où vous chargez la bobine : elle y est affectée, retirée de son slot précédent, et le slot
+prend son matériau et sa couleur.
+
+Le QR code contient l'**Adresse de Kobralink** de **Paramètres → Général**, qu'un téléphone doit pouvoir ouvrir. Sans elle,
+l'étiquette utilise l'adresse de la page en cours, et un avertissement s'affiche quand c'est `localhost`. Spoolman a ses
+propres étiquettes.

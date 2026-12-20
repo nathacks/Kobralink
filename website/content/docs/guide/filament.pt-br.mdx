@@ -60,3 +60,12 @@ Atribua um carretel a um slot na janela do slot. A partir daí, o consumo é des
 avisa quando ele não é suficiente e a fila leva isso em conta.
 
 Um alerta é enviado abaixo do limite definido nas configurações da impressora (*Carretel quase vazio*, desativado por padrão).
+
+### Etiquetas QR [#spool-labels]
+
+O botão QR ao lado de um carretel local mostra uma etiqueta para imprimir e colar no carretel: QR code, nome, marca,
+material, cor e peso. Lida com a câmera do celular, abre uma página do Kobralink com os slots de cada impressora. Toque no
+slot onde você coloca o carretel: ele é atribuído ali, removido do slot anterior, e o slot recebe seu material e sua cor.
+
+O QR code contém o **Endereço do Kobralink** de **Configurações → Geral**, que um celular precisa conseguir abrir. Sem ele, a
+etiqueta usa o endereço da página atual, e um aviso aparece quando é `localhost`. O Spoolman tem as próprias etiquetas.

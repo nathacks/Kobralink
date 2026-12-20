@@ -60,3 +60,13 @@ Asigna una bobina a una ranura en el diálogo de la ranura. A partir de ahí, su
 impresión avisa cuando se queda corta y la cola lo tiene en cuenta.
 
 Se envía una alerta por debajo del umbral fijado en los ajustes de la impresora (*Bobina casi vacía*, desactivado por defecto).
+
+### Etiquetas QR [#spool-labels]
+
+El botón QR junto a una bobina local muestra una etiqueta para imprimir y pegar en la bobina: código QR, nombre, marca,
+material, color y peso. Escaneada con la cámara del móvil, abre una página de Kobralink con las ranuras de cada impresora.
+Toque la ranura donde carga la bobina: queda asignada allí, se quita de su ranura anterior y la ranura toma su material y
+su color.
+
+El código QR contiene la **Dirección de Kobralink** de **Ajustes → General**, que un móvil debe poder abrir. Sin ella, la
+etiqueta usa la dirección de la página actual, y aparece un aviso cuando es `localhost`. Spoolman tiene sus propias etiquetas.

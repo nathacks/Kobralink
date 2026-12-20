@@ -61,3 +61,13 @@ stampa avvisa quando non basta e la coda ne tiene conto.
 
 Sotto la soglia impostata nelle impostazioni della stampante (*Bobina quasi vuota*, disattivata per impostazione predefinita)
 viene inviato un allarme.
+
+### Etichette QR [#spool-labels]
+
+Il pulsante QR accanto a una bobina locale mostra un'etichetta da stampare e incollare sulla bobina: codice QR, nome, marca,
+materiale, colore e peso. Inquadrata con la fotocamera del telefono, apre una pagina di Kobralink con gli slot di ogni
+stampante. Toccate lo slot in cui caricate la bobina: viene assegnata lì, tolta dallo slot precedente, e lo slot prende il
+suo materiale e il suo colore.
+
+Il codice QR contiene l'**Indirizzo di Kobralink** di **Impostazioni → Generale**, che un telefono deve poter aprire. Senza,
+l'etichetta usa l'indirizzo della pagina corrente, e compare un avviso se è `localhost`. Spoolman ha le sue etichette.

@@ -1,10 +1,11 @@
 import { AMS_MATERIALS, type LocalSpoolDto, localSpoolSchema } from '@kobralink/shared';
 import { useForm } from '@tanstack/react-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArchiveRestore, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, Plus, QrCode, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FieldError, fieldInvalid } from '@/components/form/field-error';
+import { SpoolLabel } from '@/components/spools/spool-label';
 import { Button } from '@/components/ui/button';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -98,6 +99,17 @@ export function SpoolsCard() {
                                     </div>
                                 </div>
                                 <div className="flex gap-1">
+                                    <Small
+                                        title={m.spools_label()}
+                                        onClick={() =>
+                                            confirmationDialogStore.actions.openDialog({
+                                                title: m.spools_label(),
+                                                content: <SpoolLabel spool={s} />,
+                                            })
+                                        }
+                                    >
+                                        <QrCode />
+                                    </Small>
                                     <Small title={m.spools_edit()} onClick={() => open(s)}>
                                         <Pencil />
                                     </Small>

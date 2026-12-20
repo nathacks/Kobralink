@@ -179,3 +179,32 @@ describe('LocalSpoolService simple inventory', () => {
         expect((await db.client.localSpool.findUniqueOrThrow({ where: { id: petg.id } })).densityGcm3).toBe(1.04);
     });
 });
+
+describe('LocalSpoolService assignments', () => {
+    it('keeps a spool in one slot only, across printers', async () => {
+        await seedPrinter(db.client, 'p2', 'Kobra 2');
+        await db.client.localSpoolAssignment.deleteMany();
+        const local = new LocalSpoolService(
+            db.prisma,
+            new PrintersService(db.prisma, {} as never),
+            notifications,
+            settings,
+        );
+        await local.onModuleInit();
+        await db.client.localSpool.create({ data: { id: 'spool-m', name: 'Moved', material: 'PLA' } });
+        await db.client.localSpool.create({ data: { id: 'spool-k', name: 'Kept', material: 'PLA' } });
+        await local.setAssignments('p1', { '4': 'spool-m', '5': 'spool-k' });
+        await local.setAssignments('p2', { '6': 'spool-m' });
+        expect(local.assignments('p1')).toEqual({ '5': 'spool-k' });
+        expect(local.assignments('p2')).toEqual({ '6': 'spool-m' });
+        await local.setAssignments('p2', { '7': 'spool-m' });
+        expect(local.assignments('p2')).toEqual({ '7': 'spool-m' });
+        await local.setAssignments('p2', { '7': 'spool-m', '8': 'spool-k' });
+        expect(local.assignments('p1')).toEqual({});
+        const rows = await db.client.localSpoolAssignment.findMany({ orderBy: { slotIndex: 'asc' } });
+        expect(rows.map((r) => [r.printerId, r.slotIndex, r.spoolId])).toEqual([
+            ['p2', 7, 'spool-m'],
+            ['p2', 8, 'spool-k'],
+        ]);
+    });
+});

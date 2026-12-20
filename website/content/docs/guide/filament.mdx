@@ -60,3 +60,12 @@ Assign a spool to a slot in the slot dialog. From then on, its usage is deducted
 when it is too short, and the queue takes it into account.
 
 A low-spool alert is sent below the threshold set in the printer settings (*Spool almost empty*, off by default).
+
+### QR labels [#spool-labels]
+
+The QR button next to a local spool shows a label to print and stick on the spool: QR code, name, brand, material, colour
+and weight. Scanned with the phone camera, it opens a Kobralink page that lists the slots of every printer. Tap the slot
+where you load the spool: it is assigned there, removed from its previous slot, and the slot takes its material and colour.
+
+The QR code holds the **Kobralink address** of **Settings → General**, which a phone must be able to open. Without it, the
+label uses the address of the current page, and a warning shows when that is `localhost`. Spoolman has its own labels.

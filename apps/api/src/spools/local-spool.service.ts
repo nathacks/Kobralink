@@ -137,18 +137,28 @@ export class LocalSpoolService implements OnModuleInit, FilamentUsageSink {
         const known = await this.prisma.client.localSpool.count({ where: { id: { in: wanted } } });
         if (known !== wanted.length) throw new NotFoundException();
         const current = new Map(this.printerMap(printerId));
+        const moved = new Set<string>();
         for (const [k, v] of Object.entries(slotMap)) {
             const slot = Number(k);
             if (!Number.isInteger(slot) || slot < 0) continue;
+            if (v && current.get(slot) !== v) moved.add(v);
             if (v) current.set(slot, v);
             else current.delete(slot);
         }
+        for (const [slot, spoolId] of current) {
+            if (moved.has(spoolId) && slotMap[String(slot)] !== spoolId) current.delete(slot);
+        }
         await this.prisma.client.$transaction([
             this.prisma.client.localSpoolAssignment.deleteMany({ where: { printerId } }),
+            this.prisma.client.localSpoolAssignment.deleteMany({ where: { spoolId: { in: [...moved] } } }),
             ...[...current].map(([slotIndex, spoolId]) =>
                 this.prisma.client.localSpoolAssignment.create({ data: { printerId, slotIndex, spoolId } }),
             ),
         ]);
+        for (const [other, map] of this.maps) {
+            if (other === printerId) continue;
+            for (const [slot, spoolId] of map) if (moved.has(spoolId)) map.delete(slot);
+        }
         this.maps.set(printerId, current);
         this.log.log(`Local spools for ${printerId}: ${JSON.stringify(this.assignments(printerId))}`);
         return this.assignments(printerId);

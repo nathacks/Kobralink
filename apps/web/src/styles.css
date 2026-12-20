@@ -680,3 +680,20 @@ html.desktop [role='dialog'] {
         display: none;
     }
 }
+
+@media print {
+    body:has([data-print-label]) * {
+        visibility: hidden;
+    }
+    body:has([data-print-label]) [data-print-label],
+    body:has([data-print-label]) [data-print-label] * {
+        visibility: visible;
+        print-color-adjust: exact;
+    }
+    body:has([data-print-label]) [data-print-label] {
+        position: fixed;
+        top: 0;
+        left: 0;
+        margin: 0;
+    }
+}

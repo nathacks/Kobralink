@@ -60,3 +60,13 @@ Ordnen Sie eine Spule im Slot-Dialog einem Slot zu. Ab dann wird ihr Verbrauch b
 wenn sie zu knapp ist, und die Warteschlange berücksichtigt sie.
 
 Unter der in den Druckereinstellungen festgelegten Schwelle (*Spule fast leer*, standardmäßig aus) wird ein Alarm gesendet.
+
+### QR-Etiketten [#spool-labels]
+
+Die QR-Schaltfläche neben einer lokalen Spule zeigt ein Etikett zum Drucken und Aufkleben: QR-Code, Name, Marke, Material,
+Farbe und Gewicht. Mit der Handykamera gescannt, öffnet es eine Kobralink-Seite mit den Slots aller Drucker. Tippen Sie auf
+den Slot, in den Sie die Spule einlegen: Sie wird dort zugewiesen, aus ihrem vorherigen Slot entfernt, und der Slot übernimmt
+Material und Farbe.
+
+Der QR-Code enthält die **Kobralink-Adresse** aus **Einstellungen → Allgemein**, die ein Handy öffnen können muss. Ohne sie
+nutzt das Etikett die Adresse der aktuellen Seite, und bei `localhost` erscheint eine Warnung. Spoolman hat eigene Etiketten.
