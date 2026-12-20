@@ -191,6 +191,36 @@ describe('fake printer toolpath', () => {
         expect(path.tool.slice(1)).toEqual([0, 2]);
         expect(path.fan.slice(1)).toEqual([50, 0]);
     });
+
+    it('stops at each pause command of the gcode until resumed', () => {
+        const path = parseToolpath(SQUARE.replace('G1 Z0.4', 'M600\nG1 Z0.4'));
+        expect(path.pauses).toHaveLength(1);
+        let clock = 0;
+        const fake = new FakePrinter({ now: () => clock }) as unknown as {
+            loadGcode(name: string, text: string): void;
+            startPrint(name: string): unknown;
+            step(): boolean;
+            goIdle(): void;
+            handle(r: { type: string; action: string; data?: unknown }): { state: string; code?: number };
+            elapsedSec: number;
+            state: string;
+        };
+        fake.loadGcode('square.gcode', SQUARE.replace('G1 Z0.4', 'M600\nG1 Z0.4'));
+        fake.goIdle();
+        fake.startPrint('square.gcode');
+        clock += 60_000;
+        fake.step();
+        expect(fake.state).toBe('paused');
+        expect(fake.elapsedSec).toBeCloseTo(path.pauses[0], 6);
+        expect(fake.handle({ type: 'print', action: 'query' })).toMatchObject({ state: 'paused', code: 0 });
+        clock += 60_000;
+        fake.step();
+        expect(fake.elapsedSec).toBeCloseTo(path.pauses[0], 6);
+        fake.handle({ type: 'print', action: 'resume' });
+        clock += 60_000;
+        expect(fake.step()).toBe(true);
+        expect(fake.state).toBe('printing');
+    });
 });
 
 describe('another model against the fake printer', () => {

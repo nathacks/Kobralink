@@ -118,6 +118,7 @@ export interface Toolpath {
     colors: string[];
     totalSec: number;
     layers: number;
+    pauses: number[];
 }
 
 export function parseToolpath(text: string): Toolpath {
@@ -132,6 +133,7 @@ export function parseToolpath(text: string): Toolpath {
         colors: [],
         totalSec: 0,
         layers: 0,
+        pauses: [],
     };
     let [x, y, z, e, feed, layer, layerZ, tool, fan] = [0, 0, 0, 0, 1800, 0, -1, 0, -1];
     let absolute = true;
@@ -150,6 +152,8 @@ export function parseToolpath(text: string): Toolpath {
         else if (code === 'M106') {
             const speed = words.find((w) => w[0] === 'S');
             fan = Math.round((Math.min(255, Number(speed?.slice(1) ?? 255)) / 255) * 100);
+        } else if (code === 'M600' || code === 'M601' || code === 'PAUSE') {
+            path.pauses.push(path.totalSec);
         } else if (code === 'G92') {
             for (const w of words.slice(1)) if (w[0] === 'E') e = Number(w.slice(1)) || 0;
         }
@@ -223,6 +227,9 @@ export class FakePrinter {
     private elapsedSec = TOTAL_SEC * 0.42;
     private readonly toolpaths = new Map<string, Toolpath>();
     private toolpath: Toolpath | null = null;
+    private pauseReason: { code: number; msg: string } = PAUSE_REASON;
+    private pausesDone = 0;
+    private pauseHit = false;
     private temp = {
         curr_nozzle_temp: 219,
         target_nozzle_temp: 220,
@@ -384,6 +391,10 @@ export class FakePrinter {
         this.followToolpath();
         const reply = this.handle(request);
         if (reply) this.report(request.type, request.action, reply, request.msgid);
+        if (this.pauseHit) {
+            this.pauseHit = false;
+            this.report('print', 'start', this.printReply());
+        }
         if (finished) {
             this.report('print', 'start', { state: 'finished', data: this.project() });
             this.goIdle();
@@ -416,7 +427,19 @@ export class FakePrinter {
         t.curr_nozzle_temp = approach(t.curr_nozzle_temp, t.target_nozzle_temp, 4);
         t.curr_hotbed_temp = approach(t.curr_hotbed_temp, t.target_hotbed_temp, 1);
         if (this.state !== 'printing') return false;
-        this.elapsedSec = Math.min(this.totalSec, this.elapsedSec + dt);
+        const before = this.elapsedSec;
+        this.elapsedSec = Math.min(this.totalSec, before + dt);
+        const pauses = this.toolpath?.pauses ?? [];
+        while (this.pausesDone < pauses.length && pauses[this.pausesDone] < before) this.pausesDone += 1;
+        const at = pauses[this.pausesDone];
+        if (at !== undefined && at <= this.elapsedSec) {
+            this.pausesDone += 1;
+            this.elapsedSec = at;
+            this.state = 'paused';
+            this.pauseReason = { code: 0, msg: 'G-code pause (M600/M601)' };
+            this.pauseHit = true;
+            return false;
+        }
         return this.elapsedSec >= this.totalSec;
     }
 
@@ -517,7 +540,7 @@ export class FakePrinter {
         const usage = Math.round((this.elapsedSec / this.totalSec) * TOTAL_FILAMENT_MM);
         return {
             state: this.state,
-            ...(this.state === 'paused' ? PAUSE_REASON : {}),
+            ...(this.state === 'paused' ? this.pauseReason : {}),
             data: { ...this.project(), supplies_usage: usage, settings: { print_speed_mode: this.speedMode } },
         };
     }
@@ -555,7 +578,10 @@ export class FakePrinter {
             case 'print/query':
                 return this.printing ? this.printReply() : null;
             case 'print/pause':
-                if (this.state === 'printing') this.state = 'paused';
+                if (this.state === 'printing') {
+                    this.state = 'paused';
+                    this.pauseReason = PAUSE_REASON;
+                }
                 return this.printReply();
             case 'print/resume':
                 if (this.state === 'paused') this.state = 'printing';
@@ -626,6 +652,7 @@ export class FakePrinter {
         this.tool = -1;
         this.taskId = `fake-${this.now()}`;
         this.elapsedSec = 0;
+        this.pausesDone = 0;
         this.setTargets(220, 60);
         this.fan = 80;
         return { ...this.printReply(), code: 0 };

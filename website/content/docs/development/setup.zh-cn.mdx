@@ -41,6 +41,8 @@ bun run --filter @kobralink/api fake-printer
 
 在 `127.0.0.1` 上模拟一台带 ACE、正在打印的 Kobra 4。在控制台中用这个 IP 添加打印机即可。仅用于开发，从不发布。
 
+它会回放上传的 G-code，并在每个 `M600`、`M601` 或 `PAUSE` 处停止，直到继续打印，可用来测试[在某层之前暂停](/zh-cn/docs/guide/printing#pause-at-layer)。
+
 ## 规则
 
 - 只用 Bun：不用 npm，也不用 pnpm。锁文件是 `bun.lock`。

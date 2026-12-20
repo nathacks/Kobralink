@@ -42,6 +42,8 @@ bun run --filter @kobralink/api fake-printer
 Emuliert einen Kobra 4 mit einer ACE mitten im Druck, auf `127.0.0.1`. Fügen Sie im Dashboard einen Drucker mit dieser IP
 hinzu. Das ist nur für die Entwicklung und wird nie ausgeliefert.
 
+Er spielt den hochgeladenen G-Code nach und hält bei jedem `M600`, `M601` oder `PAUSE` an, bis Sie fortsetzen. So lassen sich [Pausen vor einer Schicht](/de/docs/guide/printing#pause-at-layer) testen.
+
 ## Regeln
 
 - Nur Bun: kein npm, kein pnpm. Die Lockdatei ist `bun.lock`.
