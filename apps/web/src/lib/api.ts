@@ -12,6 +12,8 @@ import type {
     BedClearInput,
     BedClearResultDto,
     CompleteMaintenanceInput,
+    CreatedShareLinkDto,
+    CreateShareLinkInput,
     CreateUserInput,
     DetectionModelDto,
     FailureDetectionStatusDto,
@@ -60,6 +62,8 @@ import type {
     SetSlotProfileInput,
     SetSpeedInput,
     SetTemperatureInput,
+    SharedPrinterDto,
+    ShareLinkDto,
     SkipStateDto,
     SlotFilamentInfo,
     SlotProfileRef,
@@ -397,6 +401,16 @@ export const api = {
                 `/api/v1/printers/${id}/filament/slots/${slotIndex}/profile`,
                 json(input),
             ),
+    },
+
+    shares: {
+        list: (printerId: string) => request<ShareLinkDto[]>(`/api/v1/printers/${printerId}/shares`),
+        create: (printerId: string, input: CreateShareLinkInput) =>
+            request<CreatedShareLinkDto>(`/api/v1/printers/${printerId}/shares`, json(input)),
+        remove: (printerId: string, id: string) =>
+            request<void>(`/api/v1/printers/${printerId}/shares/${id}`, { method: 'DELETE' }),
+        view: (token: string) => request<SharedPrinterDto>(`/api/v1/share/${encodeURIComponent(token)}`),
+        snapshotUrl: (token: string) => `/api/v1/share/${encodeURIComponent(token)}/snapshot`,
     },
 
     camera: {

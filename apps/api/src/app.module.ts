@@ -26,6 +26,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { ScheduledPrintModule } from './schedule/scheduled-print.module';
 import { SettingsModule } from './settings/settings.module';
+import { ShareModule } from './share/share.module';
 import { SpoolmanModule } from './spoolman/spoolman.module';
 import { LocalSpoolModule } from './spools/local-spool.module';
 import { StatsModule } from './stats/stats.module';
@@ -64,6 +65,7 @@ const env = loadEnv();
         SystemModule,
         MetricsModule,
         CalendarModule,
+        ShareModule,
         ...(env.webDir
             ? [
                   ServeStaticModule.forRoot({

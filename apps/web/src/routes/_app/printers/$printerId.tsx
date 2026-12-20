@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { RefreshCw, Settings, WifiOff } from 'lucide-react';
+import { RefreshCw, Settings, Share2, WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { AmsCard } from '@/components/printer/ams/ams-card';
@@ -15,6 +15,7 @@ import { QueueCard } from '@/components/printer/queue-card';
 import { StatusBadge } from '@/components/printer/status-badge';
 import { TemperatureCard } from '@/components/printer/temperature-card';
 import { GettingStarted } from '@/components/printers/getting-started';
+import { ShareDialog } from '@/components/share/share-dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePrinter } from '@/hooks/use-printers';
@@ -24,6 +25,7 @@ import { m } from '@/lib/i18n';
 import { connectionErrorText } from '@/lib/labels';
 import { printerQuery } from '@/lib/queries';
 import { cn } from '@/lib/utils';
+import { confirmationDialogStore } from '@/stores/confirmation-dialog';
 
 const RECONNECT_COOLDOWN_MS = 30000;
 
@@ -106,6 +108,7 @@ function PrinterDashboard() {
 
 function DashboardHeader({ printerId }: { printerId: string }) {
     const printer = usePrinter(printerId);
+    const canOperate = useCanOperate();
     if (!printer) return null;
     const live = printer.live;
     const firmware = live && live.firmwareVersion !== 'unknown' ? live.firmwareVersion : null;
@@ -121,6 +124,21 @@ function DashboardHeader({ printerId }: { printerId: string }) {
                     {firmware && ` · ${m.activity_firmware()} ${firmware}`}
                 </p>
             </div>
+            {canOperate && (
+                <Button
+                    variant="secondary"
+                    className="h-9 rounded-full"
+                    aria-label={m.share_button()}
+                    onClick={() =>
+                        confirmationDialogStore.actions.openDialog({
+                            title: m.share_title(),
+                            content: <ShareDialog printerId={printerId} />,
+                        })
+                    }
+                >
+                    <Share2 /> <span className="hidden sm:inline">{m.share_button()}</span>
+                </Button>
+            )}
             <Button asChild variant="secondary" className="h-9 rounded-full">
                 <Link to="/printers/$printerId/settings" params={{ printerId }} aria-label={m.common_settings()}>
                     <Settings /> <span className="hidden sm:inline">{m.common_settings()}</span>

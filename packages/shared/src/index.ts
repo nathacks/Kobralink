@@ -20,6 +20,7 @@ export * from './printer-specs';
 export * from './queue';
 export * from './schedule';
 export * from './settings';
+export * from './share';
 export * from './spools';
 export * from './sse';
 export * from './state';

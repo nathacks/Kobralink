@@ -106,6 +106,7 @@ model Printer {
   queueItems            QueueItem[]
   scheduledDries        ScheduledDry[]
   scheduledPrints       ScheduledPrint[]
+  shareLinks            ShareLink[]
   maintenanceTasks      MaintenanceTask[]
   automationRules       AutomationRule[]
 
@@ -601,3 +602,17 @@ model PushSubscription {
 
   @@map("push_subscription")
 }
+
+model ShareLink {
+  id        String   @id @default(cuid())
+  printerId String
+  printer   Printer  @relation(fields: [printerId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  label     String   @default("")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([printerId])
+  @@map("share_link")
+}
+
