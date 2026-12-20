@@ -68,12 +68,15 @@ export function SpoolsCard() {
                     {list.map((s) => {
                         const pct = s.initialWeightG ? Math.max(0, Math.min(1, s.remainingG / s.initialWeightG)) : 0;
                         return (
-                            <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3">
+                            <li
+                                key={s.id}
+                                className="flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/60 p-3"
+                            >
                                 <span
                                     className="size-8 shrink-0 rounded-full ring-2 ring-background"
                                     style={{ background: s.colorHex }}
                                 />
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-[1_1_10rem]">
                                     <div className="truncate text-sm font-medium">
                                         {s.vendor ? `${s.vendor} · ` : ''}
                                         {s.name} <span className="text-muted-foreground">· {s.material}</span>

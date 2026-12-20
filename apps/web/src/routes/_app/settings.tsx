@@ -18,10 +18,10 @@ function SettingsLayout() {
                 <h2 className="text-xl font-medium">{m.nav_settings()}</h2>
                 <SettingsSearch />
             </div>
-            <div className="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]">
                 <nav
                     aria-label={m.nav_settings()}
-                    className="flex gap-1 overflow-x-auto [scrollbar-width:none] md:sticky md:top-(--inset-top) md:flex-col md:self-start md:overflow-visible"
+                    className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:sticky lg:top-(--inset-top) lg:flex-col lg:self-start lg:overflow-visible"
                 >
                     {sections.map((s) => (
                         <Link
@@ -33,7 +33,7 @@ function SettingsLayout() {
                         </Link>
                     ))}
                 </nav>
-                <div className="grid min-w-0 content-start gap-4">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
                     <Outlet />
                 </div>
             </div>

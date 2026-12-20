@@ -51,7 +51,7 @@ export function UsersCard() {
             <ul className="grid gap-2">
                 {(users.data ?? []).map((u) => (
                     <li key={u.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/60 p-3">
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 flex-[1_1_12rem]">
                             <div className="text-sm font-medium">
                                 {u.name}
                                 {u.id === me && (

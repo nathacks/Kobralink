@@ -171,15 +171,17 @@ export function FileTile({
                 </div>
                 <div className="mt-auto flex items-end justify-between gap-2">
                     <div className={cn('min-w-0 space-y-1 text-xs', muted)}>
-                        <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <Clock className="size-3.5 shrink-0" />
-                            <span className="tabular-nums">{formatDuration(file.estPrintTimeSec)}</span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+                                <Clock className="size-3.5 shrink-0" />
+                                {formatDuration(file.estPrintTimeSec)}
+                            </span>
                             {estimatedCost && (
                                 <span
-                                    className="inline-flex items-center gap-1 tabular-nums"
+                                    className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums"
                                     title={m.cost_estimate_title({ value: estimatedCost })}
                                 >
-                                    <Coins className="ml-1.5 size-3.5 shrink-0" />≈ {estimatedCost}
+                                    <Coins className="size-3.5 shrink-0" />≈ {estimatedCost}
                                 </span>
                             )}
                         </div>

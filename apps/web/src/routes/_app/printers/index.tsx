@@ -54,7 +54,7 @@ function PrintersPage() {
                     {m.home_filter_empty()}
                 </p>
             )}
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-4">
                 {visible.map((p) => (
                     <PrinterCard key={p.id} printer={p} canOperate={canOperate} {...actions} />
                 ))}

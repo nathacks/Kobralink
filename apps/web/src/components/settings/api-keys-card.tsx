@@ -111,7 +111,7 @@ function ApiKeyList({
                     <span className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-primary-strong">
                         <KeyRound className="size-5" />
                     </span>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-[1_1_12rem]">
                         <div className="flex flex-wrap items-baseline gap-x-3">
                             <span className="font-medium">{k.name ?? '—'}</span>
                             <span className="text-xs text-primary-strong">{badge(k)}</span>

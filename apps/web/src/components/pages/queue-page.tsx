@@ -63,7 +63,7 @@ export function QueuePage() {
     const total = items.reduce((a, i) => a + i.estPrintTimeSec, 0);
 
     return (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
             <PageHeader title={m.nav_queue()} hint={m.queue_page_hint()}>
                 {items.length > 0 && tab === 'queued' && (
                     <Button

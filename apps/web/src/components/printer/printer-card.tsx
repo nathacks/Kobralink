@@ -131,7 +131,7 @@ export const PrinterCard = memo(function PrinterCard({
                 )}
 
                 {live && (
-                    <dl className="grid grid-cols-3 gap-2">
+                    <dl className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
                         <Stat
                             icon={<Flame />}
                             label={m.activity_nozzle()}
@@ -140,7 +140,7 @@ export const PrinterCard = memo(function PrinterCard({
                         />
                         <Stat icon={<Heater />} label={m.activity_bed()} value={live.bedTemp} target={live.bedTarget} />
                         <div className="rounded-2xl bg-secondary px-3 py-2.5">
-                            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5">
+                            <dt className="flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0">
                                 <Fan className={cn(live.fanSpeed > 0 && printing && 'animate-spin')} />
                                 {m.activity_fan()}
                             </dt>
@@ -317,16 +317,16 @@ function Stat({ icon, label, value, target }: { icon: React.ReactNode; label: st
         <div className="rounded-2xl bg-secondary px-3 py-2.5">
             <dt
                 className={cn(
-                    'flex items-center gap-1.5 text-xs text-muted-foreground [&_svg]:size-3.5',
+                    'flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground [&_svg]:size-3.5 [&_svg]:shrink-0',
                     heating && '[&_svg]:text-primary-strong',
                 )}
             >
                 {icon}
                 {label}
             </dt>
-            <dd className="mt-0.5 font-medium tabular-nums">
+            <dd className="mt-0.5 whitespace-nowrap font-medium tabular-nums">
                 {Math.round(value)}°
-                {heating && <span className="font-normal text-muted-foreground"> / {Math.round(target)}°</span>}
+                {heating && <span className="text-xs font-normal text-muted-foreground"> / {Math.round(target)}°</span>}
             </dd>
         </div>
     );

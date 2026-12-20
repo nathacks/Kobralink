@@ -291,7 +291,7 @@ function ExternalSpoolSlot({ printerId, disabled }: { printerId: string; disable
 const GRID = 'grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3';
 
 const TILE =
-    'flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-left outline-none transition-colors enabled:hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60';
+    '@container flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-left outline-none transition-colors enabled:hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60';
 
 function TileHeader({ title, badge }: { title: string; badge: React.ReactNode }) {
     return (

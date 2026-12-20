@@ -13,7 +13,7 @@ import { SpoolmanSpoolsCard } from './spoolman-spools-card';
 export function FilamentPage() {
     const { data: s } = useSuspenseQuery(appSettingsQuery);
     return (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
             <div className="px-2">
                 <h2 className="text-xl font-medium">{m.nav_filament()}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{m.filament_page_hint()}</p>

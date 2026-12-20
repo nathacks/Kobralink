@@ -131,7 +131,11 @@ export function SpoolTileBody({
 }) {
     return (
         <>
-            <SpoolArt color={color} fraction={fraction ?? 1} className={cn('size-12', className)} />
+            <SpoolArt
+                color={color}
+                fraction={fraction ?? 1}
+                className={cn('hidden size-9 @[7rem]:block @[9.5rem]:size-12', className)}
+            />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                 {children}
                 {fraction !== undefined ? (

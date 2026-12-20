@@ -285,7 +285,7 @@ export function StatsBody({ data, days }: { data: StatsDto; days: number }) {
                     </CardHeader>
                     <CardContent>
                         {data.materials.length ? (
-                            <div className={cn('grid gap-4', data.printers.length ? '' : 'xl:grid-cols-2')}>
+                            <div className={cn('grid grid-cols-1 gap-4', data.printers.length ? '' : 'xl:grid-cols-2')}>
                                 <ChartContainer config={materialConfig} className="h-56 w-full">
                                     <BarChart data={data.materials} layout="vertical" margin={{ left: 8, right: 16 }}>
                                         <CartesianGrid horizontal={false} strokeOpacity={0.3} />

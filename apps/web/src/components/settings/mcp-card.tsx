@@ -62,7 +62,7 @@ export function McpCard() {
                 <div data-setting className="space-y-1">
                     <p className="text-xs text-muted-foreground">{m.mcp_url()}</p>
                     <div className="flex items-center gap-2">
-                        <code className="block min-w-0 flex-1 truncate rounded-2xl bg-secondary/50 px-4 py-3 font-mono text-sm">
+                        <code className="block min-w-0 flex-1 break-all rounded-2xl bg-secondary/50 px-4 py-3 font-mono text-sm">
                             {url}
                         </code>
                         <CopyKeyButton value={url} copied={m.mcp_copied()} />
