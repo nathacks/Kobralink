@@ -103,7 +103,7 @@ function Control({
     if (def.kind === 'enum') {
         return (
             <Select value={typeof value === 'string' ? value : undefined} onValueChange={(v) => v && onChange(v)}>
-                <SelectTrigger aria-label={label} className="w-40 max-w-full rounded-full">
+                <SelectTrigger aria-label={label} className="w-40 max-w-[55%] shrink-0 rounded-full">
                     <SelectValue placeholder="—" />
                 </SelectTrigger>
                 <SelectContent title={label}>
@@ -116,8 +116,9 @@ function Control({
             </Select>
         );
     }
+    const unit = 'unit' in def ? def.unit : undefined;
     return (
-        <div className="flex items-center gap-1.5">
+        <div className="relative w-24">
             <Input
                 key={String(value)}
                 type="number"
@@ -132,9 +133,16 @@ function Control({
                     if (n !== undefined && n !== value) onChange(n);
                 }}
                 onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-                className="w-20 rounded-full text-right"
+                className={cn(
+                    'rounded-full px-3 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                    unit && 'pr-9',
+                )}
             />
-            {'unit' in def && def.unit && <span className="w-6 text-xs text-muted-foreground">{def.unit}</span>}
+            {unit && (
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex w-5 items-center text-xs text-muted-foreground">
+                    {unit}
+                </span>
+            )}
         </div>
     );
 }
@@ -167,13 +175,10 @@ export function SettingsPanel({
                         {SLICE_SETTINGS.filter((d) => d.group === group).map((def) => {
                             const modified = overrides[def.key] !== undefined;
                             return (
-                                <div
-                                    key={def.key}
-                                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1"
-                                >
+                                <div key={def.key} className="flex items-center justify-between gap-3 py-1">
                                     <span
                                         className={cn(
-                                            'min-w-0 flex-[1_1_9rem] text-sm',
+                                            'min-w-0 flex-1 text-sm',
                                             modified && 'font-medium text-primary-strong',
                                         )}
                                     >

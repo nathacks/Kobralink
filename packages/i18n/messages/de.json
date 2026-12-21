@@ -1689,6 +1689,7 @@
     "plate_objects": "Objekte ({count})",
     "plate_clear": "Leeren",
     "plate_out_of_bounds": "{count} Objekt(e) ragen über die Platte oder den Bauraum hinaus",
+    "plate_overlapping": "{count} Objekte überlappen sich: schiebe sie auseinander oder klicke auf Anordnen",
     "plate_dimensions": "{x} × {y} × {z} mm",
     "plate_duplicate": "{name} duplizieren",
     "plate_remove": "{name} entfernen",

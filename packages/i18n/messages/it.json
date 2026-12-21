@@ -1689,6 +1689,7 @@
     "plate_objects": "Oggetti ({count})",
     "plate_clear": "Svuota",
     "plate_out_of_bounds": "{count} oggetto/i escono dal piatto o dal volume di stampa",
+    "plate_overlapping": "{count} oggetti si sovrappongono: allontanali o fai clic su Disponi",
     "plate_dimensions": "{x} × {y} × {z} mm",
     "plate_duplicate": "Duplica {name}",
     "plate_remove": "Rimuovi {name}",

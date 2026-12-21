@@ -15,11 +15,12 @@ découpez-les depuis la [bibliothèque de fichiers](/fr/docs/guide/files#slicing
 - **Déplacer** : faites glisser un objet sur le plateau, ou saisissez sa position X et Y (centre de l'objet, en mm).
 - **Tourner** : 90° autour de X, Y ou Z, ou n'importe quel angle autour de Z.
 - **Mettre à l'échelle** : un pourcentage de la taille d'origine.
-- **Poser sur une face** : activez le bouton, puis cliquez sur la face du modèle qui doit toucher le plateau.
+- **Poser sur une face** : activez le bouton, puis cliquez sur la face du modèle qui doit toucher le plateau ; la face sous le pointeur est mise en évidence avant.
 - **Dupliquer** ou **retirer** un objet depuis la liste ; **Disposer** répartit tous les objets sur le plateau.
 
 Les objets reposent toujours sur le plateau. Un objet qui dépasse du plateau ou qui est plus haut que le volume d'impression
-devient rouge, et la découpe est bloquée tant qu'il ne rentre pas.
+devient rouge, et la découpe est bloquée tant qu'il ne rentre pas. Des objets qui se chevauchent deviennent aussi rouges et bloquent la
+découpe : écartez-les ou cliquez sur **Disposer**.
 
 ## Réglages
 
@@ -34,6 +35,9 @@ Choisissez un profil de découpe, puis changez les réglages utiles, rangés com
 
 Les valeurs affichées sont celles du profil ; celles que vous changez sont mises en évidence et **Revenir au profil** les
 annule. Tous les autres réglages viennent du profil.
+
+Le plateau montre certains réglages avant la découpe : la bordure, la jupe et le radeau (orange). C'est une estimation : les
+supports et les vrais trajets n'existent qu'après la découpe.
 
 ## Découper et imprimer
 

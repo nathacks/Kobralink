@@ -15,11 +15,12 @@ slice sie aus der [Dateibibliothek](/de/docs/guide/files#slicing).
 - **Verschieben**: Zieh ein Objekt über die Platte oder gib seine X- und Y-Position ein (Objektmitte, in mm).
 - **Drehen**: 90° um X, Y oder Z, oder ein beliebiger Winkel um Z.
 - **Skalieren**: ein Prozentsatz der Originalgröße.
-- **Auf Fläche legen**: Schalte die Taste ein und klicke dann auf die Fläche, die auf der Platte liegen soll.
+- **Auf Fläche legen**: Schalte die Taste ein und klicke dann auf die Fläche, die auf der Platte liegen soll; die Fläche unter dem Zeiger wird vorher hervorgehoben.
 - Ein Objekt in der Liste **duplizieren** oder **entfernen**; **Anordnen** verteilt alle Objekte auf der Platte.
 
 Objekte liegen immer auf der Platte. Ein Objekt, das über die Platte hinausragt oder höher als der Bauraum ist, wird rot, und
-das Slicen bleibt gesperrt, bis es passt.
+das Slicen bleibt gesperrt, bis es passt. Überlappende Objekte werden ebenfalls rot und sperren das Slicen: schiebe sie
+auseinander oder klicke auf **Anordnen**.
 
 ## Einstellungen
 
@@ -34,6 +35,9 @@ Wähle ein Slicing-Profil und ändere dann die nötigen Einstellungen, gruppiert
 
 Angezeigt werden die Werte des Profils; geänderte sind hervorgehoben und **Zurück zum Profil** macht sie rückgängig. Alle
 anderen Einstellungen kommen aus dem Profil.
+
+Die Platte zeigt einige Einstellungen schon vor dem Slicen: Brim, Skirt und Raft (orange). Das ist eine Schätzung: Stützen und die
+echten Bahnen gibt es erst nach dem Slicen.
 
 ## Slicen und drucken
 

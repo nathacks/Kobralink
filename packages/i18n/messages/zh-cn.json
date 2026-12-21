@@ -1689,6 +1689,7 @@
     "plate_objects": "对象（{count}）",
     "plate_clear": "清空",
     "plate_out_of_bounds": "{count} 个对象超出打印板或打印体积",
+    "plate_overlapping": "{count} 个对象互相重叠：请把它们分开或点击自动排列",
     "plate_dimensions": "{x} × {y} × {z} mm",
     "plate_duplicate": "复制 {name}",
     "plate_remove": "移除 {name}",

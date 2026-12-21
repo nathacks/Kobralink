@@ -15,11 +15,12 @@ printer chosen on the right, at its real size. STEP files cannot be shown in the
 - **Move**: drag an object on the plate, or type its X and Y position (centre of the object, in mm).
 - **Rotate**: 90° around X, Y or Z, or any angle around Z.
 - **Scale**: a percentage of the original size.
-- **Lay on face**: turn the button on, then click the face of the model that should touch the plate.
+- **Lay on face**: turn the button on, then click the face of the model that should touch the plate; the face under the pointer is highlighted first.
 - **Duplicate** or **remove** an object from the list; **Arrange** spreads every object over the plate.
 
 Objects always sit on the plate. An object that goes past the plate or is taller than the build volume turns red, and
-slicing is blocked until it fits.
+slicing is blocked until it fits. Objects that overlap also turn red and block slicing: move them apart or click
+**Arrange**.
 
 ## Settings
 
@@ -34,6 +35,9 @@ Pick a slicing profile, then change the settings you need, grouped as in OrcaSli
 
 The values shown are the profile's; changed ones are highlighted and **Back to the profile** undoes them. Every other
 setting comes from the profile.
+
+The plate previews some settings before slicing: brim, skirt and raft (orange). It is an estimate: supports and the real
+paths only exist after slicing.
 
 ## Slice and print
 

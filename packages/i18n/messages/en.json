@@ -1689,6 +1689,7 @@
     "plate_objects": "Objects ({count})",
     "plate_clear": "Clear",
     "plate_out_of_bounds": "{count} object(s) go past the plate or the build volume",
+    "plate_overlapping": "{count} objects overlap: move them apart or click Arrange",
     "plate_dimensions": "{x} × {y} × {z} mm",
     "plate_duplicate": "Duplicate {name}",
     "plate_remove": "Remove {name}",

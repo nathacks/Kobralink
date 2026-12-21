@@ -15,11 +15,12 @@ elegida a la derecha, a su tamaño real. Los archivos STEP no se pueden mostrar 
 - **Mover**: arrastra un objeto por la placa o escribe su posición X e Y (centro del objeto, en mm).
 - **Girar**: 90° alrededor de X, Y o Z, o cualquier ángulo alrededor de Z.
 - **Escalar**: un porcentaje del tamaño original.
-- **Apoyar en una cara**: activa el botón y haz clic en la cara del modelo que debe tocar la placa.
+- **Apoyar en una cara**: activa el botón y haz clic en la cara del modelo que debe tocar la placa; la cara bajo el puntero se resalta antes.
 - **Duplicar** o **quitar** un objeto desde la lista; **Organizar** reparte todos los objetos por la placa.
 
 Los objetos siempre se apoyan en la placa. Un objeto que se sale de la placa o es más alto que el volumen de impresión se
-vuelve rojo y el laminado queda bloqueado hasta que quepa.
+vuelve rojo y el laminado queda bloqueado hasta que quepa. Los objetos que se superponen también se vuelven rojos y bloquean el
+laminado: sepáralos o pulsa **Organizar**.
 
 ## Ajustes
 
@@ -34,6 +35,9 @@ Elige un perfil de laminado y cambia los ajustes que necesites, agrupados como e
 
 Los valores mostrados son los del perfil; los que cambias se resaltan y **Volver al perfil** los deshace. Todos los demás
 ajustes vienen del perfil.
+
+La placa muestra algunos ajustes antes de laminar: el borde, la falda y la balsa (naranja). Es una estimación: los soportes
+y las trayectorias reales solo existen tras laminar.
 
 ## Laminar e imprimir
 

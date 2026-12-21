@@ -15,11 +15,12 @@ stampante scelta a destra, in dimensioni reali. I file STEP non possono essere m
 - **Spostare**: trascina un oggetto sul piatto o inserisci la sua posizione X e Y (centro dell'oggetto, in mm).
 - **Ruotare**: 90° attorno a X, Y o Z, oppure un angolo qualsiasi attorno a Z.
 - **Scalare**: una percentuale della dimensione originale.
-- **Appoggia su una faccia**: attiva il pulsante, poi fai clic sulla faccia del modello che deve toccare il piatto.
+- **Appoggia su una faccia**: attiva il pulsante, poi fai clic sulla faccia del modello che deve toccare il piatto; la faccia sotto il puntatore viene evidenziata prima.
 - **Duplica** o **rimuovi** un oggetto dall'elenco; **Disponi** distribuisce tutti gli oggetti sul piatto.
 
 Gli oggetti poggiano sempre sul piatto. Un oggetto che esce dal piatto o è più alto del volume di stampa diventa rosso, e lo
-slicing resta bloccato finché non rientra.
+slicing resta bloccato finché non rientra. Anche gli oggetti che si sovrappongono diventano rossi e bloccano lo slicing:
+allontanali o fai clic su **Disponi**.
 
 ## Impostazioni
 
@@ -34,6 +35,9 @@ Scegli un profilo di slicing, poi cambia le impostazioni che servono, raggruppat
 
 I valori mostrati sono quelli del profilo; quelli modificati sono evidenziati e **Torna al profilo** li annulla. Tutte le
 altre impostazioni vengono dal profilo.
+
+Il piatto mostra alcune impostazioni prima dello slicing: brim, skirt e raft (arancione). È una stima: i supporti e i veri
+percorsi esistono solo dopo lo slicing.
 
 ## Slicing e stampa
 

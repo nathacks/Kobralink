@@ -15,11 +15,12 @@ Clique em **Adicionar modelo** ou solte um ou mais arquivos **STL, 3MF ou OBJ** 
 - **Mover**: arraste um objeto na mesa ou digite a posição X e Y (centro do objeto, em mm).
 - **Girar**: 90° em torno de X, Y ou Z, ou qualquer ângulo em torno de Z.
 - **Escalar**: uma porcentagem do tamanho original.
-- **Apoiar numa face**: ative o botão e clique na face do modelo que deve tocar a mesa.
+- **Apoiar numa face**: ative o botão e clique na face do modelo que deve tocar a mesa; a face sob o ponteiro é destacada antes.
 - **Duplicar** ou **remover** um objeto pela lista; **Organizar** distribui todos os objetos na mesa.
 
 Os objetos sempre ficam apoiados na mesa. Um objeto que passa da mesa ou é mais alto que o volume de impressão fica vermelho, e
-o fatiamento fica bloqueado até ele caber.
+o fatiamento fica bloqueado até ele caber. Objetos que se sobrepõem também ficam vermelhos e bloqueiam o fatiamento:
+afaste-os ou clique em **Organizar**.
 
 ## Configurações
 
@@ -34,6 +35,9 @@ Escolha um perfil de fatiamento e mude as configurações necessárias, agrupada
 
 Os valores mostrados são os do perfil; os alterados ficam destacados e **Voltar ao perfil** os desfaz. Todas as outras
 configurações vêm do perfil.
+
+A mesa mostra algumas configurações antes de fatiar: a borda, a saia e o raft (laranja). É uma estimativa: os suportes e os
+trajetos reais só existem depois de fatiar.
 
 ## Fatiar e imprimir
 

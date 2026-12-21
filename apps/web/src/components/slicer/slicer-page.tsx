@@ -17,7 +17,7 @@ import {
     Trash2,
     TriangleAlert,
 } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { GcodePreview, PREVIEW_DIALOG_CLASS, usePlateStyle } from '@/components/printer/files/gcode-preview';
 import { STATE_LABEL } from '@/components/printer/files/slice-jobs';
@@ -37,7 +37,18 @@ import { filesQuery, sliceJobsQuery, sliceProfilesQuery, slicerStatusQuery } fro
 import { cn } from '@/lib/utils';
 import { confirmationDialogStore } from '@/stores/confirmation-dialog';
 import { plateObjectId, slicerPlateStore } from '@/stores/slicer-plate';
-import { bake, isPlateFile, laidOnFace, loadModel, outOfPlate, type Plate, rotated, toBinaryStl } from './plate';
+import {
+    bake,
+    colliding,
+    isPlateFile,
+    laidOnFace,
+    loadModel,
+    outOfPlate,
+    type Plate,
+    platePreview,
+    rotated,
+    toBinaryStl,
+} from './plate';
 import { SettingsPanel } from './settings-panel';
 
 const PlateScene = lazy(() => import('./plate-scene').then((mod) => ({ default: mod.PlateScene })));
@@ -110,6 +121,12 @@ function Workbench() {
     const dragging = useFileDrop(stage, true, (files) => void addFiles(files));
     const selected = state.objects.find((o) => o.id === state.selected) ?? null;
     const bad = state.objects.filter((o) => outOfPlate(o, plate)).length;
+    const overlapping = useMemo(() => colliding(state.objects), [state.objects]);
+    const profile = useQuery(sliceProfilesQuery).data?.find((p) => p.id === state.profileId);
+    const preview = useMemo(
+        () => platePreview({ ...profile?.settings, ...state.settings }),
+        [profile?.settings, state.settings],
+    );
 
     return (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -124,6 +141,8 @@ function Workbench() {
                         objects={state.objects}
                         selected={state.selected}
                         layFlat={state.layFlat}
+                        preview={preview}
+                        overlapping={overlapping}
                         onSelect={actions.select}
                         onMove={(id, x, y) => actions.update(id, { x, y })}
                         onLayFlat={(id, normal) => {
@@ -194,10 +213,10 @@ function Workbench() {
 
             <aside className="grid content-start gap-4">
                 <TargetCard printerId={printerId} profileId={state.profileId} />
-                <ObjectsCard plate={plate} bad={bad} />
+                <ObjectsCard plate={plate} bad={bad} overlapping={overlapping} />
                 {selected && <TransformCard key={selected.id} plate={plate} id={selected.id} />}
                 <SettingsCard profileId={state.profileId} />
-                {printerId && <SliceCard printerId={printerId} bad={bad} />}
+                {printerId && <SliceCard printerId={printerId} bad={bad} overlapping={overlapping.size} />}
             </aside>
         </div>
     );
@@ -265,7 +284,7 @@ function TargetCard({ printerId, profileId }: { printerId: string | null; profil
     );
 }
 
-function ObjectsCard({ plate, bad }: { plate: Plate; bad: number }) {
+function ObjectsCard({ plate, bad, overlapping }: { plate: Plate; bad: number; overlapping: Set<string> }) {
     const objects = useSelector(slicerPlateStore, (s) => s.objects);
     const selected = useSelector(slicerPlateStore, (s) => s.selected);
     if (!objects.length) return null;
@@ -286,6 +305,12 @@ function ObjectsCard({ plate, bad }: { plate: Plate; bad: number }) {
                         {m.plate_out_of_bounds({ count: bad })}
                     </p>
                 )}
+                {overlapping.size > 0 && (
+                    <p className="flex items-start gap-2 rounded-2xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                        <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                        {m.plate_overlapping({ count: overlapping.size })}
+                    </p>
+                )}
                 {objects.map((o) => {
                     const { size } = bake(o);
                     return (
@@ -303,7 +328,10 @@ function ObjectsCard({ plate, bad }: { plate: Plate; bad: number }) {
                                 aria-pressed={o.id === selected}
                             >
                                 <span
-                                    className={cn('block truncate text-sm', outOfPlate(o, plate) && 'text-destructive')}
+                                    className={cn(
+                                        'block truncate text-sm',
+                                        (outOfPlate(o, plate) || overlapping.has(o.id)) && 'text-destructive',
+                                    )}
                                 >
                                     {o.name}
                                 </span>
@@ -469,7 +497,7 @@ function SettingsCard({ profileId }: { profileId: string | null }) {
     );
 }
 
-function SliceCard({ printerId, bad }: { printerId: string; bad: number }) {
+function SliceCard({ printerId, bad, overlapping }: { printerId: string; bad: number; overlapping: number }) {
     const qc = useQueryClient();
     const state = useSelector(slicerPlateStore, (s) => s);
     const jobs = useQuery(sliceJobsQuery(printerId));
@@ -516,7 +544,9 @@ function SliceCard({ printerId, bad }: { printerId: string; bad: number }) {
           ? m.plate_need_profile()
           : bad > 0
             ? m.plate_out_of_bounds({ count: bad })
-            : null;
+            : overlapping > 0
+              ? m.plate_overlapping({ count: overlapping })
+              : null;
     const grams = file?.filaments.reduce((g, f) => g + (f.usedG ?? 0), 0) ?? 0;
     const estimate = file && cost.estimate(file);
 

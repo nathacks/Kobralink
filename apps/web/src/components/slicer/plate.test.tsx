@@ -9,11 +9,17 @@ import { renderWithProviders } from '@/test/render';
 import {
     arranged,
     bake,
+    baseOutline,
+    colliding,
+    coplanarFace,
     geometryFromObject,
+    grown,
+    hull,
     laidOnFace,
     outOfPlate,
     overlaps,
     type PlateObject,
+    platePreview,
     rotated,
     toBinaryStl,
 } from './plate';
@@ -128,5 +134,66 @@ describe('settings panel', () => {
         expect(onChange).toHaveBeenLastCalledWith('enable_support', true);
         await userEvent.click(screen.getByRole('button', { name: m.plate_settings_reset({ count: 1 }) }));
         expect(onReset).toHaveBeenCalled();
+    });
+});
+
+describe('plate preview', () => {
+    it('picks every triangle of the hovered flat face, not just one', () => {
+        const { geometry } = bake(box('a', 10, 20, 30));
+        const p = geometry.getAttribute('position').array as Float32Array;
+        const bottom = [...Array(p.length / 9).keys()].find((t) => [2, 5, 8].every((k) => p[t * 9 + k] === 0));
+        const face = coplanarFace(geometry, bottom as number);
+        expect(face.length / 9).toBe(2);
+        expect([2, 5, 8, 11, 14, 17].every((k) => face[k] === 0)).toBe(true);
+    });
+
+    it('grows the base outline for the brim', () => {
+        const outline = baseOutline(bake(box('a', 10, 20, 30)).geometry);
+        const xs = (pts: [number, number][]) => Math.max(...pts.map((q) => q[0]));
+        expect(xs(outline)).toBeCloseTo(5);
+        expect(xs(grown(outline, 3))).toBeCloseTo(8);
+        expect(
+            hull([
+                [0, 0],
+                [1, 0],
+                [0.5, 0.2],
+                [1, 1],
+                [0, 1],
+            ]),
+        ).toHaveLength(4);
+    });
+
+    it('reads the effective settings', () => {
+        expect(
+            platePreview({
+                brim_type: 'outer_only',
+                brim_width: 5,
+                raft_layers: 2,
+                layer_height: 0.2,
+                skirt_loops: 1,
+            }),
+        ).toEqual({
+            brim: 5,
+            skirt: true,
+            raft: 0.4,
+        });
+        expect(platePreview({ brim_type: 'no_brim', brim_width: 5 })).toMatchObject({
+            brim: 0,
+            skirt: false,
+            raft: 0,
+        });
+    });
+});
+
+describe('plate collisions', () => {
+    it('flags overlapping objects but not ones whose boxes only touch diagonally', () => {
+        expect([...colliding([box('a', 10, 10, 10, 100, 100), box('b', 10, 10, 10, 105, 100)])]).toEqual(['a', 'b']);
+        expect(colliding([box('a', 10, 10, 10, 100, 100), box('b', 10, 10, 10, 111, 100)]).size).toBe(0);
+        const diamond = (id: string, x: number) => ({
+            ...box(id, 10, 10, 10, x, x),
+            rotation: rotated([0, 0, 0, 1], 'z', 45),
+        });
+        expect(colliding([diamond('a', 100), diamond('b', 111)]).size).toBe(0);
+        expect(colliding([diamond('a', 100), diamond('b', 106)]).size).toBe(2);
     });
 });

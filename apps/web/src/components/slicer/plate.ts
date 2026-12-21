@@ -1,3 +1,4 @@
+import type { SliceSettingValues } from '@kobralink/shared';
 import { BufferAttribute, BufferGeometry, type Group, Matrix4, Mesh, type Object3D, Quaternion, Vector3 } from 'three';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
@@ -186,4 +187,131 @@ export function toBinaryStl(o: PlateObject): ArrayBuffer {
         offset += 2;
     }
     return buffer;
+}
+
+export function coplanarFace(geometry: BufferGeometry, faceIndex: number): Float32Array {
+    const p = geometry.getAttribute('position').array as Float32Array;
+    const a = new Vector3();
+    const b = new Vector3();
+    const c = new Vector3();
+    const normalOf = (t: number, out: Vector3) => {
+        a.fromArray(p, t * 9);
+        b.fromArray(p, t * 9 + 3);
+        c.fromArray(p, t * 9 + 6);
+        return out.subVectors(c, b).cross(new Vector3().subVectors(a, b)).normalize();
+    };
+    const n = normalOf(faceIndex, new Vector3()).clone();
+    const d = n.dot(a);
+    const ni = new Vector3();
+    const out: number[] = [];
+    for (let t = 0; t < p.length / 9; t++) {
+        if (normalOf(t, ni).dot(n) < 0.9995) continue;
+        if (Math.abs(n.dot(a) - d) > 0.05 || Math.abs(n.dot(b) - d) > 0.05 || Math.abs(n.dot(c) - d) > 0.05) continue;
+        for (let k = 0; k < 9; k++) out.push(p[t * 9 + k]);
+    }
+    return new Float32Array(out);
+}
+
+type Point = [number, number];
+
+export function hull(points: Point[]): Point[] {
+    const pts = [...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    if (pts.length < 3) return pts;
+    const cross = (o: Point, p: Point, q: Point) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+    const half = (list: Point[]) => {
+        const h: Point[] = [];
+        for (const pt of list) {
+            while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], pt) <= 0) h.pop();
+            h.push(pt);
+        }
+        h.pop();
+        return h;
+    };
+    return [...half(pts), ...half(pts.reverse())];
+}
+
+export function grown(outline: Point[], radius: number): Point[] {
+    if (radius <= 0) return outline;
+    const ring: Point[] = [];
+    for (const [x, y] of outline)
+        for (let i = 0; i < 16; i++) {
+            const t = (i / 16) * Math.PI * 2;
+            ring.push([x + Math.cos(t) * radius, y + Math.sin(t) * radius]);
+        }
+    return hull(ring);
+}
+
+const baseCache = new WeakMap<BufferGeometry, Point[]>();
+
+export function baseOutline(geometry: BufferGeometry): Point[] {
+    const hit = baseCache.get(geometry);
+    if (hit) return hit;
+    const p = geometry.getAttribute('position').array as Float32Array;
+    const pts: Point[] = [];
+    for (let i = 0; i < p.length; i += 3) if (p[i + 2] < 0.3) pts.push([p[i], p[i + 1]]);
+    const outline = hull(pts);
+    baseCache.set(geometry, outline);
+    return outline;
+}
+
+export interface PlatePreview {
+    brim: number;
+    skirt: boolean;
+    raft: number;
+}
+
+export function platePreview(s: SliceSettingValues): PlatePreview {
+    const num = (v: unknown, fallback = 0) => (typeof v === 'number' ? v : fallback);
+    const brimType = typeof s.brim_type === 'string' ? s.brim_type : 'no_brim';
+    return {
+        brim: brimType === 'no_brim' || brimType === 'inner_only' ? 0 : num(s.brim_width),
+        skirt: num(s.skirt_loops) > 0,
+        raft: num(s.raft_layers) * num(s.layer_height, 0.2),
+    };
+}
+
+const projectionCache = new WeakMap<BufferGeometry, Point[]>();
+
+function projectedOutline(geometry: BufferGeometry): Point[] {
+    const hit = projectionCache.get(geometry);
+    if (hit) return hit;
+    const p = geometry.getAttribute('position').array as Float32Array;
+    const pts: Point[] = [];
+    for (let i = 0; i < p.length; i += 3) pts.push([p[i], p[i + 1]]);
+    const outline = hull(pts);
+    projectionCache.set(geometry, outline);
+    return outline;
+}
+
+function separated(a: Point[], b: Point[]): boolean {
+    for (const poly of [a, b])
+        for (let i = 0; i < poly.length; i++) {
+            const [x1, y1] = poly[i];
+            const [x2, y2] = poly[(i + 1) % poly.length];
+            const ax = y1 - y2;
+            const ay = x2 - x1;
+            const range = (pts: Point[]) => {
+                const d = pts.map(([x, y]) => x * ax + y * ay);
+                return [Math.min(...d), Math.max(...d)];
+            };
+            const [minA, maxA] = range(a);
+            const [minB, maxB] = range(b);
+            const eps = 0.01 * Math.hypot(ax, ay);
+            if (maxA <= minB + eps || maxB <= minA + eps) return true;
+        }
+    return false;
+}
+
+export function collides(a: PlateObject, b: PlateObject): boolean {
+    if (!overlaps(a, b)) return false;
+    const at = (o: PlateObject) => projectedOutline(bake(o).geometry).map(([x, y]): Point => [x + o.x, y + o.y]);
+    return !separated(at(a), at(b));
+}
+
+export function colliding(objects: PlateObject[]): Set<string> {
+    const ids = new Set<string>();
+    for (let i = 0; i < objects.length; i++)
+        for (let j = i + 1; j < objects.length; j++)
+            if (collides(objects[i], objects[j])) ids.add(objects[i].id).add(objects[j].id);
+    return ids;
 }

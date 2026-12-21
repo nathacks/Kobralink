@@ -1,15 +1,71 @@
 import type { BuildPlateStyle } from '@kobralink/shared';
 import { Grid } from '@react-three/drei/core/Grid';
 import { OrbitControls } from '@react-three/drei/core/OrbitControls';
-import { Canvas, type ThreeEvent } from '@react-three/fiber';
-import { useMemo, useRef, useState } from 'react';
-import { Plane, type Ray, Vector3 } from 'three';
+import { Canvas, type ThreeEvent, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+    BufferAttribute,
+    BufferGeometry,
+    DoubleSide,
+    type Group,
+    Mesh,
+    type MeshStandardMaterial,
+    Plane,
+    type Ray,
+    Shape,
+    Vector2,
+    Vector3,
+} from 'three';
 import { BuildPlate } from '@/components/printer/files/build-plate';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { fitCamera } from '@/lib/scene-fit';
-import { bake, outOfPlate, type Plate, type PlateObject } from './plate';
+import {
+    bake,
+    baseOutline,
+    collides,
+    coplanarFace,
+    grown,
+    hull,
+    outOfPlate,
+    type Plate,
+    type PlateObject,
+    type PlatePreview,
+} from './plate';
 
 const BAD = '#ef4444';
+const ADHESION = '#f59e0b';
+const SKIRT_DISTANCE_MM = 2;
+const RAFT_EXPANSION_MM = 1.5;
+const NO_RAYCAST = () => null;
+
+function useGeometry(positions: Float32Array | null) {
+    const geometry = useMemo(() => {
+        if (!positions || positions.length === 0) return null;
+        const g = new BufferGeometry();
+        g.setAttribute('position', new BufferAttribute(positions, 3));
+        return g;
+    }, [positions]);
+    useEffect(() => () => geometry?.dispose(), [geometry]);
+    return geometry;
+}
+
+function Tris({ positions, color }: { positions: Float32Array; color: string }) {
+    const geometry = useGeometry(positions);
+    if (!geometry) return null;
+    return (
+        <mesh geometry={geometry} raycast={NO_RAYCAST} renderOrder={1}>
+            <meshBasicMaterial
+                color={color}
+                side={DoubleSide}
+                polygonOffset
+                polygonOffsetFactor={-2}
+                polygonOffsetUnits={-2}
+            />
+        </mesh>
+    );
+}
+
+const toShape = (outline: [number, number][]) => new Shape(outline.map(([x, y]) => new Vector2(x, y)));
 
 function rgb(css: string): string {
     const ctx = document.createElement('canvas').getContext('2d');
@@ -33,6 +89,10 @@ function PlateMesh({
     selected,
     layFlat,
     color,
+    preview,
+    others,
+    overlapping,
+    dragging,
     setDragging,
     onSelect,
     onMove,
@@ -43,15 +103,35 @@ function PlateMesh({
     selected: boolean;
     layFlat: boolean;
     color: string;
+    preview: PlatePreview;
+    others: PlateObject[];
+    overlapping: boolean;
+    dragging: boolean;
     setDragging: (v: boolean) => void;
 }) {
     const { geometry } = bake(o);
-    const drag = useRef<{ dx: number; dy: number } | null>(null);
+    const invalidate = useThree((s) => s.invalidate);
+    const group = useRef<Group>(null);
+    const material = useRef<MeshStandardMaterial>(null);
+    const [hoverFace, setHoverFace] = useState<number | null>(null);
+    const face = useMemo(
+        () => (layFlat && hoverFace !== null ? coplanarFace(geometry, hoverFace) : null),
+        [geometry, layFlat, hoverFace],
+    );
+    const base = useMemo(() => {
+        const outline = baseOutline(geometry);
+        if (outline.length < 3) return null;
+        if (preview.raft > 0) return { raft: toShape(grown(outline, RAFT_EXPANSION_MM)) };
+        if (preview.brim > 0) return { brim: toShape(grown(outline, preview.brim)) };
+        return null;
+    }, [geometry, preview.raft, preview.brim]);
+    const lift = preview.raft;
+    const drag = useRef<{ dx: number; dy: number; x: number; y: number } | null>(null);
     const plane = useMemo(() => new Plane(new Vector3(0, 1, 0), 0), []);
     const hit = useMemo(() => new Vector3(), []);
     const toPlate = (ray: Ray) =>
         ray.intersectPlane(plane, hit) ? { x: hit.x + plate.x / 2, y: plate.y / 2 - hit.z } : null;
-    const bad = outOfPlate(o, plate);
+    const bad = overlapping || outOfPlate(o, plate);
 
     const down = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -62,41 +142,93 @@ function PlateMesh({
         onSelect(o.id);
         const p = toPlate(e.ray);
         if (!p) return;
-        drag.current = { dx: o.x - p.x, dy: o.y - p.y };
+        drag.current = { dx: o.x - p.x, dy: o.y - p.y, x: o.x, y: o.y };
         (e.target as Element).setPointerCapture?.(e.pointerId);
         setDragging(true);
     };
     const move = (e: ThreeEvent<PointerEvent>) => {
+        if (layFlat) {
+            e.stopPropagation();
+            if (e.faceIndex != null && e.faceIndex !== hoverFace) setHoverFace(e.faceIndex);
+            return;
+        }
         if (!drag.current) return;
         e.stopPropagation();
         const p = toPlate(e.ray);
-        if (p)
-            onMove(o.id, Math.round((p.x + drag.current.dx) * 10) / 10, Math.round((p.y + drag.current.dy) * 10) / 10);
+        if (!p) return;
+        const x = Math.round((p.x + drag.current.dx) * 10) / 10;
+        const y = Math.round((p.y + drag.current.dy) * 10) / 10;
+        drag.current = { ...drag.current, x, y };
+        group.current?.position.set(x, y, 0);
+        const moved = { ...o, x, y };
+        const wrong = outOfPlate(moved, plate) || others.some((b) => b.id !== o.id && collides(moved, b));
+        material.current?.color.set(wrong ? BAD : color);
+        invalidate();
     };
     const up = (e: ThreeEvent<PointerEvent>) => {
         if (!drag.current) return;
+        const { x, y } = drag.current;
         drag.current = null;
         (e.target as Element).releasePointerCapture?.(e.pointerId);
         setDragging(false);
+        if (x !== o.x || y !== o.y) onMove(o.id, x, y);
     };
 
     return (
-        <mesh
-            geometry={geometry}
-            position={[o.x, o.y, 0]}
-            onPointerDown={down}
-            onPointerMove={move}
-            onPointerUp={up}
-            onPointerCancel={up}
-        >
-            <meshStandardMaterial
-                color={bad ? BAD : selected ? color : IDLE}
-                roughness={0.55}
-                metalness={0.05}
-                emissive={selected ? color : '#000000'}
-                emissiveIntensity={selected ? 0.12 : 0}
-            />
-        </mesh>
+        <group ref={group} position={[o.x, o.y, 0]}>
+            {base?.raft && (
+                <mesh raycast={NO_RAYCAST}>
+                    <extrudeGeometry args={[base.raft, { depth: lift, bevelEnabled: false }]} />
+                    <meshStandardMaterial color={ADHESION} roughness={0.8} transparent opacity={0.7} />
+                </mesh>
+            )}
+            {base?.brim && (
+                <mesh raycast={NO_RAYCAST} position-z={0.05}>
+                    <shapeGeometry args={[base.brim]} />
+                    <meshBasicMaterial color={ADHESION} transparent opacity={0.55} depthWrite={false} />
+                </mesh>
+            )}
+            <group position-z={lift}>
+                <mesh
+                    geometry={geometry}
+                    raycast={dragging ? NO_RAYCAST : Mesh.prototype.raycast}
+                    onPointerDown={down}
+                    onPointerMove={move}
+                    onPointerOut={() => setHoverFace(null)}
+                    onPointerUp={up}
+                    onPointerCancel={up}
+                >
+                    <meshStandardMaterial
+                        ref={material}
+                        color={bad ? BAD : selected ? color : IDLE}
+                        roughness={0.55}
+                        metalness={0.05}
+                        emissive={selected ? color : '#000000'}
+                        emissiveIntensity={selected ? 0.12 : 0}
+                    />
+                </mesh>
+                {face && <Tris positions={face} color={color} />}
+            </group>
+        </group>
+    );
+}
+
+function Skirt({ objects, preview }: { objects: PlateObject[]; preview: PlatePreview }) {
+    const points = useMemo(() => {
+        if (!preview.skirt || objects.length === 0) return null;
+        const margin = SKIRT_DISTANCE_MM + (preview.raft > 0 ? RAFT_EXPANSION_MM : preview.brim);
+        const all = objects.flatMap((o) =>
+            baseOutline(bake(o).geometry).map(([x, y]): [number, number] => [x + o.x, y + o.y]),
+        );
+        const ring = grown(hull(all), margin);
+        return ring.length < 3 ? null : new Float32Array(ring.flatMap(([x, y]) => [x, y, 0.1]));
+    }, [objects, preview.skirt, preview.raft, preview.brim]);
+    const geometry = useGeometry(points);
+    if (!geometry) return null;
+    return (
+        <lineLoop geometry={geometry} raycast={NO_RAYCAST}>
+            <lineBasicMaterial color={ADHESION} />
+        </lineLoop>
     );
 }
 
@@ -106,6 +238,8 @@ export function PlateScene({
     objects,
     selected,
     layFlat,
+    preview,
+    overlapping,
     ...handlers
 }: Handlers & {
     plate: Plate;
@@ -113,6 +247,8 @@ export function PlateScene({
     objects: PlateObject[];
     selected: string | null;
     layFlat: boolean;
+    preview: PlatePreview;
+    overlapping: Set<string>;
 }) {
     const colors = useThemeColors();
     const selectedColor = useMemo(() => rgb(colors.primary), [colors.primary]);
@@ -155,10 +291,15 @@ export function PlateScene({
                         selected={o.id === selected}
                         layFlat={layFlat}
                         color={selectedColor}
+                        preview={preview}
+                        others={objects}
+                        overlapping={overlapping.has(o.id)}
+                        dragging={dragging}
                         setDragging={setDragging}
                         {...handlers}
                     />
                 ))}
+                <Skirt objects={objects} preview={preview} />
             </group>
             <OrbitControls
                 makeDefault
