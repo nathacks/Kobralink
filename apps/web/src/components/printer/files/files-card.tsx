@@ -18,6 +18,7 @@ import { FileTagsEditor } from './file-tags-editor';
 import { FileTile } from './file-tile';
 import { HistoryList } from './history-list';
 import { PrinterFilesGrid } from './printer-files-grid';
+import { QuoteDialog } from './quote-dialog';
 import { SliceJobs } from './slice-jobs';
 import { TabButton } from './tab-button';
 import { TimelapseList } from './timelapse-list';
@@ -131,6 +132,13 @@ export function FilesCard({ printerId, className }: { printerId: string; classNa
                             })
                         }
                         onDelete={() => actions.requestDelete(f)}
+                        onQuote={() =>
+                            openDialog({
+                                title: m.quote_dialog_title({ name: parseFilename(f.filename).name }),
+                                props: { className: 'max-h-[96svh] overflow-y-auto sm:max-w-3xl' },
+                                content: <QuoteDialog printerId={printerId} file={f} />,
+                            })
+                        }
                         onTags={
                             canOperate
                                 ? () =>

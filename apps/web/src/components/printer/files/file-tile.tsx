@@ -1,5 +1,5 @@
 import type { GcodeFileDto } from '@kobralink/shared';
-import { Box, Clock, Coins, Download, Eye, ListPlus, MoreVertical, Play, Tag, Trash2 } from 'lucide-react';
+import { Box, Clock, Coins, Download, Eye, FileText, ListPlus, MoreVertical, Play, Tag, Trash2 } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -25,6 +25,7 @@ export function FileTile({
     onQueue,
     onPreview,
     onTags,
+    onQuote,
 }: {
     file: GcodeFileDto;
     printerId: string;
@@ -36,6 +37,7 @@ export function FileTile({
     onQueue: () => void;
     onPreview: () => void;
     onTags?: () => void;
+    onQuote?: () => void;
 }) {
     const { name, plate } = parseFilename(file.filename);
     const usedFilaments = file.filaments.filter((f) => f.isUsed);
@@ -109,6 +111,12 @@ export function FileTile({
                             <DropdownMenuItem onSelect={onTags} className="rounded-xl cursor-pointer">
                                 <Tag />
                                 <span>{m.files_tags()}</span>
+                            </DropdownMenuItem>
+                        )}
+                        {onQuote && (
+                            <DropdownMenuItem onSelect={onQuote} className="rounded-xl cursor-pointer">
+                                <FileText />
+                                <span>{m.quote_action()}</span>
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuItem asChild className="rounded-xl cursor-pointer">

@@ -85,6 +85,19 @@ réglages OrcaSlicer.
 
 Les scripts de post-traitement enregistrés dans un 3MF sont toujours retirés avant le découpage. Les profils faits dans Anycubic Slicer Next peuvent contenir des valeurs refusées par OrcaSlicer (par exemple `retraction_distances_when_cut` à 0) : Kobralink les ramène dans la plage autorisée et relance le découpage.
 
+## Devis [#quotes]
+
+Pour vendre une impression, choisissez **Devis** dans le menu d'une carte de fichier. Le devis part du
+[coût estimé](/fr/docs/guide/statistics#costs) d'une pièce (filament et électricité), ajoute le taux horaire machine pour sa
+durée d'impression, puis votre marge ; le forfait de préparation et les lignes que vous ajoutez (ponçage, peinture,
+livraison…) viennent en plus, puis la TVA. Indiquez le client et la quantité, changez la marge pour ce devis si besoin, et
+cliquez sur **Imprimer / PDF** : le navigateur n'imprime que la feuille du devis, que vous pouvez enregistrer en PDF. Le
+détail du coût réel et de votre marge s'affiche sous la feuille et n'est jamais imprimé.
+
+Réglez le nom et les coordonnées de l'entreprise, la marge par défaut, le taux horaire machine, le forfait de préparation, la
+TVA (0 affiche « TVA non applicable »), la validité et un pied de page dans **Réglages → Général → Devis**. Les devis ne sont
+pas conservés : imprimez ou enregistrez le PDF avant de fermer la fenêtre.
+
 ## Stockage de l'imprimante
 
 L'onglet **Imprimante** liste les fichiers stockés sur l'imprimante elle-même. Vous pouvez les imprimer ou les supprimer, et

@@ -16,6 +16,7 @@ import { GENERAL_KEYS, GeneralCard } from './general-card';
 import { HaMqttCard } from './ha-mqtt-card';
 import { NotificationsCard } from './notifications-card';
 import { PresenceCard } from './presence-card';
+import { QUOTE_KEYS, QuoteCard } from './quote-card';
 import { SPOOLMAN_KEYS, SpoolmanCard } from './spoolman-card';
 
 const mocks = vi.hoisted(() => ({
@@ -151,6 +152,11 @@ describe('saving a settings card without edits keeps every stored value', () => 
     it('costs', async () => {
         const payload = await saveUnchanged(<CostsCard settings={stored} />, mocks.save);
         expectSection(payload, [...COSTS_KEYS]);
+    });
+
+    it('quotes', async () => {
+        const payload = await saveUnchanged(<QuoteCard settings={stored} />, mocks.save);
+        expectSection(payload, [...QUOTE_KEYS]);
     });
 
     it('Home Assistant', async () => {

@@ -55,6 +55,21 @@ const GROUPS: SettingGroup[] = [
     },
     {
         to: '/settings/general',
+        card: m.settings_quote,
+        hint: m.settings_quote_hint,
+        items: [
+            [m.settings_quote_business, m.settings_quote_business_hint],
+            [m.settings_quote_details, m.settings_quote_details_hint],
+            [m.settings_quote_margin, m.settings_quote_margin_hint],
+            [m.settings_quote_hourly, m.settings_quote_hourly_hint],
+            [m.settings_quote_setup, m.settings_quote_setup_hint],
+            [m.settings_quote_vat, m.settings_quote_vat_hint],
+            [m.settings_quote_validity, m.settings_quote_validity_hint],
+            [m.settings_quote_footer, m.settings_quote_footer_hint],
+        ],
+    },
+    {
+        to: '/settings/general',
         card: m.settings_presence,
         hint: m.settings_presence_hint,
         items: [[m.settings_presence_slots, m.settings_presence_slots_hint]],

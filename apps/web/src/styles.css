@@ -696,4 +696,42 @@ html.desktop [role='dialog'] {
         left: 0;
         margin: 0;
     }
+    @page {
+        margin: 0;
+    }
+    html:has([data-print-sheet]),
+    body:has([data-print-sheet]) {
+        background: #fff;
+        color-scheme: light;
+        height: auto;
+        overflow: visible;
+    }
+    body:has([data-print-sheet]) *:not(:has([data-print-sheet])):not([data-print-sheet]):not([data-print-sheet] *) {
+        display: none;
+    }
+    body:has([data-print-sheet]) *:has([data-print-sheet]) {
+        display: block;
+        position: static;
+        transform: none;
+        inset: auto;
+        width: auto;
+        max-width: none;
+        height: auto;
+        max-height: none;
+        min-height: 0;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+    body:has([data-print-sheet]) [data-slot='dialog-content'] {
+        translate: none;
+        scale: none;
+    }
+    body:has([data-print-sheet]) [data-print-sheet] {
+        padding: 14mm;
+        print-color-adjust: exact;
+    }
 }

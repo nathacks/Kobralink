@@ -18,6 +18,7 @@ export * from './printer';
 export * from './printer-errors';
 export * from './printer-specs';
 export * from './queue';
+export * from './quote';
 export * from './schedule';
 export * from './settings';
 export * from './share';
