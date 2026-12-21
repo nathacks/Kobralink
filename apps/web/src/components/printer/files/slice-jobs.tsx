@@ -7,7 +7,7 @@ import { api } from '@/lib/api';
 import { m } from '@/lib/i18n';
 import { sliceJobsQuery } from '@/lib/queries';
 
-const STATE_LABEL: Record<SliceJobDto['state'], () => string> = {
+export const STATE_LABEL: Record<SliceJobDto['state'], () => string> = {
     queued: m.slice_state_queued,
     converting: m.slice_state_converting,
     slicing: m.slice_state_slicing,

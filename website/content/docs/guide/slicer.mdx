@@ -1,0 +1,54 @@
+---
+title: Slicer
+description: Place 3D models on the plate, adjust the main settings and slice them with OrcaSlicer without leaving Kobralink.
+---
+
+The **Slicer** page in the sidebar is a small slicer inside Kobralink. It uses the OrcaSlicer of the server and a slicing
+profile, so both must be set up first: see [server-side slicing](/en/docs/guide/files#slicing).
+
+## Put models on the plate
+
+Click **Add a model** or drop one or more **STL, 3MF or OBJ** files on the plate. The plate is the real build plate of the
+printer chosen on the right, at its real size. STEP files cannot be shown in the browser: slice them from the
+[file library](/en/docs/guide/files#slicing) instead.
+
+- **Move**: drag an object on the plate, or type its X and Y position (centre of the object, in mm).
+- **Rotate**: 90° around X, Y or Z, or any angle around Z.
+- **Scale**: a percentage of the original size.
+- **Lay on face**: turn the button on, then click the face of the model that should touch the plate.
+- **Duplicate** or **remove** an object from the list; **Arrange** spreads every object over the plate.
+
+Objects always sit on the plate. An object that goes past the plate or is taller than the build volume turns red, and
+slicing is blocked until it fits.
+
+## Settings
+
+Pick a slicing profile, then change the settings you need, grouped as in OrcaSlicer:
+
+| Group | Settings |
+| --- | --- |
+| Quality | Layer height, first layer height, seam position, ironing |
+| Strength | Wall loops, top and bottom layers, infill density and pattern |
+| Supports | On or off, normal or tree, overhang angle, from the plate only |
+| Adhesion | Brim type and width, skirt loops, raft layers |
+
+The values shown are the profile's; changed ones are highlighted and **Back to the profile** undoes them. Every other
+setting comes from the profile.
+
+## Slice and print
+
+Give the file a name (the first object's name by default) and click **Slice**. When it is done the card shows the time,
+the filament and the [estimated cost](/en/docs/guide/statistics#costs), with **3D preview**, **Print** and **Add to queue**.
+The G-code is also in the file library with the **Web** badge. Each object keeps its name in the G-code, so it can be
+cancelled alone during the print.
+
+The plate stays as it is while you browse the other pages; reloading the page empties it. Changing an object or a
+setting hides the last result until you slice again.
+
+## Limits
+
+- All objects print with the profile's first filament. For several colours, paint the model in OrcaSlicer and slice the
+  3MF project from the library with its own settings.
+- No painting (supports, seam, colours), modifiers, cut tool or variable layer height: use OrcaSlicer on your computer for
+  those.
+- Each change needs a new slice, which takes from one to a few seconds.

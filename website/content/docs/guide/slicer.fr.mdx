@@ -1,0 +1,54 @@
+---
+title: Découpe
+description: Poser des modèles 3D sur le plateau, régler l'essentiel et les découper avec OrcaSlicer sans quitter Kobralink.
+---
+
+La page **Découpe** de la barre latérale est un petit trancheur dans Kobralink. Elle utilise l'OrcaSlicer du serveur et un
+profil de découpe, qu'il faut donc préparer d'abord : voir le [découpage sur le serveur](/fr/docs/guide/files#slicing).
+
+## Poser des modèles sur le plateau
+
+Cliquez sur **Ajouter un modèle** ou déposez un ou plusieurs fichiers **STL, 3MF ou OBJ** sur le plateau. Le plateau est celui
+de l'imprimante choisie à droite, à sa taille réelle. Les fichiers STEP ne peuvent pas être affichés dans le navigateur :
+découpez-les depuis la [bibliothèque de fichiers](/fr/docs/guide/files#slicing).
+
+- **Déplacer** : faites glisser un objet sur le plateau, ou saisissez sa position X et Y (centre de l'objet, en mm).
+- **Tourner** : 90° autour de X, Y ou Z, ou n'importe quel angle autour de Z.
+- **Mettre à l'échelle** : un pourcentage de la taille d'origine.
+- **Poser sur une face** : activez le bouton, puis cliquez sur la face du modèle qui doit toucher le plateau.
+- **Dupliquer** ou **retirer** un objet depuis la liste ; **Disposer** répartit tous les objets sur le plateau.
+
+Les objets reposent toujours sur le plateau. Un objet qui dépasse du plateau ou qui est plus haut que le volume d'impression
+devient rouge, et la découpe est bloquée tant qu'il ne rentre pas.
+
+## Réglages
+
+Choisissez un profil de découpe, puis changez les réglages utiles, rangés comme dans OrcaSlicer :
+
+| Groupe | Réglages |
+| --- | --- |
+| Qualité | Hauteur de couche, hauteur de la première couche, position de la couture, lissage |
+| Solidité | Nombre de parois, couches du dessus et du dessous, densité et motif de remplissage |
+| Supports | Activés ou non, normaux ou arborescents, angle de surplomb, depuis le plateau seulement |
+| Adhérence | Type et largeur de bordure, tours de jupe, couches de radeau |
+
+Les valeurs affichées sont celles du profil ; celles que vous changez sont mises en évidence et **Revenir au profil** les
+annule. Tous les autres réglages viennent du profil.
+
+## Découper et imprimer
+
+Donnez un nom au fichier (celui du premier objet par défaut) et cliquez sur **Découper**. Une fois fini, la carte affiche la
+durée, le filament et le [coût estimé](/fr/docs/guide/statistics#costs), avec **Aperçu 3D**, **Imprimer** et **Mettre en
+file**. Le G-code est aussi dans la bibliothèque de fichiers avec le badge **Web**. Chaque objet garde son nom dans le
+G-code : on peut donc l'annuler seul pendant l'impression.
+
+Le plateau reste tel quel quand vous allez sur d'autres pages ; recharger la page le vide. Modifier un objet ou un réglage
+masque le dernier résultat jusqu'à la prochaine découpe.
+
+## Limites
+
+- Tous les objets s'impriment avec le premier filament du profil. Pour plusieurs couleurs, peignez le modèle dans
+  OrcaSlicer et découpez le projet 3MF depuis la bibliothèque avec ses propres réglages.
+- Pas de peinture (supports, couture, couleurs), de modificateurs, d'outil de coupe ni de hauteur de couche variable :
+  utilisez OrcaSlicer sur votre ordinateur pour cela.
+- Chaque changement demande une nouvelle découpe, qui prend d'une à quelques secondes.

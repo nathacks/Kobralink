@@ -1,7 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+import { SlicerPage } from '@/components/slicer/slicer-page';
 
-export const Route = createFileRoute('/_app/slicer')({
-    beforeLoad: () => {
-        throw redirect({ to: '/settings/slicer', replace: true });
-    },
-});
+export const Route = createFileRoute('/_app/slicer')({ component: SlicerPage });

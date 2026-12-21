@@ -76,14 +76,14 @@ export function orcaError(output: string, code: number): string {
 }
 
 export const sliceArgs = {
-    toProject: (dataDir: string, outDir: string, outName: string, input: string) => [
+    toProject: (dataDir: string, outDir: string, outName: string, inputs: string[]) => [
         '--datadir',
         dataDir,
         '--outputdir',
         outDir,
         '--export-3mf',
         outName,
-        input,
+        ...inputs,
     ],
     slice: (dataDir: string, outDir: string, input: string, arrange: boolean) => [
         '--datadir',

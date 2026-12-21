@@ -112,6 +112,11 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
   releases GitHub d'OrcaSlicer, vérifie le `digest` SHA-256 de l'asset, `--appimage-extract` → `dataDir/orcaslicer/app/AppRun`
   (cherché juste après `KOBRALINK_ORCASLICER`) ; désinstaller = supprimer le dossier. L'image Docker embarque les libs système
   (GTK3, WebKitGTK 4.1, GL, ffmpeg…) nécessaires à l'AppImage, pas Orca lui-même.
+  Page **Découpe** (`/slicer`, `components/slicer/`) : plateau three.js dans le navigateur (STL/OBJ/3MF via les loaders three,
+  état dans `stores/slicer-plate.ts`), chaque objet envoyé en STL binaire déjà tourné/mis à l'échelle et centré + sa position XY ;
+  `POST /slicer/plate` → `createPlateJob` : `--export-3mf` de tous les `part_N.stl`, puis `placeItems` écrit la position de chaque
+  `<item>` **par nom de pièce** (Orca réordonne les objets) et renomme les objets ; tranchage sans `--arrange`. Réglages exposés =
+  `SLICE_SETTINGS` (shared, valeurs Orca validées), appliqués par `applyOverrides(config, {}, settings)`.
 - Web push : `notifications/push.service.ts` (lib `web-push`, clés VAPID générées dans `dataDir/.vapid.json`, table
   `push_subscription` par utilisateur), envoyé comme les autres canaux par `NotificationService`. Front : `public/sw.js` +
   `manifest.webmanifest`, `src/lib/push.ts` ; HTTPS ou localhost obligatoire, désactivé dans Electron.

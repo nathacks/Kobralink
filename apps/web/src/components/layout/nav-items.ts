@@ -1,6 +1,7 @@
 import type { LinkProps } from '@tanstack/react-router';
 import {
     BarChart3,
+    Box,
     Disc3,
     FileStack,
     History,
@@ -24,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
     { to: '/printers', icon: Printer, label: m.nav_home, mobile: true },
     { to: '/queue', icon: ListOrdered, label: m.nav_queue, mobile: true },
     { to: '/files', icon: FileStack, label: m.nav_files, mobile: true },
+    { to: '/slicer', icon: Box, label: m.plate_title },
     { to: '/history', icon: History, label: m.nav_history },
     { to: '/stats', icon: BarChart3, label: m.nav_stats, mobile: true },
     { to: '/filament', icon: Disc3, label: m.nav_filament },

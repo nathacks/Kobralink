@@ -36,6 +36,7 @@ const PROFILE: SliceProfileDto = {
     infill: 15,
     supports: false,
     brim: true,
+    settings: {},
     createdAt: '2026-12-21T00:00:00.000Z',
 };
 const STATUS: SlicerStatusDto = {

@@ -1,0 +1,189 @@
+import { BufferAttribute, BufferGeometry, type Group, Matrix4, Mesh, type Object3D, Quaternion, Vector3 } from 'three';
+import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+
+export const PLATE_EXTENSIONS = ['.stl', '.obj', '.3mf'] as const;
+export const PLATE_GAP_MM = 6;
+
+export type Quat = [number, number, number, number];
+
+export interface PlateObject {
+    id: string;
+    name: string;
+    geometry: BufferGeometry;
+    rotation: Quat;
+    scale: number;
+    x: number;
+    y: number;
+}
+
+export interface Plate {
+    x: number;
+    y: number;
+    z: number;
+}
+
+export interface Baked {
+    geometry: BufferGeometry;
+    size: { x: number; y: number; z: number };
+}
+
+export function isPlateFile(name: string): boolean {
+    const lower = name.toLowerCase();
+    return PLATE_EXTENSIONS.some((e) => lower.endsWith(e));
+}
+
+function positionsOnly(geometry: BufferGeometry, matrix: Matrix4): Float32Array {
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    const out = new Float32Array(flat.getAttribute('position').array);
+    const v = new Vector3();
+    for (let i = 0; i < out.length; i += 3) {
+        v.set(out[i], out[i + 1], out[i + 2]).applyMatrix4(matrix);
+        out[i] = v.x;
+        out[i + 1] = v.y;
+        out[i + 2] = v.z;
+    }
+    return out;
+}
+
+export function geometryFromObject(root: Object3D): BufferGeometry {
+    root.updateMatrixWorld(true);
+    const chunks: Float32Array[] = [];
+    root.traverse((o) => {
+        if ((o as Mesh).isMesh) chunks.push(positionsOnly((o as Mesh).geometry, o.matrixWorld));
+    });
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    if (total === 0) throw new Error('empty model');
+    const positions = new Float32Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+        positions.set(c, offset);
+        offset += c.length;
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    return centered(geometry);
+}
+
+export function centered(geometry: BufferGeometry): BufferGeometry {
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    if (box)
+        geometry.translate(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -(box.min.z + box.max.z) / 2);
+    return geometry;
+}
+
+export async function loadModel(file: File): Promise<BufferGeometry> {
+    const data = await file.arrayBuffer();
+    const name = file.name.toLowerCase();
+    if (name.endsWith('.stl')) return geometryFromObject(new Mesh(new STLLoader().parse(data)));
+    if (name.endsWith('.obj')) return geometryFromObject(new OBJLoader().parse(new TextDecoder().decode(data)));
+    return geometryFromObject(new ThreeMFLoader().parse(data) as Group);
+}
+
+const bakedCache = new WeakMap<BufferGeometry, { key: string; baked: Baked }>();
+
+export function bake(o: Pick<PlateObject, 'geometry' | 'rotation' | 'scale'>): Baked {
+    const key = `${o.rotation.join(',')}|${o.scale}`;
+    const hit = bakedCache.get(o.geometry);
+    if (hit?.key === key) return hit.baked;
+    const geometry = o.geometry.clone();
+    geometry.applyMatrix4(
+        new Matrix4().compose(new Vector3(), new Quaternion(...o.rotation), new Vector3(o.scale, o.scale, o.scale)),
+    );
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox as NonNullable<BufferGeometry['boundingBox']>;
+    geometry.translate(-(box.min.x + box.max.x) / 2, -(box.min.y + box.max.y) / 2, -box.min.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    const baked = { geometry, size: { x: box.max.x - box.min.x, y: box.max.y - box.min.y, z: box.max.z - box.min.z } };
+    hit?.baked.geometry.dispose();
+    bakedCache.set(o.geometry, { key, baked });
+    return baked;
+}
+
+export function rotated(rotation: Quat, axis: 'x' | 'y' | 'z', degrees: number): Quat {
+    const unit = new Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
+    const q = new Quaternion().setFromAxisAngle(unit, (degrees * Math.PI) / 180).multiply(new Quaternion(...rotation));
+    return [q.x, q.y, q.z, q.w];
+}
+
+export function laidOnFace(rotation: Quat, normal: { x: number; y: number; z: number }): Quat {
+    const n = new Vector3(normal.x, normal.y, normal.z).normalize();
+    const q = new Quaternion()
+        .setFromUnitVectors(n, new Vector3(0, 0, -1))
+        .multiply(new Quaternion(...rotation))
+        .normalize();
+    return [q.x, q.y, q.z, q.w];
+}
+
+export function footprint(o: PlateObject) {
+    const { size } = bake(o);
+    return { minX: o.x - size.x / 2, maxX: o.x + size.x / 2, minY: o.y - size.y / 2, maxY: o.y + size.y / 2, size };
+}
+
+export function outOfPlate(o: PlateObject, plate: Plate): boolean {
+    const f = footprint(o);
+    return f.minX < 0 || f.minY < 0 || f.maxX > plate.x || f.maxY > plate.y || f.size.z > plate.z;
+}
+
+export function overlaps(a: PlateObject, b: PlateObject): boolean {
+    const fa = footprint(a);
+    const fb = footprint(b);
+    return fa.minX < fb.maxX && fb.minX < fa.maxX && fa.minY < fb.maxY && fb.minY < fa.maxY;
+}
+
+export function arranged(objects: PlateObject[], plate: Plate, gap = PLATE_GAP_MM): PlateObject[] {
+    const items = objects
+        .map((o) => ({ o, size: bake(o).size }))
+        .sort((a, b) => b.size.y - a.size.y || b.size.x - a.size.x);
+    const rows: { items: { o: PlateObject; x: number; w: number }[]; width: number; depth: number }[] = [];
+    for (const item of items) {
+        let row = rows.at(-1);
+        if (!row || (row.width > 0 && row.width + gap + item.size.x > plate.x)) {
+            row = { items: [], width: 0, depth: 0 };
+            rows.push(row);
+        }
+        const x = row.width === 0 ? 0 : row.width + gap;
+        row.items.push({ o: item.o, x, w: item.size.x });
+        row.width = x + item.size.x;
+        row.depth = Math.max(row.depth, item.size.y);
+    }
+    const total = rows.reduce((d, r, i) => d + r.depth + (i ? gap : 0), 0);
+    const placed = new Map<string, { x: number; y: number }>();
+    let y = (plate.y + total) / 2;
+    for (const row of rows) {
+        const left = (plate.x - row.width) / 2;
+        for (const item of row.items) placed.set(item.o.id, { x: left + item.x + item.w / 2, y: y - row.depth / 2 });
+        y -= row.depth + gap;
+    }
+    return objects.map((o) => ({ ...o, ...placed.get(o.id) }));
+}
+
+export function toBinaryStl(o: PlateObject): ArrayBuffer {
+    const flat = bake(o).geometry.getAttribute('position');
+    const triangles = flat.count / 3;
+    const buffer = new ArrayBuffer(84 + triangles * 50);
+    const view = new DataView(buffer);
+    view.setUint32(80, triangles, true);
+    const a = new Vector3();
+    const b = new Vector3();
+    const c = new Vector3();
+    const n = new Vector3();
+    let offset = 84;
+    for (let t = 0; t < triangles; t++) {
+        a.fromBufferAttribute(flat, t * 3);
+        b.fromBufferAttribute(flat, t * 3 + 1);
+        c.fromBufferAttribute(flat, t * 3 + 2);
+        n.subVectors(c, b).cross(new Vector3().subVectors(a, b)).normalize();
+        for (const v of [n, a, b, c]) {
+            view.setFloat32(offset, v.x, true);
+            view.setFloat32(offset + 4, v.y, true);
+            view.setFloat32(offset + 8, v.z, true);
+            offset += 12;
+        }
+        offset += 2;
+    }
+    return buffer;
+}

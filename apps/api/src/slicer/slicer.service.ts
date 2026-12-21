@@ -5,8 +5,10 @@ import type {
     CreateSliceJobInput,
     SliceJobDto,
     SliceOverrides,
+    SlicePlateInput,
     SliceProfileDto,
     SlicerStatusDto,
+    SliceSettingValues,
 } from '@kobralink/shared';
 import {
     BadRequestException,
@@ -24,6 +26,8 @@ import { orcaCandidates, orcaError, parseOrcaVersion, resolveOrca, runOrca, slic
 import { managedBinary, OrcaInstaller } from './orca-install';
 import {
     applyOverrides,
+    PlacementError,
+    type PlateItem,
     ProjectTooLargeError,
     profileSummary,
     readPlateImages,
@@ -40,6 +44,9 @@ const KEEP_FINISHED_MS = 10 * 60_000;
 interface Job extends SliceJobDto {
     input: Buffer;
     config: SliceConfig | null;
+    stem: string;
+    parts: Buffer[] | null;
+    places: PlateItem[] | null;
 }
 
 export class SliceError extends Error {}
@@ -173,7 +180,36 @@ export class SlicerService {
             finishedAt: null,
             input: data,
             config,
+            stem: path.basename(filename).replace(/\.[^.]+$/, ''),
+            parts: null,
+            places: null,
         };
+        return this.enqueue(job);
+    }
+
+    async createPlateJob(parts: Buffer[], input: SlicePlateInput & { settings: SliceSettingValues }) {
+        if (!this.binary()) throw new ServiceUnavailableException(m.api_slicer_unavailable());
+        const row = await this.prisma.client.sliceProfile.findUnique({ where: { id: input.profileId } });
+        if (!row) throw new NotFoundException(m.api_slicer_profile_not_found());
+        return this.enqueue({
+            id: randomUUID(),
+            printerId: input.printerId,
+            modelName: input.name,
+            profileName: row.name,
+            state: 'queued',
+            error: null,
+            fileIds: [],
+            createdAt: new Date().toISOString(),
+            finishedAt: null,
+            input: Buffer.alloc(0),
+            config: applyOverrides(JSON.parse(row.config) as SliceConfig, {}, input.settings),
+            stem: input.name,
+            parts,
+            places: input.objects,
+        });
+    }
+
+    private enqueue(job: Job): SliceJobDto {
         this.jobs.set(job.id, job);
         this.chain = this.chain.then(() => this.run(job));
         return this.toJobDto(job);
@@ -191,8 +227,9 @@ export class SlicerService {
             if (!bin) throw new SliceError(m.api_slicer_unavailable());
             await fs.promises.mkdir(dir, { recursive: true });
             await fs.promises.mkdir(dataDir, { recursive: true });
-            const ext = path.extname(job.modelName).toLowerCase();
+            const ext = job.parts ? '.stl' : path.extname(job.modelName).toLowerCase();
             const source = path.join(dir, `model${ext}`);
+            const sources = job.parts ? job.parts.map((_, i) => path.join(dir, `part_${i + 1}.stl`)) : [source];
             const fail = (r: { output: string; code: number }) =>
                 new SliceError(
                     orcaError(
@@ -200,28 +237,34 @@ export class SlicerService {
                         r.code,
                     ),
                 );
-            await fs.promises.writeFile(source, job.input);
+            if (job.parts) {
+                await Promise.all(job.parts.map((part, i) => fs.promises.writeFile(sources[i], part)));
+            } else await fs.promises.writeFile(source, job.input);
             const images = ext === '.3mf' ? readPlateImages(job.input) : new Map<number, Uint8Array>();
             const project = path.join(dir, 'project.3mf');
             if (job.config) {
                 job.state = 'converting';
-                const out = await runOrca(bin, sliceArgs.toProject(dataDir, dir, 'bare.3mf', source), {
+                const out = await runOrca(bin, sliceArgs.toProject(dataDir, dir, 'bare.3mf', sources), {
                     cwd: dir,
                     timeoutMs: this.timeoutMs,
                 });
                 const bare = path.join(dir, 'bare.3mf');
                 if (out.code !== 0 || !fs.existsSync(bare)) throw fail(out);
-                await fs.promises.writeFile(project, writeProjectConfig(await fs.promises.readFile(bare), job.config));
+                await fs.promises.writeFile(
+                    project,
+                    writeProjectConfig(await fs.promises.readFile(bare), job.config, job.places ?? undefined),
+                );
             } else {
                 const config = readProjectConfig(job.input);
                 if (!config) throw new SliceError(m.api_slicer_no_settings());
                 await fs.promises.writeFile(project, writeProjectConfig(job.input, sanitizeConfig(config)));
             }
             job.input = Buffer.alloc(0);
+            job.parts = null;
             job.state = 'slicing';
             const outDir = path.join(dir, 'out');
             await fs.promises.mkdir(outDir, { recursive: true });
-            const res = await runOrca(bin, sliceArgs.slice(dataDir, outDir, project, !!job.config), {
+            const res = await runOrca(bin, sliceArgs.slice(dataDir, outDir, project, !!job.config && !job.places), {
                 cwd: dir,
                 timeoutMs: this.timeoutMs,
             });
@@ -231,7 +274,7 @@ export class SlicerService {
                 .sort((a, b) => a - b);
             if (res.code !== 0 || plates.length === 0) throw fail(res);
             job.state = 'saving';
-            const stem = job.modelName.replace(/\.[^.]+$/, '');
+            const stem = job.stem;
             for (const n of plates) {
                 const gcode = await fs.promises.readFile(path.join(outDir, `plate_${n}.gcode`));
                 const name = plates.length > 1 ? `${stem}_plate${n}.gcode` : `${stem}.gcode`;
@@ -244,13 +287,16 @@ export class SlicerService {
             job.error =
                 e instanceof ProjectTooLargeError
                     ? m.api_slicer_too_large()
-                    : e instanceof SliceError
-                      ? e.message
-                      : (e as Error).message;
+                    : e instanceof PlacementError
+                      ? m.api_slicer_placement()
+                      : e instanceof SliceError
+                        ? e.message
+                        : (e as Error).message;
             job.state = 'error';
             this.log.warn(`Slicing ${job.modelName} failed: ${job.error}`);
         } finally {
             job.input = Buffer.alloc(0);
+            job.parts = null;
             job.config = null;
             job.finishedAt = new Date().toISOString();
             await fs.promises.rm(dir, { recursive: true, force: true }).catch(() => undefined);
@@ -265,8 +311,17 @@ export class SlicerService {
     }
 
     private toJobDto(j: Job): SliceJobDto {
-        const { input: _input, config: _config, ...dto } = j;
-        return { ...dto, fileIds: [...dto.fileIds] };
+        return {
+            id: j.id,
+            printerId: j.printerId,
+            modelName: j.modelName,
+            profileName: j.profileName,
+            state: j.state,
+            error: j.error,
+            fileIds: [...j.fileIds],
+            createdAt: j.createdAt,
+            finishedAt: j.finishedAt,
+        };
     }
 
     private toProfileDto(r: { id: string; name: string; config: string; createdAt: Date }): SliceProfileDto {

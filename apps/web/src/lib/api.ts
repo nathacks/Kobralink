@@ -67,6 +67,7 @@ import type {
     ShareLinkDto,
     SkipStateDto,
     SliceJobDto,
+    SlicePlateInput,
     SliceProfileDto,
     SlicerStatusDto,
     SlotFilamentInfo,
@@ -445,6 +446,12 @@ export const api = {
             return request<SliceJobDto>('/api/v1/slicer/jobs', { method: 'POST', body: fd });
         },
         dismiss: (id: string) => request<void>(`/api/v1/slicer/jobs/${id}`, { method: 'DELETE' }),
+        slicePlate: (parts: Blob[], input: SlicePlateInput) => {
+            const fd = new FormData();
+            fd.append('options', JSON.stringify(input));
+            for (const [i, part] of parts.entries()) fd.append('files', part, `part_${i + 1}.stl`);
+            return request<SliceJobDto>('/api/v1/slicer/plate', { method: 'POST', body: fd });
+        },
     },
     files: {
         all: () => request<GcodeFileDto[]>('/api/v1/files'),

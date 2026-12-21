@@ -1,0 +1,54 @@
+---
+title: Slicer
+description: 3D-Modelle auf die Platte legen, die wichtigsten Einstellungen anpassen und mit OrcaSlicer slicen, ohne Kobralink zu verlassen.
+---
+
+Die Seite **Slicer** in der Seitenleiste ist ein kleiner Slicer in Kobralink. Sie nutzt das OrcaSlicer des Servers und ein
+Slicing-Profil, die also zuerst eingerichtet sein müssen: siehe [Slicen auf dem Server](/de/docs/guide/files#slicing).
+
+## Modelle auf die Platte legen
+
+Klicke auf **Modell hinzufügen** oder zieh eine oder mehrere **STL-, 3MF- oder OBJ**-Dateien auf die Platte. Die Platte ist die
+echte Druckplatte des rechts gewählten Druckers in Originalgröße. STEP-Dateien können im Browser nicht angezeigt werden:
+slice sie aus der [Dateibibliothek](/de/docs/guide/files#slicing).
+
+- **Verschieben**: Zieh ein Objekt über die Platte oder gib seine X- und Y-Position ein (Objektmitte, in mm).
+- **Drehen**: 90° um X, Y oder Z, oder ein beliebiger Winkel um Z.
+- **Skalieren**: ein Prozentsatz der Originalgröße.
+- **Auf Fläche legen**: Schalte die Taste ein und klicke dann auf die Fläche, die auf der Platte liegen soll.
+- Ein Objekt in der Liste **duplizieren** oder **entfernen**; **Anordnen** verteilt alle Objekte auf der Platte.
+
+Objekte liegen immer auf der Platte. Ein Objekt, das über die Platte hinausragt oder höher als der Bauraum ist, wird rot, und
+das Slicen bleibt gesperrt, bis es passt.
+
+## Einstellungen
+
+Wähle ein Slicing-Profil und ändere dann die nötigen Einstellungen, gruppiert wie in OrcaSlicer:
+
+| Gruppe | Einstellungen |
+| --- | --- |
+| Qualität | Schichthöhe, Höhe der ersten Schicht, Nahtposition, Glätten |
+| Festigkeit | Wandlinien, obere und untere Schichten, Fülldichte und -muster |
+| Stützen | Ein oder aus, normal oder Baum, Überhangwinkel, nur von der Platte |
+| Haftung | Brim-Typ und -Breite, Skirt-Runden, Raft-Schichten |
+
+Angezeigt werden die Werte des Profils; geänderte sind hervorgehoben und **Zurück zum Profil** macht sie rückgängig. Alle
+anderen Einstellungen kommen aus dem Profil.
+
+## Slicen und drucken
+
+Gib der Datei einen Namen (standardmäßig der des ersten Objekts) und klicke auf **Slicen**. Danach zeigt die Karte Dauer,
+Filament und die [geschätzten Kosten](/de/docs/guide/statistics#costs), mit **3D-Vorschau**, **Drucken** und **Einreihen**.
+Der G-Code liegt auch mit dem Badge **Web** in der Dateibibliothek. Jedes Objekt behält im G-Code seinen Namen und kann
+während des Drucks einzeln abgebrochen werden.
+
+Die Platte bleibt erhalten, während du andere Seiten öffnest; ein Neuladen der Seite leert sie. Wird ein Objekt oder eine
+Einstellung geändert, verschwindet das letzte Ergebnis bis zum nächsten Slicen.
+
+## Grenzen
+
+- Alle Objekte werden mit dem ersten Filament des Profils gedruckt. Für mehrere Farben male das Modell in OrcaSlicer an und
+  slice das 3MF-Projekt aus der Bibliothek mit seinen eigenen Einstellungen.
+- Kein Bemalen (Stützen, Naht, Farben), keine Modifier, kein Schnittwerkzeug und keine variable Schichthöhe: Nutze dafür
+  OrcaSlicer auf deinem Rechner.
+- Jede Änderung braucht ein neues Slicen, das eine bis einige Sekunden dauert.

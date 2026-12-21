@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { extractThumbnail } from '@kobralink/kobra-protocol';
-import { modelProfileMismatch } from '@kobralink/shared';
+import { modelProfileMismatch, slicePlateSchema, sliceSettingsSchema } from '@kobralink/shared';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import type { GcodeService } from '../src/gcode/gcode.service';
 import { installI18n } from '../src/i18n/locale';
@@ -14,6 +14,9 @@ import { managedBinary, OrcaInstaller, pickAsset } from '../src/slicer/orca-inst
 import {
     applyOverrides,
     CONFIG_ENTRY,
+    PlacementError,
+    placeItems,
+    profileSettings,
     profileSummary,
     readProjectConfig,
     withThumbnail,
@@ -84,7 +87,7 @@ describe('OrcaSlicer binary', () => {
             '/p.3mf',
         ]);
         expect(sliceArgs.slice('/d', '/o', '/p.3mf', false)).not.toContain('--arrange');
-        expect(sliceArgs.toProject('/d', '/o', 'bare.3mf', '/m.stl')).toEqual([
+        expect(sliceArgs.toProject('/d', '/o', 'bare.3mf', ['/m.stl', '/n.stl'])).toEqual([
             '--datadir',
             '/d',
             '--outputdir',
@@ -92,6 +95,7 @@ describe('OrcaSlicer binary', () => {
             '--export-3mf',
             'bare.3mf',
             '/m.stl',
+            '/n.stl',
         ]);
     });
 });
@@ -106,7 +110,7 @@ describe('3MF settings', () => {
         const files = unzipSync(next);
         expect(strFromU8(files['3D/3dmodel.model'])).toBe('<model/>');
         expect(JSON.parse(strFromU8(files[CONFIG_ENTRY]))).toEqual({ layer_height: '0.3' });
-        expect(profileSummary(CONFIG)).toEqual({
+        expect(profileSummary(CONFIG)).toMatchObject({
             printerModel: 'Anycubic Kobra X',
             printerPreset: 'Anycubic Kobra X 0.4 nozzle',
             processPreset: '0.20mm Standard @Anycubic Kobra X',
@@ -115,6 +119,7 @@ describe('3MF settings', () => {
             infill: 15,
             supports: false,
             brim: true,
+            settings: { layer_height: 0.2, sparse_infill_density: 15, enable_support: false, brim_type: 'auto_brim' },
         });
     });
 
@@ -131,6 +136,96 @@ describe('3MF settings', () => {
             '',
         ]);
         expect(applyOverrides(based, {}).different_settings_to_system).toEqual(based.different_settings_to_system);
+    });
+
+    it('places each object of the plate by its name, whatever order Orca wrote them in', () => {
+        const model =
+            '<model><build><item objectid="2" transform="1 0 0 0 1 0 0 0 1 100 106 0" printable="1"/>' +
+            '<item objectid="4" printable="1"/></build></model>';
+        const objects = [
+            '<config><object id="2" auto_drop="1">',
+            '<metadata key="name" value="part_2.stl"/><part id="1"><metadata key="name" value="part_2.stl"/>',
+            '<metadata key="source_file" value="part_2.stl"/></part></object>',
+            '<object id="4"><metadata key="name" value="part_1.stl"/></object></config>',
+        ].join('');
+        const places = [
+            { x: 40, y: 40.5, name: 'Cube' },
+            { x: 130, y: 120, name: 'Tour <A&B>' },
+        ];
+        const placed = placeItems(model, objects, places);
+        expect(placed.model).toBe(
+            '<model><build><item objectid="2" transform="1 0 0 0 1 0 0 0 1 130 120 0" printable="1"/>' +
+                '<item transform="1 0 0 0 1 0 0 0 1 40 40.5 0" objectid="4" printable="1"/></build></model>',
+        );
+        expect(placed.objects).toContain('<metadata key="name" value="Tour &lt;A&amp;B&gt;"/><part id="1">');
+        expect(placed.objects).toContain('<metadata key="source_file" value="part_2.stl"/>');
+        expect(placed.objects).toContain('<object id="4"><metadata key="name" value="Cube"/>');
+        expect(() => placeItems(model, objects, [...places, { x: 3, y: 3 }])).toThrow(PlacementError);
+        const files = unzipSync(
+            writeProjectConfig(
+                project(
+                    { a: 1 },
+                    { '3D/3dmodel.model': strToU8(model), 'Metadata/model_settings.config': strToU8(objects) },
+                ),
+                { b: 2 },
+                places,
+            ),
+        );
+        expect(strFromU8(files['3D/3dmodel.model'])).toContain('0 0 1 40 40.5 0');
+    });
+
+    it('applies the plate settings in the Orca format and reads them back from a profile', () => {
+        const based = { ...CONFIG, different_settings_to_system: ['', '', ''], wall_loops: '2', enable_support: '1' };
+        const next = applyOverrides(
+            based,
+            {},
+            {
+                layer_height: 0.16,
+                sparse_infill_density: 40,
+                enable_support: false,
+                sparse_infill_pattern: 'gyroid',
+            },
+        );
+        expect([
+            next.layer_height,
+            next.sparse_infill_density,
+            next.enable_support,
+            next.sparse_infill_pattern,
+        ]).toEqual(['0.16', '40%', '0', 'gyroid']);
+        expect(
+            String((next.different_settings_to_system as string[])[0])
+                .split(';')
+                .sort(),
+        ).toEqual(['enable_support', 'layer_height', 'sparse_infill_density', 'sparse_infill_pattern']);
+        expect(profileSettings(based)).toMatchObject({
+            layer_height: 0.2,
+            sparse_infill_density: 15,
+            enable_support: true,
+            wall_loops: 2,
+            brim_type: 'auto_brim',
+        });
+        expect(profileSettings({ sparse_infill_pattern: 'unknown' }).sparse_infill_pattern).toBeUndefined();
+    });
+
+    it('only accepts known settings within their range', () => {
+        const ok = sliceSettingsSchema.safeParse({
+            layer_height: 0.2,
+            enable_support: true,
+            support_type: 'tree(auto)',
+        });
+        expect(ok.success).toBe(true);
+        for (const bad of [
+            { layer_height: 2 },
+            { wall_loops: 1.5 },
+            { support_type: 'tree(manual)' },
+            { post_process: '/bin/evil' },
+            { enable_support: 'yes' },
+        ]) {
+            expect(sliceSettingsSchema.safeParse(bad).success).toBe(false);
+        }
+        expect(slicePlateSchema.safeParse({ printerId: 'p', profileId: 'x', name: 'a', objects: [] }).success).toBe(
+            false,
+        );
     });
 
     it('adds the plate picture as a G-code thumbnail', () => {
@@ -275,6 +370,52 @@ describe('slicing jobs', () => {
         svc.removeJob(job.id);
         expect(svc.listJobs('pr2')).toEqual([]);
         fs.rmSync(`${process.env.FAKE_ORCA_LOG}.fail`);
+    });
+
+    it('slices a plate of several placed objects with the chosen settings', async () => {
+        fs.rmSync(path.join(dir, 'log.txt'), { force: true });
+        const twoItems =
+            '<model><build><item objectid="2" printable="1"/><item objectid="4" printable="1"/></build></model>';
+        const names =
+            '<config><object id="2"><metadata key="name" value="part_2.stl"/></object>' +
+            '<object id="4"><metadata key="name" value="part_1.stl"/></object></config>';
+        const bare = path.join(dir, 'bare2.3mf');
+        fs.writeFileSync(
+            bare,
+            project(
+                { layer_height: '0.1' },
+                { '3D/3dmodel.model': strToU8(twoItems), 'Metadata/model_settings.config': strToU8(names) },
+            ),
+        );
+        const previous = process.env.FAKE_ORCA_BARE;
+        process.env.FAKE_ORCA_BARE = bare;
+        try {
+            await svc.createPlateJob([Buffer.from('solid a'), Buffer.from('solid b')], {
+                printerId: 'pr3',
+                profileId: 'p1',
+                name: 'Plateau atelier',
+                settings: { wall_loops: 4 },
+                objects: [
+                    { x: 50, y: 60, name: 'Cube' },
+                    { x: 150, y: 160, name: 'Tour' },
+                ],
+            });
+            await svc.whenIdle();
+        } finally {
+            process.env.FAKE_ORCA_BARE = previous;
+        }
+        expect(svc.listJobs('pr3')[0]).toMatchObject({ state: 'done', modelName: 'Plateau atelier', error: null });
+        expect(fs.readFileSync(path.join(dir, 'log.txt'), 'utf8').trim().split('\n')).toEqual([
+            'export part_2.stl',
+            'slice project.3mf',
+        ]);
+        const seen = unzipSync(fs.readFileSync(path.join(dir, 'seen.3mf')));
+        expect(strFromU8(seen['3D/3dmodel.model'])).toContain(
+            '<item transform="1 0 0 0 1 0 0 0 1 150 160 0" objectid="2"',
+        );
+        expect(strFromU8(seen['Metadata/model_settings.config'])).toContain('value="Cube"');
+        expect(JSON.parse(strFromU8(seen[CONFIG_ENTRY]))).toMatchObject({ wall_loops: '4', post_process: [] });
+        expect(saved.at(-1)).toMatchObject({ printerId: 'pr3', name: 'Plateau atelier.gcode' });
     });
 
     it('refuses to slice when OrcaSlicer is missing', async () => {

@@ -4,6 +4,7 @@
     "pages": [
         "dashboard",
         "files",
+        "slicer",
         "printing",
         "queue",
         "filament",

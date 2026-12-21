@@ -1,4 +1,10 @@
-import { createSliceJobSchema, isModelFilename, SLICE_MAX_BYTES } from '@kobralink/shared';
+import {
+    createSliceJobSchema,
+    isModelFilename,
+    PLATE_MAX_OBJECTS,
+    SLICE_MAX_BYTES,
+    slicePlateSchema,
+} from '@kobralink/shared';
 import {
     BadRequestException,
     Body,
@@ -8,6 +14,7 @@ import {
     HttpCode,
     NotFoundException,
     Param,
+    PayloadTooLargeException,
     Post,
     Query,
     UploadedFiles,
@@ -23,6 +30,14 @@ type MulterFile = { originalname: string; buffer: Buffer; size: number };
 
 const upload = () =>
     UseInterceptors(AnyFilesInterceptor({ defParamCharset: 'utf8', limits: { files: 1, fileSize: SLICE_MAX_BYTES } }));
+
+function parseOptions(raw: string | undefined): unknown {
+    try {
+        return JSON.parse(raw ?? '{}');
+    } catch {
+        throw new BadRequestException('options');
+    }
+}
 
 @Controller('api/v1/slicer')
 export class SlicerController {
@@ -82,16 +97,29 @@ export class SlicerController {
         const file = files?.[0];
         if (!file) throw new BadRequestException(m.api_no_file());
         if (!isModelFilename(file.originalname)) throw new BadRequestException(m.api_slicer_model_only());
-        let raw: unknown;
-        try {
-            raw = JSON.parse(body.options ?? '{}');
-        } catch {
-            throw new BadRequestException(m.api_slicer_model_only());
-        }
-        const parsed = createSliceJobSchema.safeParse(raw);
+        const parsed = createSliceJobSchema.safeParse(parseOptions(body.options));
         if (!parsed.success) throw new BadRequestException(parsed.error.issues.map((i) => i.message).join(', '));
         if (!this.bridges.has(parsed.data.printerId)) throw new NotFoundException();
         return this.slicer.createJob(file.originalname, file.buffer, parsed.data);
+    }
+
+    @Post('plate')
+    @UseInterceptors(
+        AnyFilesInterceptor({
+            limits: { files: PLATE_MAX_OBJECTS, fileSize: SLICE_MAX_BYTES, fieldSize: 1024 * 1024 },
+        }),
+    )
+    createPlate(@UploadedFiles() files: MulterFile[] | undefined, @Body() body: Record<string, string>) {
+        const parts = files ?? [];
+        if (parts.reduce((sum, f) => sum + f.size, 0) > SLICE_MAX_BYTES * 2) throw new PayloadTooLargeException();
+        const parsed = slicePlateSchema.safeParse(parseOptions(body.options));
+        if (!parsed.success) throw new BadRequestException(parsed.error.issues.map((i) => i.message).join(', '));
+        if (parts.length !== parsed.data.objects.length) throw new BadRequestException(m.api_slicer_placement());
+        if (!this.bridges.has(parsed.data.printerId)) throw new NotFoundException();
+        return this.slicer.createPlateJob(
+            parts.map((f) => f.buffer),
+            parsed.data,
+        );
     }
 
     @Delete('jobs/:jobId')

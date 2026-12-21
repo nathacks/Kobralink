@@ -1,7 +1,15 @@
-import type { SliceOverrides } from '@kobralink/shared';
+import {
+    fromOrcaValue,
+    SLICE_SETTINGS,
+    type SliceOverrides,
+    type SliceSettingValues,
+    toOrcaValue,
+} from '@kobralink/shared';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
 export const CONFIG_ENTRY = 'Metadata/project_settings.config';
+const MODEL_ENTRY = '3D/3dmodel.model';
+const OBJECTS_ENTRY = 'Metadata/model_settings.config';
 const MAX_CONFIG_BYTES = 8 * 1024 * 1024;
 const MAX_UNZIPPED_BYTES = 1024 * 1024 * 1024;
 
@@ -43,7 +51,15 @@ export function readPlateImages(data: Uint8Array): Map<number, Uint8Array> {
     return out;
 }
 
-export function writeProjectConfig(data: Uint8Array, config: SliceConfig): Uint8Array {
+export class PlacementError extends Error {}
+
+export interface PlateItem {
+    x: number;
+    y: number;
+    name?: string;
+}
+
+export function writeProjectConfig(data: Uint8Array, config: SliceConfig, places?: PlateItem[]): Uint8Array {
     let total = 0;
     const files = unzipSync(data, {
         filter: (f) => {
@@ -53,7 +69,43 @@ export function writeProjectConfig(data: Uint8Array, config: SliceConfig): Uint8
         },
     });
     files[CONFIG_ENTRY] = strToU8(JSON.stringify(config));
+    if (places) {
+        const placed = placeItems(
+            strFromU8(files[MODEL_ENTRY] ?? new Uint8Array()),
+            strFromU8(files[OBJECTS_ENTRY] ?? new Uint8Array()),
+            places,
+        );
+        files[MODEL_ENTRY] = strToU8(placed.model);
+        files[OBJECTS_ENTRY] = strToU8(placed.objects);
+    }
     return zipSync(files, { level: 0 });
+}
+
+const xmlEscape = (s: string) =>
+    s.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c] ?? c);
+
+export function placeItems(model: string, objects: string, places: PlateItem[]): { model: string; objects: string } {
+    const indexOf = new Map<string, number>();
+    for (const m of objects.matchAll(/<object id="(\d+)"[^>]*>\s*<metadata key="name" value="part_(\d+)\.stl"\/>/g)) {
+        indexOf.set(m[1], Number(m[2]) - 1);
+    }
+    const seen = new Set<number>();
+    const placedModel = model.replace(/<item\b[^>]*?\/?>/g, (item) => {
+        const index = indexOf.get(item.match(/objectid="(\d+)"/)?.[1] ?? '');
+        const place = index === undefined ? undefined : places[index];
+        if (!place || index === undefined) return item;
+        seen.add(index);
+        const transform = `transform="1 0 0 0 1 0 0 0 1 ${place.x} ${place.y} 0"`;
+        return /transform="[^"]*"/.test(item)
+            ? item.replace(/transform="[^"]*"/, transform)
+            : item.replace(/^<item\b/, `<item ${transform}`);
+    });
+    if (seen.size !== places.length) throw new PlacementError(`placed ${seen.size} of ${places.length} objects`);
+    const renamed = objects.replace(/(<metadata key="name" value=")part_(\d+)\.stl(")/g, (all, pre, n, post) => {
+        const name = places[Number(n) - 1]?.name;
+        return name ? `${pre}${xmlEscape(name)}${post}` : all;
+    });
+    return { model: placedModel, objects: renamed };
 }
 
 const str = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : typeof v === 'string' ? v : '');
@@ -62,7 +114,7 @@ export function sanitizeConfig(config: SliceConfig): SliceConfig {
     return { ...config, post_process: [] };
 }
 
-export function applyOverrides(config: SliceConfig, o: SliceOverrides): SliceConfig {
+export function applyOverrides(config: SliceConfig, o: SliceOverrides, settings: SliceSettingValues = {}): SliceConfig {
     const next = sanitizeConfig(config);
     const changed: string[] = [];
     const put = (key: string, value: string) => {
@@ -74,6 +126,10 @@ export function applyOverrides(config: SliceConfig, o: SliceOverrides): SliceCon
     if (o.brim !== undefined) {
         const current = str(config.brim_type);
         put('brim_type', o.brim ? (current && current !== 'no_brim' ? current : 'outer_only') : 'no_brim');
+    }
+    for (const def of SLICE_SETTINGS) {
+        const value = settings[def.key];
+        if (value !== undefined) put(def.key, toOrcaValue(def, value));
     }
     const diff = next.different_settings_to_system;
     if (changed.length && Array.isArray(diff)) {
@@ -96,7 +152,17 @@ export function profileSummary(config: SliceConfig) {
         infill: Number.parseFloat(str(config.sparse_infill_density)) || 0,
         supports: str(config.enable_support) === '1' || str(config.enable_support) === 'true',
         brim: !!str(config.brim_type) && str(config.brim_type) !== 'no_brim',
+        settings: profileSettings(config),
     };
+}
+
+export function profileSettings(config: SliceConfig): SliceSettingValues {
+    const out: SliceSettingValues = {};
+    for (const def of SLICE_SETTINGS) {
+        const value = fromOrcaValue(def, config[def.key]);
+        if (value !== undefined) out[def.key] = value;
+    }
+    return out;
 }
 
 export function pngSize(png: Uint8Array): { width: number; height: number } | null {

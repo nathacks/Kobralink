@@ -1,0 +1,54 @@
+---
+title: Slicer
+description: Posiziona modelli 3D sul piatto, regola l'essenziale ed elaborali con OrcaSlicer senza uscire da Kobralink.
+---
+
+La pagina **Slicer** della barra laterale è un piccolo slicer dentro Kobralink. Usa l'OrcaSlicer del server e un profilo di
+slicing, che vanno quindi preparati prima: vedi lo [slicing sul server](/it/docs/guide/files#slicing).
+
+## Posizionare i modelli sul piatto
+
+Fai clic su **Aggiungi un modello** o trascina uno o più file **STL, 3MF o OBJ** sul piatto. Il piatto è quello reale della
+stampante scelta a destra, in dimensioni reali. I file STEP non possono essere mostrati nel browser: elaborali dalla
+[libreria dei file](/it/docs/guide/files#slicing).
+
+- **Spostare**: trascina un oggetto sul piatto o inserisci la sua posizione X e Y (centro dell'oggetto, in mm).
+- **Ruotare**: 90° attorno a X, Y o Z, oppure un angolo qualsiasi attorno a Z.
+- **Scalare**: una percentuale della dimensione originale.
+- **Appoggia su una faccia**: attiva il pulsante, poi fai clic sulla faccia del modello che deve toccare il piatto.
+- **Duplica** o **rimuovi** un oggetto dall'elenco; **Disponi** distribuisce tutti gli oggetti sul piatto.
+
+Gli oggetti poggiano sempre sul piatto. Un oggetto che esce dal piatto o è più alto del volume di stampa diventa rosso, e lo
+slicing resta bloccato finché non rientra.
+
+## Impostazioni
+
+Scegli un profilo di slicing, poi cambia le impostazioni che servono, raggruppate come in OrcaSlicer:
+
+| Gruppo | Impostazioni |
+| --- | --- |
+| Qualità | Altezza strato, altezza primo strato, posizione della cucitura, stiratura |
+| Resistenza | Numero di pareti, strati superiori e inferiori, densità e motivo di riempimento |
+| Supporti | Attivi o no, normali o ad albero, angolo di sbalzo, solo dal piatto |
+| Adesione | Tipo e larghezza del brim, giri di skirt, strati di raft |
+
+I valori mostrati sono quelli del profilo; quelli modificati sono evidenziati e **Torna al profilo** li annulla. Tutte le
+altre impostazioni vengono dal profilo.
+
+## Slicing e stampa
+
+Dai un nome al file (quello del primo oggetto per impostazione predefinita) e fai clic su **Esegui slicing**. Alla fine la
+scheda mostra durata, filamento e [costo stimato](/it/docs/guide/statistics#costs), con **Anteprima 3D**, **Stampa** e
+**Metti in coda**. Il G-code è anche nella libreria dei file con l'etichetta **Web**. Ogni oggetto mantiene il suo nome nel
+G-code, quindi si può annullare da solo durante la stampa.
+
+Il piatto resta com'è mentre visiti altre pagine; ricaricare la pagina lo svuota. Modificare un oggetto o un'impostazione
+nasconde l'ultimo risultato fino al prossimo slicing.
+
+## Limiti
+
+- Tutti gli oggetti vengono stampati con il primo filamento del profilo. Per più colori, colora il modello in OrcaSlicer ed
+  elabora il progetto 3MF dalla libreria con le sue impostazioni.
+- Niente pittura (supporti, cucitura, colori), modificatori, strumento di taglio o altezza strato variabile: usa OrcaSlicer
+  sul tuo computer per questo.
+- Ogni modifica richiede un nuovo slicing, che dura da uno a pochi secondi.

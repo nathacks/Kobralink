@@ -1,0 +1,54 @@
+---
+title: Laminador
+description: Coloca modelos 3D en la placa, ajusta lo esencial y lamínalos con OrcaSlicer sin salir de Kobralink.
+---
+
+La página **Laminador** de la barra lateral es un pequeño laminador dentro de Kobralink. Usa el OrcaSlicer del servidor y un
+perfil de laminado, que hay que preparar antes: consulta el [laminado en el servidor](/es/docs/guide/files#slicing).
+
+## Colocar modelos en la placa
+
+Pulsa **Añadir un modelo** o suelta uno o varios archivos **STL, 3MF u OBJ** en la placa. La placa es la de la impresora
+elegida a la derecha, a su tamaño real. Los archivos STEP no se pueden mostrar en el navegador: lamínalos desde la
+[biblioteca de archivos](/es/docs/guide/files#slicing).
+
+- **Mover**: arrastra un objeto por la placa o escribe su posición X e Y (centro del objeto, en mm).
+- **Girar**: 90° alrededor de X, Y o Z, o cualquier ángulo alrededor de Z.
+- **Escalar**: un porcentaje del tamaño original.
+- **Apoyar en una cara**: activa el botón y haz clic en la cara del modelo que debe tocar la placa.
+- **Duplicar** o **quitar** un objeto desde la lista; **Organizar** reparte todos los objetos por la placa.
+
+Los objetos siempre se apoyan en la placa. Un objeto que se sale de la placa o es más alto que el volumen de impresión se
+vuelve rojo y el laminado queda bloqueado hasta que quepa.
+
+## Ajustes
+
+Elige un perfil de laminado y cambia los ajustes que necesites, agrupados como en OrcaSlicer:
+
+| Grupo | Ajustes |
+| --- | --- |
+| Calidad | Altura de capa, altura de la primera capa, posición de la costura, alisado |
+| Resistencia | Número de paredes, capas superiores e inferiores, densidad y patrón de relleno |
+| Soportes | Activados o no, normales o en árbol, ángulo de voladizo, solo desde la placa |
+| Adherencia | Tipo y ancho del borde, vueltas de falda, capas de balsa |
+
+Los valores mostrados son los del perfil; los que cambias se resaltan y **Volver al perfil** los deshace. Todos los demás
+ajustes vienen del perfil.
+
+## Laminar e imprimir
+
+Pon un nombre al archivo (el del primer objeto por defecto) y pulsa **Laminar**. Al terminar, la tarjeta muestra la
+duración, el filamento y el [coste estimado](/es/docs/guide/statistics#costs), con **Vista 3D**, **Imprimir** y **Añadir a
+la cola**. El G-code también está en la biblioteca de archivos con la etiqueta **Web**. Cada objeto conserva su nombre en el
+G-code, así que se puede cancelar solo durante la impresión.
+
+La placa se mantiene mientras visitas otras páginas; recargar la página la vacía. Cambiar un objeto o un ajuste oculta el
+último resultado hasta el siguiente laminado.
+
+## Límites
+
+- Todos los objetos se imprimen con el primer filamento del perfil. Para varios colores, pinta el modelo en OrcaSlicer y
+  lamina el proyecto 3MF desde la biblioteca con sus propios ajustes.
+- Sin pintura (soportes, costura, colores), modificadores, herramienta de corte ni altura de capa variable: usa OrcaSlicer en
+  tu ordenador para eso.
+- Cada cambio necesita un nuevo laminado, que tarda de uno a unos pocos segundos.

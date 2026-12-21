@@ -1,0 +1,54 @@
+---
+title: Fatiador
+description: Coloque modelos 3D na mesa, ajuste o essencial e fatie com o OrcaSlicer sem sair do Kobralink.
+---
+
+A página **Fatiador** da barra lateral é um pequeno fatiador dentro do Kobralink. Ela usa o OrcaSlicer do servidor e um
+perfil de fatiamento, que precisam ser preparados antes: veja o [fatiamento no servidor](/pt-br/docs/guide/files#slicing).
+
+## Colocar modelos na mesa
+
+Clique em **Adicionar modelo** ou solte um ou mais arquivos **STL, 3MF ou OBJ** na mesa. A mesa é a da impressora escolhida
+à direita, no tamanho real. Arquivos STEP não podem ser exibidos no navegador: fatie-os pela
+[biblioteca de arquivos](/pt-br/docs/guide/files#slicing).
+
+- **Mover**: arraste um objeto na mesa ou digite a posição X e Y (centro do objeto, em mm).
+- **Girar**: 90° em torno de X, Y ou Z, ou qualquer ângulo em torno de Z.
+- **Escalar**: uma porcentagem do tamanho original.
+- **Apoiar numa face**: ative o botão e clique na face do modelo que deve tocar a mesa.
+- **Duplicar** ou **remover** um objeto pela lista; **Organizar** distribui todos os objetos na mesa.
+
+Os objetos sempre ficam apoiados na mesa. Um objeto que passa da mesa ou é mais alto que o volume de impressão fica vermelho, e
+o fatiamento fica bloqueado até ele caber.
+
+## Configurações
+
+Escolha um perfil de fatiamento e mude as configurações necessárias, agrupadas como no OrcaSlicer:
+
+| Grupo | Configurações |
+| --- | --- |
+| Qualidade | Altura da camada, altura da primeira camada, posição da costura, passar a ferro |
+| Resistência | Número de paredes, camadas superiores e inferiores, densidade e padrão de preenchimento |
+| Suportes | Ligados ou não, normais ou em árvore, ângulo de saliência, só a partir da mesa |
+| Aderência | Tipo e largura da borda, voltas de saia, camadas de raft |
+
+Os valores mostrados são os do perfil; os alterados ficam destacados e **Voltar ao perfil** os desfaz. Todas as outras
+configurações vêm do perfil.
+
+## Fatiar e imprimir
+
+Dê um nome ao arquivo (o do primeiro objeto por padrão) e clique em **Fatiar**. No fim, o cartão mostra a duração, o filamento
+e o [custo estimado](/pt-br/docs/guide/statistics#costs), com **Prévia 3D**, **Imprimir** e **Pôr na fila**. O G-code também
+fica na biblioteca de arquivos com o selo **Web**. Cada objeto mantém o nome no G-code, então pode ser cancelado sozinho
+durante a impressão.
+
+A mesa fica como está enquanto você visita outras páginas; recarregar a página a esvazia. Mudar um objeto ou uma
+configuração esconde o último resultado até o próximo fatiamento.
+
+## Limites
+
+- Todos os objetos são impressos com o primeiro filamento do perfil. Para várias cores, pinte o modelo no OrcaSlicer e fatie o
+  projeto 3MF pela biblioteca com as próprias configurações.
+- Sem pintura (suportes, costura, cores), modificadores, ferramenta de corte nem altura de camada variável: use o OrcaSlicer
+  no seu computador para isso.
+- Cada mudança exige um novo fatiamento, que leva de um a alguns segundos.
