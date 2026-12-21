@@ -63,7 +63,7 @@ export function ShareDialog({ printerId }: { printerId: string }) {
                         <SelectTrigger id="share-duration" className="h-9 w-28 rounded-full px-4">
                             <SelectValue>{durationLabel(hours)}</SelectValue>
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.share_duration()}>
                             {SHARE_DURATIONS.map((h) => (
                                 <SelectItem key={h} value={String(h)}>
                                     {durationLabel(h)}

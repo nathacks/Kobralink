@@ -194,7 +194,7 @@ export function RuleForm({ rule, onSaved }: { rule?: AutomationRuleDto; onSaved:
                                     <SelectTrigger className="w-full rounded-full" aria-label={m.automations_trigger()}>
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.automations_trigger()}>
                                         {AUTOMATION_TRIGGERS.map((t) => (
                                             <SelectItem key={t} value={t}>
                                                 {TRIGGER_LABEL[t]()}
@@ -243,7 +243,7 @@ export function RuleForm({ rule, onSaved }: { rule?: AutomationRuleDto; onSaved:
                                     <SelectTrigger className="w-full rounded-full" aria-label={m.automations_target()}>
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.automations_target()}>
                                         <SelectItem value={ANY}>{m.automations_target_any()}</SelectItem>
                                         <SelectItem value={TAGS}>{m.automations_target_tags()}</SelectItem>
                                         {printers.map((p) => (
@@ -302,7 +302,7 @@ export function RuleForm({ rule, onSaved }: { rule?: AutomationRuleDto; onSaved:
                                         >
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent title={m.automations_actions()}>
                                             {AUTOMATION_ACTION_TYPES.map((t) => (
                                                 <SelectItem key={t} value={t}>
                                                     {ACTION_LABEL[t]()}
@@ -390,7 +390,7 @@ function ActionParams({
                     <SelectTrigger className="h-8 w-44 rounded-full" aria-label={m.automations_action_macro()}>
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.automations_action_macro()}>
                         {macros.map((x) => (
                             <SelectItem key={x.id} value={x.id}>
                                 {x.name}
@@ -429,7 +429,7 @@ function ActionParams({
                         <SelectTrigger className="h-8 w-32 rounded-full" aria-label={m.automations_action_feed()}>
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.automations_action_feed()}>
                             <SelectItem value="in">{m.slot_load()}</SelectItem>
                             <SelectItem value="out">{m.slot_unload()}</SelectItem>
                         </SelectContent>
@@ -442,7 +442,7 @@ function ActionParams({
                     <SelectTrigger className="h-8 w-32 rounded-full" aria-label={m.automations_action_power()}>
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.automations_action_power()}>
                         <SelectItem value="on">{m.automations_power_on()}</SelectItem>
                         <SelectItem value="off">{m.automations_power_off()}</SelectItem>
                     </SelectContent>

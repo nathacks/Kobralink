@@ -41,7 +41,7 @@ export function CancelReason({ onChange }: { onChange: (reason: FailureReason | 
                     <SelectTrigger className="w-full rounded-full" aria-label={m.print_cancel_reason()}>
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.print_cancel_reason()}>
                         <SelectItem value={NONE}>{m.print_cancel_reason_none()}</SelectItem>
                         {FAILURE_REASONS.map((r) => (
                             <SelectItem key={r} value={r}>

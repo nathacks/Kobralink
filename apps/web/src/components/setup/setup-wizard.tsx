@@ -164,7 +164,7 @@ function PrefsStep({ onNext }: StepProps) {
                         <SelectTrigger id="setup-locale" className="w-full rounded-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.appearance_language()}>
                             {locales.map((l) => (
                                 <SelectItem key={l} value={l}>
                                     {LOCALE_LABEL[l]()}

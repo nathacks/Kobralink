@@ -30,6 +30,11 @@ describe('calendar planning', () => {
             ['queue-q2', 3, 3.25],
         ]);
         expect(events[1].summary).toBe('Kobra queued b.gcode');
+        expect(events.map((e) => [e.kind, e.filename])).toEqual([
+            ['printing', 'a.gcode'],
+            ['queued', 'b.gcode'],
+            ['queued', 'c.gcode'],
+        ]);
     });
 
     it('keeps scheduled prints at their time and moves queued files past them', () => {
@@ -55,7 +60,11 @@ describe('calendar planning', () => {
 describe('calendar rendering', () => {
     it('writes a valid VCALENDAR with escaped, folded lines', () => {
         const summary = `Kobra, atelier; ${'é'.repeat(60)}`;
-        const ics = renderCalendar('Kobralink', [{ uid: 'q1', start: NOW, end: NOW + H, summary }], NOW);
+        const ics = renderCalendar(
+            'Kobralink',
+            [{ uid: 'q1', start: NOW, end: NOW + H, summary, kind: 'queued', filename: 'a.gcode' }],
+            NOW,
+        );
         expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
         expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
         expect(ics).toContain('DTSTART:20261219T120000Z\r\nDTEND:20261219T130000Z');

@@ -106,7 +106,7 @@ function Control({
                 <SelectTrigger aria-label={label} className="w-40 max-w-full rounded-full">
                     <SelectValue placeholder="—" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent title={label}>
                     {def.options.map((o) => (
                         <SelectItem key={o} value={o}>
                             {optionLabel(o)}

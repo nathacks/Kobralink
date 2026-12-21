@@ -253,7 +253,7 @@ function SpoolForm({ spool, onSaved }: { spool?: LocalSpoolDto; onSaved: () => v
                                 <SelectTrigger id="spool-material" className="rounded-full">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent title={m.slot_material()}>
                                     {AMS_MATERIALS.map((mat) => (
                                         <SelectItem key={mat} value={mat}>
                                             {mat}

@@ -36,7 +36,7 @@ export function AppearanceCard() {
                     <SelectTrigger className="w-44 rounded-full" aria-label={m.appearance_language()}>
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.appearance_language()}>
                         {locales.map((l) => (
                             <SelectItem key={l} value={l}>
                                 {LOCALE_LABEL[l]()}

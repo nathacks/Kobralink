@@ -109,3 +109,11 @@ O início automático é então adiado para que o fim estimado do próximo arqui
 de 6 h cuja mesa é limpa às 22:00, com presença a partir das 08:00, começa às 02:00 e termina às 08:00. Isso se combina com
 **Iniciar só fora de ponta**: o início precisa ser fora de ponta e o fim nas horas de presença. A estimativa é a do
 fatiador, sem as cópias extras. Iniciar manualmente continua possível a qualquer momento. Sem faixas, nada é adiado.
+
+## Linha do tempo [#timeline]
+
+A aba **Linha do tempo** mostra o planejamento de todas as impressoras num mesmo eixo de tempo: a impressão em andamento
+(verde), as agendadas (laranja) e os arquivos na fila (cinza), com uma linha vermelha para agora. Passe o mouse numa barra
+para ver início, fim e duração. Cada arquivo da fila vai para a impressora escolhida, ou a primeira compatível, logo depois
+da impressão atual e em volta das agendadas; os horários vêm das estimativas dos arquivos, então é uma previsão. Horários
+fora de pico e de presença não são considerados. O mesmo planejamento alimenta o [feed iCal](/pt-br/docs/integrations/calendar).

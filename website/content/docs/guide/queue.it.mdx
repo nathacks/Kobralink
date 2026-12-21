@@ -110,3 +110,11 @@ stampa di 6 h il cui piatto viene liberato alle 22:00, con presenza dalle 08:00,
 combina con **Avvia solo nelle ore fuori punta**: la partenza deve essere fuori punta e la fine nelle ore di presenza. La
 stima è quella dello slicer, senza le copie aggiuntive. L'avvio manuale resta sempre possibile. Senza fasce non viene
 posticipato nulla.
+
+## Cronologia [#timeline]
+
+La scheda **Cronologia** mostra la pianificazione di tutte le stampanti su un unico asse temporale: la stampa in corso
+(verde), quelle programmate (arancione) e i file in coda (grigio), con una linea rossa per adesso. Passa sopra una barra per
+vederne inizio, fine e durata. Ogni file in coda va sulla stampante scelta, o sulla prima compatibile, subito dopo la stampa
+in corso e attorno a quelle programmate; gli orari vengono dalle stime dei file, quindi è una previsione. Fasce orarie
+ridotte e ore di presenza non sono considerate. La stessa pianificazione alimenta il [feed iCal](/it/docs/integrations/calendar).

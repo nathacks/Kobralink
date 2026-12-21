@@ -471,7 +471,7 @@ export function PrintReadyForm({
                                             <SelectTrigger className="h-10 w-0 min-w-0 flex-1 rounded-full border-0 bg-background pl-2 dark:bg-background">
                                                 <SelectValue placeholder={m.print_ready_no_match()} />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent title={m.print_ready_channels()}>
                                                 {options.map((s) => (
                                                     <SelectItem key={s.globalIndex} value={String(s.globalIndex)}>
                                                         <SpoolArt color={rgbCss(s.color)} className="size-6" />
@@ -646,7 +646,7 @@ export function PrintReadyForm({
                                     <SelectTrigger className="w-44 rounded-full" aria-label={m.queue_target_label()}>
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.queue_target_label()}>
                                         <SelectItem value="this">{m.queue_target_this()}</SelectItem>
                                         <SelectItem value="any">{m.queue_target_any()}</SelectItem>
                                         {(settings?.profile.tags ?? []).map((tag) => (

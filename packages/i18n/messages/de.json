@@ -88,6 +88,7 @@
     "logs_resume_pending": "Fortsetzen (+{count})",
     "logs_clear": "Ansicht leeren",
     "logs_empty": "Keine Zeilen.",
+    "logs_source": "Quelle",
     "logs_source_all": "Alle Quellen",
     "logs_source_system": "System",
     "toast_command_refused": "Befehl {command} vom Drucker abgelehnt (Code {code}): {msg}",
@@ -1759,5 +1760,12 @@
     "plate_result_cost": "Kosten",
     "plate_preview": "3D-Vorschau",
     "plate_enqueue": "Einreihen",
-    "plate_result_hint": "Der G-Code liegt auch in der Dateibibliothek."
+    "plate_result_hint": "Der G-Code liegt auch in der Dateibibliothek.",
+    "queue_tab_timeline": "Zeitplan",
+    "timeline_printing": "Druckt",
+    "timeline_scheduled": "Geplant",
+    "timeline_queued": "In der Warteschlange",
+    "timeline_empty": "Nichts geplant: kein Druck läuft, ist geplant oder in der Warteschlange.",
+    "timeline_now": "Jetzt",
+    "timeline_hint": "Schätzung aus den Dateidauern: Jede Datei der Warteschlange kommt auf ihren gewählten oder den ersten kompatiblen Drucker, nach dem laufenden Druck und um geplante Drucke herum."
 }

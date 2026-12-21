@@ -222,7 +222,7 @@ function TargetCard({ printerId, profileId }: { printerId: string | null; profil
                         <SelectTrigger aria-label={m.plate_printer()} className="w-full rounded-full">
                             <SelectValue placeholder={m.plate_no_printer()} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.plate_printer()}>
                             {printers.map((p) => (
                                 <SelectItem key={p.id} value={p.id}>
                                     {p.name}
@@ -237,7 +237,7 @@ function TargetCard({ printerId, profileId }: { printerId: string | null; profil
                         <SelectTrigger aria-label={m.slice_profile()} className="w-full rounded-full">
                             <SelectValue placeholder={m.slice_profile()} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.slice_profile()}>
                             {list.map((p) => (
                                 <SelectItem key={p.id} value={p.id}>
                                     {p.name}

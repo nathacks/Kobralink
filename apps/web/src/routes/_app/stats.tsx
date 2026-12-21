@@ -43,7 +43,7 @@ function StatsPage() {
                         <SelectTrigger className="w-48 rounded-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.plate_printer()}>
                             <SelectItem value="all">{m.stats_all_printers()}</SelectItem>
                             {printers.map((p) => (
                                 <SelectItem key={p.id} value={p.id}>

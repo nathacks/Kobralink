@@ -109,3 +109,12 @@ Una impresión de 6 h cuya cama se vacía a las 22:00, con presencia desde las 0
 08:00. Se combina con **Iniciar solo en horas valle**: el inicio debe estar en horas valle y el fin en horas de presencia.
 La estimación es la del laminador, sin las copias adicionales. El inicio manual sigue siendo posible en cualquier momento.
 Sin franjas, no se retrasa nada.
+
+## Cronología [#timeline]
+
+La pestaña **Cronología** muestra la planificación de todas las impresoras en un mismo eje de tiempo: la impresión en curso
+(verde), las programadas (naranja) y los archivos en cola (gris), con una línea roja para ahora. Pasa el ratón por una barra
+para ver su inicio, fin y duración. Cada archivo de la cola va a su impresora elegida, o a la primera compatible, justo
+después de la impresión en curso y alrededor de las programadas; las horas vienen de las estimaciones de los archivos, así
+que es una previsión. Las horas valle y las horas de presencia no se tienen en cuenta. La misma planificación alimenta el
+[feed iCal](/es/docs/integrations/calendar).

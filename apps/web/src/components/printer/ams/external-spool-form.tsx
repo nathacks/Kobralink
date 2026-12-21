@@ -82,7 +82,7 @@ export function ExternalSpoolForm({
                                     placeholder={spools.isError ? m.slot_spool_unreachable() : m.slot_spool_none()}
                                 />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent title={m.slot_spool()}>
                                 <SelectItem value="0">{m.slot_spool_none()}</SelectItem>
                                 {(spools.data ?? [])
                                     .filter((sp) => !sp.archived)
@@ -110,7 +110,7 @@ export function ExternalSpoolForm({
                             <SelectTrigger id="external-local-spool" className="rounded-full">
                                 <SelectValue placeholder={m.slot_spool_none()} />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent title={m.slot_local_spool()}>
                                 <SelectItem value="__none">{m.slot_spool_none()}</SelectItem>
                                 {(localSpools.data ?? []).map((sp) => (
                                     <SelectItem key={sp.id} value={sp.id}>

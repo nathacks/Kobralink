@@ -337,7 +337,7 @@ export function PrinterSettingsForm({
                                     <SelectTrigger className="w-32">
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.settings_default_slot()}>
                                         <SelectItem value="auto">auto</SelectItem>
                                         {SLOT_CHOICES.map((i) => (
                                             <SelectItem key={`slot-${i}`} value={String(i)}>
@@ -600,7 +600,7 @@ export function PrinterSettingsForm({
                                     <SelectTrigger className="w-full rounded-full" aria-label={m.plug_type()}>
                                         <SelectValue />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.plug_type()}>
                                         {PLUG_TYPES.map((t) => (
                                             <SelectItem key={t} value={t}>
                                                 {PLUG_TYPE_LABELS[t]()}

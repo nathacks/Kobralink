@@ -20,7 +20,7 @@ export function PrinterSelect({
             <SelectTrigger className="w-56 rounded-full" aria-label={m.stats_all_printers()}>
                 <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent title={m.plate_printer()}>
                 {allowAll && <SelectItem value={ALL_PRINTERS}>{m.stats_all_printers()}</SelectItem>}
                 {printers.map((p) => (
                     <SelectItem key={p.id} value={p.id}>

@@ -154,7 +154,7 @@ function SlotFormInner({
                                         <SelectTrigger className="rounded-full">
                                             <SelectValue placeholder={m.slot_choose()} />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent title={m.slot_material()}>
                                             {AMS_MATERIALS.map((m) => (
                                                 <SelectItem key={m} value={m}>
                                                     {m}
@@ -233,7 +233,7 @@ function SlotFormInner({
                                             <SelectTrigger id="slot-profile" className="rounded-full">
                                                 <SelectValue placeholder={m.slot_generic()} />
                                             </SelectTrigger>
-                                            <SelectContent>
+                                            <SelectContent title={m.slot_profile()}>
                                                 <SelectItem value="__none">
                                                     {auto
                                                         ? m.slot_auto_rfid({ vendor: auto.vendor, name: auto.name })
@@ -271,7 +271,7 @@ function SlotFormInner({
                                             }
                                         />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.slot_spool()}>
                                         <SelectItem value="0">{m.slot_spool_none()}</SelectItem>
                                         {(spools.data ?? [])
                                             .filter((sp) => !sp.archived)
@@ -304,7 +304,7 @@ function SlotFormInner({
                                     <SelectTrigger id="slot-local-spool" className="rounded-full">
                                         <SelectValue placeholder={m.slot_spool_none()} />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent title={m.slot_local_spool()}>
                                         <SelectItem value="__none">{m.slot_spool_none()}</SelectItem>
                                         {(localSpools.data ?? []).map((sp) => (
                                             <SelectItem key={sp.id} value={sp.id}>

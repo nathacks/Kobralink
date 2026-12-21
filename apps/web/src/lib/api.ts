@@ -54,6 +54,7 @@ import type {
     QueueCheckInput,
     QueueItemDto,
     QueueStatusDto,
+    QueueTimelineDto,
     ScheduleDryInput,
     ScheduledDryDto,
     ScheduledPrintDto,
@@ -275,6 +276,7 @@ export const api = {
 
     queue: {
         all: () => request<QueueItemDto[]>('/api/v1/queue'),
+        timeline: () => request<QueueTimelineDto>('/api/v1/queue/timeline'),
         list: (printerId: string) => request<QueueItemDto[]>(`/api/v1/printers/${printerId}/queue`),
         status: (printerId: string) => request<QueueStatusDto>(`/api/v1/printers/${printerId}/queue/status`),
         cancelAutoStart: (printerId: string) =>

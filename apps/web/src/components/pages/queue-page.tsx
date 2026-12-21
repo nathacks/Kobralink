@@ -6,6 +6,7 @@ import { ScheduledRow } from '@/components/printer/queue-card';
 import { AutoStartCountdown } from '@/components/queue/auto-start-countdown';
 import { BedClearBanner } from '@/components/queue/bed-clear-banner';
 import { moveInOrder, QueueItemRow } from '@/components/queue/queue-item-row';
+import { QueueTimeline } from '@/components/queue/queue-timeline';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { usePrinterList, usePrinters } from '@/hooks/use-printers';
@@ -17,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { alertConfirmationDialogStore } from '@/stores/alert-confirmation-dialog';
 import { PageHeader } from './page-header';
 
-type Tab = 'queued' | 'removal' | 'scheduled';
+type Tab = 'queued' | 'removal' | 'scheduled' | 'timeline';
 
 export function QueuePage() {
     const qc = useQueryClient();
@@ -55,10 +56,11 @@ export function QueuePage() {
         onSuccess: (_r, v) => qc.invalidateQueries({ queryKey: ['printers', v.printerId, 'schedule'] }),
     });
     const removal = printers.filter((p) => removalIds.includes(p.id));
-    const tabs: { value: Tab; label: string; count: number }[] = [
+    const tabs: { value: Tab; label: string; count?: number }[] = [
         { value: 'queued', label: m.queue_tab_queued(), count: items.length },
         { value: 'removal', label: m.queue_tab_removal(), count: removal.length },
         { value: 'scheduled', label: m.queue_tab_scheduled(), count: scheduled.length },
+        { value: 'timeline', label: m.queue_tab_timeline() },
     ];
     const total = items.reduce((a, i) => a + i.estPrintTimeSec, 0);
 
@@ -99,7 +101,7 @@ export function QueuePage() {
                                 : 'text-muted-foreground hover:text-foreground',
                         )}
                     >
-                        {t.label} <span className="tabular-nums opacity-70">{t.count}</span>
+                        {t.label} {t.count !== undefined && <span className="tabular-nums opacity-70">{t.count}</span>}
                     </button>
                 ))}
             </div>
@@ -167,6 +169,7 @@ export function QueuePage() {
                                 ))}
                             </ul>
                         ))}
+                    {tab === 'timeline' && <QueueTimeline />}
                 </CardContent>
             </Card>
         </div>

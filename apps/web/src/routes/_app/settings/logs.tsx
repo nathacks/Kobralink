@@ -113,7 +113,7 @@ function LogsPage() {
                     <SelectTrigger className="w-52 rounded-full">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.logs_source()}>
                         <SelectItem value="all">{m.logs_source_all()}</SelectItem>
                         <SelectItem value="system">{m.logs_source_system()}</SelectItem>
                         {printers.length > 0 && <SelectSeparator />}

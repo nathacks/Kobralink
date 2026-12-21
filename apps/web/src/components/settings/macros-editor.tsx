@@ -318,7 +318,7 @@ function MacroForm({ macro, onSaved }: { macro?: MacroDto; onSaved: () => void }
                                         <SelectTrigger className="w-44 rounded-full">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent title={m.macros_actions()}>
                                             {ACTION_TYPES.map((t) => (
                                                 <SelectItem key={t} value={t}>
                                                     {ACTION_LABEL[t]()}
@@ -462,7 +462,7 @@ function ActionParams({ action, onChange }: { action: MacroAction; onChange: (a:
                     <SelectTrigger className="h-8 w-36 rounded-full">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.macro_action_speed()}>
                         <SelectItem value="1">{m.controls_speed_quiet()}</SelectItem>
                         <SelectItem value="2">{m.controls_speed_standard()}</SelectItem>
                         <SelectItem value="3">{m.controls_speed_fast()}</SelectItem>
@@ -478,7 +478,7 @@ function ActionParams({ action, onChange }: { action: MacroAction; onChange: (a:
                     <SelectTrigger className="h-8 w-24 rounded-full">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.macro_action_home()}>
                         <SelectItem value="all">XYZ</SelectItem>
                         <SelectItem value="xy">XY</SelectItem>
                         <SelectItem value="z">Z</SelectItem>
@@ -495,7 +495,7 @@ function ActionParams({ action, onChange }: { action: MacroAction; onChange: (a:
                         <SelectTrigger className="h-8 w-20 rounded-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.macro_action_move()}>
                             <SelectItem value="x">X</SelectItem>
                             <SelectItem value="y">Y</SelectItem>
                             <SelectItem value="z">Z</SelectItem>
@@ -527,7 +527,7 @@ function ActionParams({ action, onChange }: { action: MacroAction; onChange: (a:
                         <SelectTrigger className="h-8 w-32 rounded-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.macro_action_feed()}>
                             <SelectItem value="in">{m.slot_load()}</SelectItem>
                             <SelectItem value="out">{m.slot_unload()}</SelectItem>
                         </SelectContent>

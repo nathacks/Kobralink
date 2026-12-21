@@ -38,7 +38,7 @@ export function ReasonAndNote({
                         <SelectTrigger id="failure-reason" className="rounded-full">
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent title={m.history_failure_reason()}>
                             <SelectItem value={NONE}>{failureReasonLabel('')}</SelectItem>
                             {FAILURE_REASONS.map((r) => (
                                 <SelectItem key={r} value={r}>

@@ -88,6 +88,7 @@
     "logs_resume_pending": "恢复 (+{count})",
     "logs_clear": "清空视图",
     "logs_empty": "没有日志。",
+    "logs_source": "来源",
     "logs_source_all": "所有来源",
     "logs_source_system": "系统",
     "toast_command_refused": "命令 {command} 被打印机拒绝（代码 {code}）：{msg}",
@@ -1759,5 +1760,12 @@
     "plate_result_cost": "成本",
     "plate_preview": "3D 预览",
     "plate_enqueue": "加入队列",
-    "plate_result_hint": "G-code 也已加入文件库。"
+    "plate_result_hint": "G-code 也已加入文件库。",
+    "queue_tab_timeline": "时间线",
+    "timeline_printing": "打印中",
+    "timeline_scheduled": "已定时",
+    "timeline_queued": "队列中",
+    "timeline_empty": "暂无计划：没有正在打印、定时或排队的任务。",
+    "timeline_now": "现在",
+    "timeline_hint": "根据文件时长估算：每个排队文件放在所选打印机（或第一台兼容的打印机）上，排在当前打印之后，并避开定时打印。"
 }

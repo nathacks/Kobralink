@@ -62,7 +62,7 @@ export function GeneralCard({ settings }: { settings: AppSettings }) {
                             <SelectTrigger className="w-40 rounded-full">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent title={m.settings_server_locale()}>
                                 {APP_LOCALES.map((l) => (
                                     <SelectItem key={l} value={l}>
                                         {LOCALE_LABEL[l]()}

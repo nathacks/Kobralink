@@ -88,6 +88,7 @@
     "logs_resume_pending": "Resume (+{count})",
     "logs_clear": "Clear view",
     "logs_empty": "No lines.",
+    "logs_source": "Source",
     "logs_source_all": "All sources",
     "logs_source_system": "System",
     "toast_command_refused": "Command {command} refused by the printer (code {code}): {msg}",
@@ -1759,5 +1760,12 @@
     "plate_result_cost": "Cost",
     "plate_preview": "3D preview",
     "plate_enqueue": "Add to queue",
-    "plate_result_hint": "The G-code is also in the file library."
+    "plate_result_hint": "The G-code is also in the file library.",
+    "queue_tab_timeline": "Timeline",
+    "timeline_printing": "Printing",
+    "timeline_scheduled": "Scheduled",
+    "timeline_queued": "Queued",
+    "timeline_empty": "Nothing planned: no print running, scheduled or queued.",
+    "timeline_now": "Now",
+    "timeline_hint": "Estimate from the file durations: each queued file goes on its chosen printer, or the first compatible one, after the current print and around scheduled prints."
 }

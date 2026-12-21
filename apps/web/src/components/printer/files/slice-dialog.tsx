@@ -86,7 +86,7 @@ export function SliceDialog({ printerId, files }: { printerId: string; files: Fi
                     <SelectTrigger aria-label={m.slice_profile()} className="w-56 max-w-full rounded-full">
                         <SelectValue placeholder={m.slice_profile()} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.slice_profile()}>
                         {allProjects && <SelectItem value={PROJECT}>{m.slice_project_settings()}</SelectItem>}
                         {list.map((p) => (
                             <SelectItem key={p.id} value={p.id}>

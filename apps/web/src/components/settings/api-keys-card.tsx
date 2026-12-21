@@ -296,7 +296,7 @@ export function ApiKeysCard() {
                                 <SelectTrigger id="api-key-printer" className="h-9 w-full rounded-full px-4">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent title={m.api_keys_scope()}>
                                     <SelectItem value={ALL}>{m.api_keys_scope_all()}</SelectItem>
                                     {printers.map((p) => (
                                         <SelectItem key={p.id} value={p.id}>
@@ -341,7 +341,7 @@ export function ApiKeysCard() {
                                 <SelectTrigger aria-label={m.api_keys_use_mcp()} className="h-9 w-40 rounded-full px-4">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent title={m.api_keys_use_mcp()}>
                                     <SelectItem value="none">{m.api_keys_use_none()}</SelectItem>
                                     <SelectItem value="read">{m.mcp_access_read()}</SelectItem>
                                     <SelectItem value="control">{m.mcp_access_control()}</SelectItem>

@@ -126,6 +126,12 @@ export const queueQuery = (id: string) =>
 
 export const allQueueQuery = queryOptions({ queryKey: ['queue'], queryFn: api.queue.all, refetchInterval: 15_000 });
 
+export const queueTimelineQuery = queryOptions({
+    queryKey: ['queue', 'timeline'],
+    queryFn: api.queue.timeline,
+    refetchInterval: 30_000,
+});
+
 export const allHistoryQuery = (printerId?: string) =>
     queryOptions({ queryKey: ['history', printerId ?? ''], queryFn: () => api.files.historyAll(printerId) });
 

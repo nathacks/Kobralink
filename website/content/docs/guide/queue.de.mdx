@@ -111,3 +111,12 @@ fällt. Ein 6-Stunden-Druck, dessen Druckbett um 22:00 geräumt wird, startet be
 um 08:00. Das lässt sich mit **Nur in der Nebenzeit starten** kombinieren: Der Start muss dann in der Nebenzeit liegen und
 das Ende in der Anwesenheit. Die Schätzung stammt vom Slicer, ohne zusätzliche Kopien. Manuell starten bleibt jederzeit
 möglich. Ohne Fenster wird nichts verschoben.
+
+## Zeitplan [#timeline]
+
+Der Reiter **Zeitplan** zeigt die Planung aller Drucker auf einer gemeinsamen Zeitachse: den laufenden Druck (grün),
+geplante Drucke (orange) und Dateien in der Warteschlange (grau), mit einer roten Linie für jetzt. Fahr über einen Balken,
+um Beginn, Ende und Dauer zu sehen. Jede Datei der Warteschlange kommt auf ihren gewählten oder den ersten kompatiblen
+Drucker, direkt nach dem laufenden Druck und um geplante Drucke herum; die Zeiten stammen aus den Dateischätzungen, es ist
+also eine Prognose. Nebenzeiten und Anwesenheitszeiten werden nicht berücksichtigt. Dieselbe Planung speist den
+[iCal-Feed](/de/docs/integrations/calendar).

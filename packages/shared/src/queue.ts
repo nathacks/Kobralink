@@ -179,3 +179,16 @@ export function stockReasons(used: StockFilament[], stock: StockFilament[] | nul
     }
     return [...reasons];
 }
+
+export interface QueueTimelineItem {
+    id: string;
+    kind: 'printing' | 'scheduled' | 'queued';
+    filename: string;
+    start: number;
+    end: number;
+}
+
+export interface QueueTimelineDto {
+    now: number;
+    printers: { id: string; name: string; items: QueueTimelineItem[] }[];
+}

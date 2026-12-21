@@ -37,7 +37,7 @@ function EntitySelect({
                 <SelectTrigger className="w-full rounded-full" aria-label={label}>
                     <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent title={label}>
                     <SelectItem value={NONE}>{none}</SelectItem>
                     {all.map((o) => (
                         <SelectItem key={o.entityId} value={o.entityId}>

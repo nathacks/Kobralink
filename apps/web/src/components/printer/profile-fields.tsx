@@ -93,7 +93,7 @@ export function ProfileFields({
                     <SelectTrigger id="profile-nozzle" className="w-full rounded-full">
                         <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent title={m.profile_nozzle()}>
                         <SelectItem value={NO_NOZZLE}>{m.profile_nozzle_unknown()}</SelectItem>
                         {nozzleChoices(modeId, value.nozzleMm).map((n) => (
                             <SelectItem key={n} value={String(n)}>

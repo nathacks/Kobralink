@@ -70,7 +70,7 @@ export function UsersCard() {
                             <SelectTrigger className="w-40 rounded-full">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent title={m.users_role()}>
                                 {USER_ROLES.map((r) => (
                                     <SelectItem key={r} value={r}>
                                         {ROLE_LABEL[r]()}
@@ -176,7 +176,7 @@ function UserForm({ onSaved }: { onSaved: () => void }) {
                                 <SelectTrigger className="rounded-full">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent title={m.users_role()}>
                                     {USER_ROLES.map((r) => (
                                         <SelectItem key={r} value={r}>
                                             {ROLE_LABEL[r]()}

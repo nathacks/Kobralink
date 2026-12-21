@@ -88,6 +88,7 @@
     "logs_resume_pending": "Riprendi (+{count})",
     "logs_clear": "Svuota vista",
     "logs_empty": "Nessuna riga.",
+    "logs_source": "Origine",
     "logs_source_all": "Tutte le fonti",
     "logs_source_system": "Sistema",
     "toast_command_refused": "Comando {command} rifiutato dalla stampante (codice {code}): {msg}",
@@ -1759,5 +1760,12 @@
     "plate_result_cost": "Costo",
     "plate_preview": "Anteprima 3D",
     "plate_enqueue": "Metti in coda",
-    "plate_result_hint": "Il G-code è anche nella libreria dei file."
+    "plate_result_hint": "Il G-code è anche nella libreria dei file.",
+    "queue_tab_timeline": "Cronologia",
+    "timeline_printing": "In stampa",
+    "timeline_scheduled": "Programmata",
+    "timeline_queued": "In coda",
+    "timeline_empty": "Niente in programma: nessuna stampa in corso, programmata o in coda.",
+    "timeline_now": "Ora",
+    "timeline_hint": "Stima basata sulle durate dei file: ogni file in coda va sulla stampante scelta, o sulla prima compatibile, dopo la stampa in corso e attorno a quelle programmate."
 }

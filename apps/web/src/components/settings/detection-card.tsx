@@ -163,7 +163,7 @@ export function DetectionCard({ settings }: { settings: AppSettings }) {
                                 <SelectTrigger className="w-64 rounded-full">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent title={m.detection_action()}>
                                     {ACTIONS.map(([value, label]) => (
                                         <SelectItem key={value} value={value}>
                                             {label()}

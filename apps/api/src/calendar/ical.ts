@@ -3,6 +3,8 @@ export interface CalendarEvent {
     start: number;
     end: number;
     summary: string;
+    kind: 'printing' | 'scheduled' | 'queued';
+    filename: string;
     description?: string;
     url?: string;
 }
@@ -34,6 +36,8 @@ export function planEvents(input: PlanInput, now: number, labels: PlanLabels): C
             start: now - input.current.elapsedSec * 1000,
             end: Math.max(end, now + 60_000),
             summary: labels.printing(input.printerName, input.current.filename),
+            kind: 'printing',
+            filename: input.current.filename,
         });
         cursor = end;
     }
@@ -46,6 +50,8 @@ export function planEvents(input: PlanInput, now: number, labels: PlanLabels): C
             start: s.startAt,
             end: s.end,
             summary: labels.scheduled(input.printerName, s.filename),
+            kind: 'scheduled',
+            filename: s.filename,
         });
     }
     for (const q of input.queue) {
@@ -57,7 +63,14 @@ export function planEvents(input: PlanInput, now: number, labels: PlanLabels): C
             start = clash.end;
         }
         const end = start + span(q.estSec);
-        events.push({ uid: `queue-${q.id}`, start, end, summary: labels.queued(input.printerName, q.filename) });
+        events.push({
+            uid: `queue-${q.id}`,
+            start,
+            end,
+            summary: labels.queued(input.printerName, q.filename),
+            kind: 'queued',
+            filename: q.filename,
+        });
         cursor = end;
     }
     return events;

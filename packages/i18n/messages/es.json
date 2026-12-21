@@ -88,6 +88,7 @@
     "logs_resume_pending": "Reanudar (+{count})",
     "logs_clear": "Limpiar vista",
     "logs_empty": "Sin líneas.",
+    "logs_source": "Fuente",
     "logs_source_all": "Todas las fuentes",
     "logs_source_system": "Sistema",
     "toast_command_refused": "Comando {command} rechazado por la impresora (código {code}): {msg}",
@@ -1759,5 +1760,12 @@
     "plate_result_cost": "Coste",
     "plate_preview": "Vista 3D",
     "plate_enqueue": "Añadir a la cola",
-    "plate_result_hint": "El G-code también está en la biblioteca de archivos."
+    "plate_result_hint": "El G-code también está en la biblioteca de archivos.",
+    "queue_tab_timeline": "Cronología",
+    "timeline_printing": "Imprimiendo",
+    "timeline_scheduled": "Programada",
+    "timeline_queued": "En cola",
+    "timeline_empty": "Nada previsto: ninguna impresión en curso, programada ni en cola.",
+    "timeline_now": "Ahora",
+    "timeline_hint": "Estimación a partir de las duraciones de los archivos: cada archivo de la cola va a su impresora elegida, o a la primera compatible, tras la impresión en curso y alrededor de las programadas."
 }

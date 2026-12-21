@@ -52,10 +52,11 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
-  align = "center",
+  position = "popper",
+  align = "start",
+  title,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
+}: React.ComponentProps<typeof SelectPrimitive.Content> & { title: React.ReactNode }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -70,6 +71,12 @@ function SelectContent({
         align={align}
         {...props}
       >
+        <div
+          data-slot="select-title"
+          className="border-b px-3 py-2 text-xs font-medium text-muted-foreground"
+        >
+          {title}
+        </div>
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
           className={cn(
