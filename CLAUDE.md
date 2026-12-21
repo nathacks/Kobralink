@@ -108,6 +108,10 @@ dispersés : caractéristiques dans `printer-specs.ts`, volume = `buildVolumeFor
   d'un 3MF exporté (table `slice_profile`). STL/OBJ/STEP → `--export-3mf` (datadir vide) → config injectée → `--slice 0`.
   Orca recharge le preset système d'origine et n'applique que les clés de `different_settings_to_system[0]` : toute surcharge y
   est ajoutée (`applyOverrides`). `post_process` toujours vidé. File en mémoire, un job à la fois, web en polling.
+  Installation à la demande (admin, Linux x64/arm64 seulement) : `orca-install.ts` télécharge la dernière AppImage Linux des
+  releases GitHub d'OrcaSlicer, vérifie le `digest` SHA-256 de l'asset, `--appimage-extract` → `dataDir/orcaslicer/app/AppRun`
+  (cherché juste après `KOBRALINK_ORCASLICER`) ; désinstaller = supprimer le dossier. L'image Docker embarque les libs système
+  (GTK3, WebKitGTK 4.1, GL, ffmpeg…) nécessaires à l'AppImage, pas Orca lui-même.
 - Web push : `notifications/push.service.ts` (lib `web-push`, clés VAPID générées dans `dataDir/.vapid.json`, table
   `push_subscription` par utilisateur), envoyé comme les autres canaux par `NotificationService`. Front : `public/sw.js` +
   `manifest.webmanifest`, `src/lib/push.ts` ; HTTPS ou localhost obligatoire, désactivé dans Electron.

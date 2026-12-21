@@ -67,11 +67,16 @@ model, its message stays above the files until you close it. One model is sliced
 and files up to 100 MB are accepted. A G-code sliced from a 3MF takes the plate picture of the project; one sliced from an
 STL has no thumbnail.
 
-**Where OrcaSlicer is looked for:** the `KOBRALINK_ORCASLICER` variable, then the standard install (`/Applications` on
-macOS, `Program Files` on Windows, `/opt/orca-slicer` on Linux), then `orca-slicer` in the `PATH`. The card in the settings
-shows the version found. Kobralink uses its own empty OrcaSlicer data folder and never touches your OrcaSlicer settings.
-The Docker image does not include OrcaSlicer: mount an extracted OrcaSlicer for Linux into the container and set
-`KOBRALINK_ORCASLICER` (not tested yet).
+**Install it from Kobralink (Docker and Linux).** When no OrcaSlicer is found, an admin sees **Install OrcaSlicer** on the
+card: Kobralink downloads the latest Linux AppImage from the OrcaSlicer GitHub releases (about 200 MB, x64 or arm64),
+checks its SHA-256 checksum and unpacks it into `orcaslicer/` in the data folder (about 650 MB), so it survives image
+updates. The progress shows on the card. **Uninstall** removes that folder; slicing profiles and sliced G-codes stay. The
+Docker image already contains the system libraries OrcaSlicer needs. Backups never include OrcaSlicer.
+
+**Where OrcaSlicer is looked for:** the `KOBRALINK_ORCASLICER` variable, then the copy installed by Kobralink, then the
+standard install (`/Applications` on macOS, `Program Files` on Windows, `/opt/orca-slicer` on Linux), then `orca-slicer` in
+the `PATH`. The card shows the version found, or why it does not start (a missing library, for example). Kobralink uses
+its own empty OrcaSlicer data folder and never touches your OrcaSlicer settings.
 
 Post-processing scripts saved in a 3MF are always removed before slicing.
 

@@ -1659,5 +1659,16 @@
     "slice_profiles_empty": "暂无配置。",
     "slice_profile_added": "已添加配置“{name}”",
     "slice_profile_delete_title": "删除配置“{name}”？",
-    "slice_profile_delete_hint": "已切片的 GCode 会保留在文件库中。"
+    "slice_profile_delete_hint": "已切片的 GCode 会保留在文件库中。",
+    "api_slicer_not_installable": "只能在 Linux（x64 或 arm64）上通过 Kobralink 安装 OrcaSlicer",
+    "api_slicer_busy": "正在安装或切片，请稍后再试",
+    "slice_status_broken": "已找到 OrcaSlicer，但无法启动",
+    "slice_install": "安装 OrcaSlicer",
+    "slice_install_hint": "从 GitHub 下载最新的 Linux 版 OrcaSlicer（约 200 MB，安装后约 650 MB）到 Kobralink 的数据目录。",
+    "slice_install_downloading": "下载中… {percent}%",
+    "slice_install_extracting": "安装中…",
+    "slice_install_failed": "安装失败：{error}",
+    "slice_uninstall": "卸载",
+    "slice_uninstall_title": "卸载 OrcaSlicer？",
+    "slice_uninstall_hint": "将释放约 650 MB。切片配置和已切片的 GCode 会保留，之后可以重新安装。"
 }

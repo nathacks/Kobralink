@@ -20,7 +20,14 @@ vi.mock('sonner', () => ({ toast }));
 
 vi.mock('@/lib/api', () => ({
     api: new Proxy(
-        { schedule: { create }, files: { verify, upload }, queue: { add: queueAdd } } as Record<string, unknown>,
+        {
+            schedule: { create },
+            files: { verify, upload },
+            queue: { add: queueAdd },
+            slicer: {
+                status: async () => ({ available: false, install: { state: 'idle', progress: 0, error: null } }),
+            },
+        } as Record<string, unknown>,
         {
             get: (target, key: string) => target[key] ?? new Proxy({}, { get: () => vi.fn().mockResolvedValue([]) }),
         },

@@ -5,9 +5,13 @@ import path from 'node:path';
 
 const PATH_NAMES = ['orca-slicer', 'OrcaSlicer', 'orca-slicer.exe', 'OrcaSlicer.exe'];
 
-export function orcaCandidates(platform: NodeJS.Platform = process.platform, env = process.env): string[] {
+export function orcaCandidates(
+    platform: NodeJS.Platform = process.platform,
+    env = process.env,
+    managed?: string,
+): string[] {
     if (env.KOBRALINK_ORCASLICER) return [env.KOBRALINK_ORCASLICER];
-    const known: string[] = [];
+    const known: string[] = managed ? [managed] : [];
     if (platform === 'darwin') {
         const app = 'OrcaSlicer.app/Contents/MacOS/OrcaSlicer';
         known.push(path.join('/Applications', app), path.join(os.homedir(), 'Applications', app));

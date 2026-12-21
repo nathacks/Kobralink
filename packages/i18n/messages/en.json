@@ -1659,5 +1659,16 @@
     "slice_profiles_empty": "No profile yet.",
     "slice_profile_added": "Profile “{name}” added",
     "slice_profile_delete_title": "Delete the profile “{name}”?",
-    "slice_profile_delete_hint": "GCodes already sliced stay in the library."
+    "slice_profile_delete_hint": "GCodes already sliced stay in the library.",
+    "api_slicer_not_installable": "OrcaSlicer can only be installed from Kobralink on Linux (x64 or arm64)",
+    "api_slicer_busy": "An install or a slicing job is running, try again in a moment",
+    "slice_status_broken": "OrcaSlicer found, but it does not start",
+    "slice_install": "Install OrcaSlicer",
+    "slice_install_hint": "Downloads the latest Linux OrcaSlicer from GitHub (about 200 MB, about 650 MB once installed) into Kobralink's data folder.",
+    "slice_install_downloading": "Downloading… {percent}%",
+    "slice_install_extracting": "Installing…",
+    "slice_install_failed": "Install failed: {error}",
+    "slice_uninstall": "Uninstall",
+    "slice_uninstall_title": "Uninstall OrcaSlicer?",
+    "slice_uninstall_hint": "Frees about 650 MB. Slicing profiles and G-codes already sliced are kept, and you can install it again later."
 }

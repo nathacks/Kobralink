@@ -69,11 +69,17 @@ suo messaggio resta sopra i file finché non lo chiudi. Si elabora un modello al
 accettati file fino a 100 MB. Un G-code ricavato da un 3MF prende l'immagine del piatto del progetto; uno ricavato da un STL non
 ha miniatura.
 
-**Dove viene cercato OrcaSlicer:** la variabile `KOBRALINK_ORCASLICER`, poi l'installazione standard (`/Applications` su macOS,
-`Program Files` su Windows, `/opt/orca-slicer` su Linux), poi `orca-slicer` nel `PATH`. La scheda delle impostazioni mostra la
-versione trovata. Kobralink usa una propria cartella dati di OrcaSlicer, vuota, e non tocca mai le tue impostazioni di
-OrcaSlicer. L'immagine Docker non include OrcaSlicer: monta nel container un OrcaSlicer per Linux estratto e imposta
-`KOBRALINK_ORCASLICER` (non ancora testato).
+**Installarlo da Kobralink (Docker e Linux).** Se OrcaSlicer non viene trovato, un admin vede **Installa OrcaSlicer**
+sulla scheda: Kobralink scarica l'ultima AppImage Linux dalle release GitHub di OrcaSlicer (circa 200 MB, x64 o arm64),
+ne verifica il checksum SHA-256 e la estrae in `orcaslicer/` nella cartella dati (circa 650 MB), così sopravvive agli
+aggiornamenti dell'immagine. L'avanzamento compare sulla scheda. **Disinstalla** elimina quella cartella; i profili di
+slicing e i G-code elaborati restano. L'immagine Docker contiene già le librerie di sistema necessarie a OrcaSlicer. I
+backup non includono mai OrcaSlicer.
+
+**Dove viene cercato OrcaSlicer:** la variabile `KOBRALINK_ORCASLICER`, poi la copia installata da Kobralink, poi
+l'installazione standard (`/Applications` su macOS, `Program Files` su Windows, `/opt/orca-slicer` su Linux), poi
+`orca-slicer` nel `PATH`. La scheda mostra la versione trovata, o perché non si avvia (una libreria mancante, per
+esempio). Kobralink usa una propria cartella dati di OrcaSlicer, vuota, e non tocca mai le tue impostazioni di OrcaSlicer.
 
 Gli script di post-elaborazione salvati in un 3MF vengono sempre rimossi prima dello slicing.
 

@@ -68,11 +68,17 @@ O andamento aparece acima dos arquivos; no fim, o G-code aparece com o selo **We
 mensagem fica acima dos arquivos até você fechá-la. Um modelo é fatiado por vez, por no máximo 10 minutos, e arquivos de até
 100 MB são aceitos. Um G-code fatiado de um 3MF usa a imagem da mesa do projeto; um fatiado de um STL não tem miniatura.
 
-**Onde o OrcaSlicer é procurado:** a variável `KOBRALINK_ORCASLICER`, depois a instalação padrão (`/Applications` no macOS,
-`Program Files` no Windows, `/opt/orca-slicer` no Linux), depois `orca-slicer` no `PATH`. O cartão das configurações mostra a
-versão encontrada. O Kobralink usa a própria pasta de dados do OrcaSlicer, vazia, e nunca mexe nas suas configurações do
-OrcaSlicer. A imagem Docker não inclui o OrcaSlicer: monte um OrcaSlicer para Linux extraído no contêiner e defina
-`KOBRALINK_ORCASLICER` (ainda não testado).
+**Instalar pelo Kobralink (Docker e Linux).** Quando nenhum OrcaSlicer é encontrado, um admin vê **Instalar o
+OrcaSlicer** no cartão: o Kobralink baixa a AppImage Linux mais recente das versões do OrcaSlicer no GitHub (cerca de
+200 MB, x64 ou arm64), confere o checksum SHA-256 e a extrai em `orcaslicer/` na pasta de dados (cerca de 650 MB), então
+ela sobrevive às atualizações da imagem. O andamento aparece no cartão. **Desinstalar** apaga essa pasta; os perfis de
+fatiamento e os G-codes fatiados continuam. A imagem Docker já traz as bibliotecas do sistema de que o OrcaSlicer
+precisa. Os backups nunca incluem o OrcaSlicer.
+
+**Onde o OrcaSlicer é procurado:** a variável `KOBRALINK_ORCASLICER`, depois a cópia instalada pelo Kobralink, depois a
+instalação padrão (`/Applications` no macOS, `Program Files` no Windows, `/opt/orca-slicer` no Linux), depois
+`orca-slicer` no `PATH`. O cartão mostra a versão encontrada, ou por que ele não inicia (uma biblioteca faltando, por
+exemplo). O Kobralink usa a própria pasta de dados do OrcaSlicer, vazia, e nunca mexe nas suas configurações do OrcaSlicer.
 
 Scripts de pós-processamento salvos em um 3MF são sempre removidos antes do fatiamento.
 

@@ -16,6 +16,10 @@ RUN bun run --filter '@kobralink/shared' --filter '@kobralink/kobra-protocol' --
     && cd apps/api && bunx prisma generate
 
 FROM oven/bun:1.4.2-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 libgtk-3-0t64 libopengl0 libgl1 libegl1 libmspack0 \
+       libsecret-1-0 libavformat61 libavcodec61 libswscale8 libsoup-3.0-0 libgstreamer-plugins-base1.0-0 libsm6 libice6 \
+    && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production KOBRALINK_DATA_DIR=/data KOBRALINK_PORT=7100 KOBRALINK_WEB_DIR=/repo/apps/web/dist KOBRALINK_PACKAGED=docker
 WORKDIR /repo
 COPY --from=build /repo/package.json /repo/bun.lock /repo/tsconfig.base.json ./

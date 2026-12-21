@@ -10,6 +10,7 @@ import type {
 } from '@kobralink/shared';
 import {
     BadRequestException,
+    ConflictException,
     Injectable,
     Logger,
     NotFoundException,
@@ -19,7 +20,8 @@ import { loadEnv } from '../config/env';
 import { GcodeService } from '../gcode/gcode.service';
 import { m } from '../i18n/locale';
 import { PrismaService } from '../prisma/prisma.service';
-import { orcaError, parseOrcaVersion, resolveOrca, runOrca, sliceArgs } from './orca';
+import { orcaCandidates, orcaError, parseOrcaVersion, resolveOrca, runOrca, sliceArgs } from './orca';
+import { managedBinary, OrcaInstaller } from './orca-install';
 import {
     applyOverrides,
     ProjectTooLargeError,
@@ -47,8 +49,10 @@ export class SlicerService {
     private readonly log = new Logger('Slicer');
     private readonly jobs = new Map<string, Job>();
     private chain: Promise<void> = Promise.resolve();
-    private readonly versions = new Map<string, string | null>();
-    binary: () => string | null = () => resolveOrca();
+    private readonly versions = new Map<string, string>();
+    private orcaInstaller: OrcaInstaller | null = null;
+    binary: () => string | null = () =>
+        resolveOrca(orcaCandidates(process.platform, process.env, managedBinary(this.installer.dir)));
     timeoutMs = TIMEOUT_MS;
 
     constructor(
@@ -62,14 +66,52 @@ export class SlicerService {
         return this.rootDir ?? path.join(loadEnv().dataDir, 'slicing');
     }
 
+    get installer(): OrcaInstaller {
+        this.orcaInstaller ??= new OrcaInstaller(path.join(loadEnv().dataDir, 'orcaslicer'));
+        return this.orcaInstaller;
+    }
+
+    set installer(value: OrcaInstaller) {
+        this.orcaInstaller = value;
+    }
+
     async status(): Promise<SlicerStatusDto> {
         const bin = this.binary();
-        if (!bin) return { available: false, path: null, version: null };
+        const base = {
+            managed: !!bin && bin === managedBinary(this.installer.dir),
+            installable: this.installer.installable,
+            install: this.installer.snapshot(),
+        };
+        if (!bin) return { available: false, path: null, version: null, problem: null, ...base };
+        let problem: string | null = null;
         if (!this.versions.has(bin)) {
             const run = await runOrca(bin, ['--help'], { cwd: path.dirname(bin), timeoutMs: 30_000 });
-            this.versions.set(bin, parseOrcaVersion(run.output));
+            const version = parseOrcaVersion(run.output);
+            if (version) this.versions.set(bin, version);
+            else
+                problem =
+                    run.output
+                        .split('\n')
+                        .find((l) => l.trim())
+                        ?.trim()
+                        .slice(0, 300) ?? `exit code ${run.code}`;
         }
-        return { available: true, path: bin, version: this.versions.get(bin) ?? null };
+        const version = this.versions.get(bin) ?? null;
+        return { available: !!version, path: bin, version, problem, ...base };
+    }
+
+    install(): void {
+        if (!this.installer.installable) throw new BadRequestException(m.api_slicer_not_installable());
+        const run = this.installer.start();
+        if (!run) throw new ConflictException(m.api_slicer_busy());
+        void run.then(() => this.versions.clear());
+    }
+
+    async uninstall(): Promise<void> {
+        const slicing = [...this.jobs.values()].some((j) => j.state !== 'done' && j.state !== 'error');
+        if (this.installer.busy || slicing) throw new ConflictException(m.api_slicer_busy());
+        await this.installer.uninstall();
+        this.versions.clear();
     }
 
     async listProfiles(): Promise<SliceProfileDto[]> {

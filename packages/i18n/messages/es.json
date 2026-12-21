@@ -1659,5 +1659,16 @@
     "slice_profiles_empty": "Aún no hay perfiles.",
     "slice_profile_added": "Perfil «{name}» añadido",
     "slice_profile_delete_title": "¿Eliminar el perfil «{name}»?",
-    "slice_profile_delete_hint": "Los GCodes ya laminados se quedan en la biblioteca."
+    "slice_profile_delete_hint": "Los GCodes ya laminados se quedan en la biblioteca.",
+    "api_slicer_not_installable": "OrcaSlicer solo se puede instalar desde Kobralink en Linux (x64 o arm64)",
+    "api_slicer_busy": "Hay una instalación o un laminado en curso, inténtalo en un momento",
+    "slice_status_broken": "OrcaSlicer encontrado, pero no arranca",
+    "slice_install": "Instalar OrcaSlicer",
+    "slice_install_hint": "Descarga la última versión de OrcaSlicer para Linux desde GitHub (unos 200 MB, unos 650 MB una vez instalado) en la carpeta de datos de Kobralink.",
+    "slice_install_downloading": "Descargando… {percent} %",
+    "slice_install_extracting": "Instalando…",
+    "slice_install_failed": "No se pudo instalar: {error}",
+    "slice_uninstall": "Desinstalar",
+    "slice_uninstall_title": "¿Desinstalar OrcaSlicer?",
+    "slice_uninstall_hint": "Libera unos 650 MB. Los perfiles de laminado y los GCodes ya laminados se conservan, y podrás volver a instalarlo más tarde."
 }

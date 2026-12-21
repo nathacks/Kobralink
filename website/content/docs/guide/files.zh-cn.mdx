@@ -52,10 +52,14 @@ PETG 精细……）。
 进度显示在文件上方；完成后 G-code 会带着 **Web** 标记出现。如果 OrcaSlicer 拒绝该模型，错误信息会留在文件上方，直到你关闭它。
 每次只切片一个模型，最长 10 分钟，文件最大 100 MB。由 3MF 切出的 G-code 会使用项目中的打印板图片；由 STL 切出的没有缩略图。
 
-**OrcaSlicer 的查找顺序：** 变量 `KOBRALINK_ORCASLICER`，然后是标准安装位置（macOS 为 `/Applications`，Windows 为
-`Program Files`，Linux 为 `/opt/orca-slicer`），最后是 `PATH` 中的 `orca-slicer`。设置中的卡片会显示找到的版本。Kobralink 使用
-自己的空 OrcaSlicer 数据目录，不会改动你的 OrcaSlicer 设置。Docker 镜像不包含 OrcaSlicer：请把解压后的 Linux 版 OrcaSlicer 挂载到
-容器中并设置 `KOBRALINK_ORCASLICER`（尚未测试）。
+**从 Kobralink 安装（Docker 和 Linux）。** 如果找不到 OrcaSlicer，管理员会在卡片上看到 **安装 OrcaSlicer**：Kobralink 会从
+OrcaSlicer 的 GitHub 发布页下载最新的 Linux AppImage（约 200 MB，x64 或 arm64），校验其 SHA-256，然后解压到数据目录的
+`orcaslicer/` 中（约 650 MB），因此镜像更新后依然保留。进度显示在卡片上。**卸载** 会删除该目录；切片配置和已切片的 G-code
+会保留。Docker 镜像已包含 OrcaSlicer 所需的系统库。备份从不包含 OrcaSlicer。
+
+**OrcaSlicer 的查找顺序：** 变量 `KOBRALINK_ORCASLICER`，然后是 Kobralink 安装的副本，然后是标准安装位置（macOS 为
+`/Applications`，Windows 为 `Program Files`，Linux 为 `/opt/orca-slicer`），最后是 `PATH` 中的 `orca-slicer`。卡片会显示找到的
+版本，或无法启动的原因（例如缺少某个库）。Kobralink 使用自己的空 OrcaSlicer 数据目录，不会改动你的 OrcaSlicer 设置。
 
 3MF 中保存的后处理脚本在切片前总是会被移除。
 

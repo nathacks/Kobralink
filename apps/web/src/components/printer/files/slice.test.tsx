@@ -1,9 +1,10 @@
-import type { SliceJobDto, SliceProfileDto } from '@kobralink/shared';
+import type { SliceJobDto, SliceProfileDto, SlicerStatusDto } from '@kobralink/shared';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SliceProfilesCard } from '@/components/settings/slice-profiles-card';
 import { m } from '@/lib/i18n';
+import { alertConfirmationDialogStore } from '@/stores/alert-confirmation-dialog';
 import { renderWithProviders, testQueryClient } from '@/test/render';
 import { profileLine, SliceDialog } from './slice-dialog';
 import { SliceJobs } from './slice-jobs';
@@ -15,6 +16,8 @@ const mocks = vi.hoisted(() => ({
     profiles: vi.fn(),
     jobs: vi.fn(),
     status: vi.fn(),
+    install: vi.fn(),
+    uninstall: vi.fn(),
 }));
 
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -35,13 +38,23 @@ const PROFILE: SliceProfileDto = {
     brim: true,
     createdAt: '2026-12-21T00:00:00.000Z',
 };
+const STATUS: SlicerStatusDto = {
+    available: true,
+    path: '/Applications/OrcaSlicer.app',
+    version: '2.5.2',
+    problem: null,
+    managed: false,
+    installable: false,
+    install: { state: 'idle', progress: 0, error: null },
+};
+const MISSING: SlicerStatusDto = { ...STATUS, available: false, path: null, version: null, installable: true };
 const stl = new File(['solid x'], 'bracket.stl');
 const project = new File(['zip'], 'part.3mf');
 
 beforeEach(() => {
     for (const fn of Object.values(mocks)) fn.mockReset();
     mocks.slice.mockResolvedValue({});
-    mocks.status.mockResolvedValue({ available: true, path: '/Applications/OrcaSlicer.app', version: '2.5.2' });
+    mocks.status.mockResolvedValue(STATUS);
 });
 
 describe('slice dialog', () => {
@@ -125,11 +138,59 @@ describe('slicing profiles card', () => {
     });
 
     it('explains how to install OrcaSlicer when it is missing', async () => {
-        mocks.status.mockResolvedValue({ available: false, path: null, version: null });
+        mocks.status.mockResolvedValue({ ...MISSING, installable: false });
         mocks.profiles.mockResolvedValue([]);
         await renderWithProviders(<SliceProfilesCard />);
         expect(await screen.findByText(m.slice_status_missing())).toBeTruthy();
         expect(screen.getByText(m.slice_status_missing_hint())).toBeTruthy();
         expect(screen.queryByRole('button', { name: m.slice_profile_import() })).toBeNull();
+    });
+
+    const asAdmin = () => {
+        const qc = testQueryClient();
+        qc.setQueryData(['session'], { user: { id: 'u1', email: 'a@b.c', name: 'A', role: 'admin' } });
+        return qc;
+    };
+
+    it('lets an admin install OrcaSlicer and shows the download', async () => {
+        mocks.profiles.mockResolvedValue([]);
+        mocks.status.mockResolvedValue(MISSING);
+        mocks.install.mockResolvedValue({ ...MISSING, install: { state: 'downloading', progress: 0.42, error: null } });
+        await renderWithProviders(<SliceProfilesCard />, { queryClient: asAdmin() });
+        expect(await screen.findByText(m.slice_install_hint())).toBeTruthy();
+        await userEvent.click(screen.getByRole('button', { name: m.slice_install() }));
+        expect(await screen.findByText(m.slice_install_downloading({ percent: 42 }))).toBeTruthy();
+        expect(screen.queryByRole('button', { name: m.slice_install() })).toBeNull();
+    });
+
+    it('hides the install button from operators and shows why OrcaSlicer does not start', async () => {
+        mocks.profiles.mockResolvedValue([]);
+        mocks.status.mockResolvedValue({
+            ...MISSING,
+            path: '/data/orcaslicer/app/AppRun',
+            problem: 'libOpenGL missing',
+        });
+        const qc = testQueryClient();
+        qc.setQueryData(['session'], { user: { id: 'u1', email: 'a@b.c', name: 'A', role: 'operator' } });
+        await renderWithProviders(<SliceProfilesCard />, { queryClient: qc });
+        expect(await screen.findByText(m.slice_status_broken())).toBeTruthy();
+        expect(screen.getByText('libOpenGL missing')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: m.slice_install() })).toBeNull();
+    });
+
+    it('lets an admin uninstall the OrcaSlicer installed by Kobralink', async () => {
+        mocks.profiles.mockResolvedValue([]);
+        mocks.status.mockResolvedValue({
+            ...STATUS,
+            managed: true,
+            installable: true,
+            path: '/data/orcaslicer/app/AppRun',
+        });
+        mocks.uninstall.mockResolvedValue(undefined);
+        await renderWithProviders(<SliceProfilesCard />, { queryClient: asAdmin() });
+        await userEvent.click(await screen.findByRole('button', { name: m.slice_uninstall() }));
+        expect(alertConfirmationDialogStore.state.title).toBe(m.slice_uninstall_title());
+        await alertConfirmationDialogStore.state.onAction?.();
+        expect(mocks.uninstall).toHaveBeenCalled();
     });
 });

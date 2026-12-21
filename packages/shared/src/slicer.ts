@@ -8,10 +8,17 @@ export function isModelFilename(name: string): boolean {
     return SLICE_MODEL_EXTENSIONS.some((e) => lower.endsWith(e));
 }
 
+export const ORCA_INSTALL_STATES = ['idle', 'downloading', 'extracting', 'error'] as const;
+export type OrcaInstallState = (typeof ORCA_INSTALL_STATES)[number];
+
 export interface SlicerStatusDto {
     available: boolean;
     path: string | null;
     version: string | null;
+    problem: string | null;
+    managed: boolean;
+    installable: boolean;
+    install: { state: OrcaInstallState; progress: number; error: string | null };
 }
 
 export interface SliceProfileDto {

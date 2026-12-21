@@ -1659,5 +1659,16 @@
     "slice_profiles_empty": "Nenhum perfil ainda.",
     "slice_profile_added": "Perfil “{name}” adicionado",
     "slice_profile_delete_title": "Excluir o perfil “{name}”?",
-    "slice_profile_delete_hint": "Os GCodes já fatiados continuam na biblioteca."
+    "slice_profile_delete_hint": "Os GCodes já fatiados continuam na biblioteca.",
+    "api_slicer_not_installable": "O OrcaSlicer só pode ser instalado pelo Kobralink no Linux (x64 ou arm64)",
+    "api_slicer_busy": "Uma instalação ou um fatiamento está em andamento, tente de novo em instantes",
+    "slice_status_broken": "OrcaSlicer encontrado, mas não inicia",
+    "slice_install": "Instalar o OrcaSlicer",
+    "slice_install_hint": "Baixa a versão mais recente do OrcaSlicer para Linux do GitHub (cerca de 200 MB, cerca de 650 MB instalado) na pasta de dados do Kobralink.",
+    "slice_install_downloading": "Baixando… {percent}%",
+    "slice_install_extracting": "Instalando…",
+    "slice_install_failed": "Falha na instalação: {error}",
+    "slice_uninstall": "Desinstalar",
+    "slice_uninstall_title": "Desinstalar o OrcaSlicer?",
+    "slice_uninstall_hint": "Libera cerca de 650 MB. Os perfis de fatiamento e os GCodes já fatiados são mantidos, e você pode instalá-lo de novo depois."
 }

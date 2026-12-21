@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +10,7 @@ import type { GcodeService } from '../src/gcode/gcode.service';
 import { installI18n } from '../src/i18n/locale';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { orcaCandidates, orcaError, parseOrcaVersion, resolveOrca, sliceArgs } from '../src/slicer/orca';
+import { managedBinary, OrcaInstaller, pickAsset } from '../src/slicer/orca-install';
 import {
     applyOverrides,
     CONFIG_ENTRY,
@@ -209,7 +211,12 @@ describe('slicing jobs', () => {
     });
 
     it('reports the binary and its version', async () => {
-        expect(await svc.status()).toEqual({ available: true, path: path.join(dir, 'orca'), version: '9.9.1' });
+        expect(await svc.status()).toMatchObject({
+            available: true,
+            path: path.join(dir, 'orca'),
+            version: '9.9.1',
+            managed: false,
+        });
     });
 
     it('stores a profile without post-processing scripts', async () => {
@@ -273,9 +280,101 @@ describe('slicing jobs', () => {
     it('refuses to slice when OrcaSlicer is missing', async () => {
         const fresh = new SlicerService({} as PrismaService, {} as GcodeService);
         fresh.binary = () => null;
-        expect(await fresh.status()).toEqual({ available: false, path: null, version: null });
+        expect(await fresh.status()).toMatchObject({ available: false, path: null, version: null, problem: null });
         await expect(
             fresh.createJob('a.stl', Buffer.from('x'), { printerId: 'p', profileId: 'p1', overrides: {} }),
         ).rejects.toThrow();
+    });
+});
+
+const FAKE_APPIMAGE = `#!/bin/sh
+if [ "$1" = "--appimage-extract" ]; then
+  mkdir -p squashfs-root
+  printf '#!/bin/sh\\necho "OrcaSlicer-9.9.9:"\\n' > squashfs-root/AppRun
+  chmod +x squashfs-root/AppRun
+fi
+`;
+
+describe('OrcaSlicer installer', () => {
+    const NAMES = [
+        'OrcaSlicer-Linux-flatpak_V2.5.4_aarch64.flatpak',
+        'OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_V2.5.4.AppImage',
+        'OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.4.AppImage',
+        'OrcaSlicer_Mac_universal_V2.5.4.dmg',
+    ];
+    const assets = NAMES.map((name) => ({ name, browser_download_url: `https://dl/${name}`, size: 1 }));
+
+    it('picks the AppImage for the CPU', () => {
+        expect(pickAsset(assets, 'arm64')?.name).toBe(NAMES[1]);
+        expect(pickAsset(assets, 'x64')?.name).toBe(NAMES[2]);
+        expect(pickAsset(assets, 'ia32')).toBeNull();
+        expect(new OrcaInstaller('/x', 'darwin', 'arm64').installable).toBe(false);
+        expect(new OrcaInstaller('/x', 'linux', 'x64').installable).toBe(true);
+    });
+
+    function setup(digestOf: string) {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-orca-install-'));
+        const installer = new OrcaInstaller(path.join(dir, 'orcaslicer'), 'linux', 'arm64');
+        const digest = createHash('sha256').update(digestOf).digest('hex');
+        const release = { assets: assets.map((a) => ({ ...a, digest: `sha256:${digest}` })) };
+        installer.fetch = (async (url: string) =>
+            String(url).includes('api.github.com')
+                ? Response.json(release)
+                : new Response(FAKE_APPIMAGE, {
+                      headers: { 'content-length': String(FAKE_APPIMAGE.length) },
+                  })) as typeof fetch;
+        return { dir, installer };
+    }
+
+    it('downloads, checks, extracts and uninstalls OrcaSlicer', async () => {
+        const { dir, installer } = setup(FAKE_APPIMAGE);
+        const svc = new SlicerService({} as PrismaService, {} as GcodeService);
+        svc.installer = installer;
+        await installer.start();
+        expect(installer.snapshot()).toEqual({ state: 'idle', progress: 1, error: null });
+        expect(fs.existsSync(managedBinary(installer.dir))).toBe(true);
+        expect(fs.existsSync(path.join(installer.dir, 'tmp'))).toBe(false);
+        expect(await svc.status()).toMatchObject({
+            available: true,
+            managed: true,
+            version: '9.9.9',
+            installable: true,
+        });
+        await svc.uninstall();
+        expect(fs.existsSync(installer.dir)).toBe(false);
+        expect((await svc.status()).managed).toBe(false);
+        fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('refuses a download whose checksum does not match', async () => {
+        const { dir, installer } = setup('something else');
+        await installer.start();
+        expect(installer.snapshot()).toMatchObject({ state: 'error', error: 'Checksum mismatch' });
+        expect(fs.existsSync(path.join(installer.dir, 'app'))).toBe(false);
+        fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('reports an OrcaSlicer that does not start', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kl-orca-broken-'));
+        const bin = path.join(dir, 'orca');
+        fs.writeFileSync(
+            bin,
+            '#!/bin/sh\necho "Error: missing host OpenGL runtime library libOpenGL.so.0."\necho "On Arch, install: libglvnd"\nexit 1\n',
+            { mode: 0o755 },
+        );
+        const svc = new SlicerService({} as PrismaService, {} as GcodeService);
+        svc.binary = () => bin;
+        expect(await svc.status()).toMatchObject({
+            available: false,
+            path: bin,
+            problem: 'Error: missing host OpenGL runtime library libOpenGL.so.0.',
+        });
+        fs.rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('only installs on Linux', () => {
+        const svc = new SlicerService({} as PrismaService, {} as GcodeService);
+        svc.installer = new OrcaInstaller('/nope', 'darwin', 'arm64');
+        expect(() => svc.install()).toThrow();
     });
 });

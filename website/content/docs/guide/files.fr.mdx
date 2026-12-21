@@ -70,11 +70,18 @@ le modèle, son message reste au-dessus des fichiers jusqu'à ce que vous le fer
 pendant 10 minutes au plus, et les fichiers jusqu'à 100 Mo sont acceptés. Un G-code découpé depuis un 3MF reprend l'image
 du plateau du projet ; un G-code découpé depuis un STL n'a pas de miniature.
 
-**Où OrcaSlicer est cherché :** la variable `KOBRALINK_ORCASLICER`, puis l'installation standard (`/Applications` sur macOS,
-`Program Files` sur Windows, `/opt/orca-slicer` sur Linux), puis `orca-slicer` dans le `PATH`. La carte des réglages affiche
-la version trouvée. Kobralink utilise son propre dossier de données OrcaSlicer, vide, et ne touche jamais à vos réglages
-OrcaSlicer. L'image Docker ne contient pas OrcaSlicer : montez un OrcaSlicer pour Linux extrait dans le conteneur et
-renseignez `KOBRALINK_ORCASLICER` (pas encore testé).
+**L'installer depuis Kobralink (Docker et Linux).** Quand aucun OrcaSlicer n'est trouvé, un admin voit **Installer
+OrcaSlicer** sur la carte : Kobralink télécharge la dernière AppImage Linux depuis les versions GitHub d'OrcaSlicer
+(environ 200 Mo, x64 ou arm64), vérifie son empreinte SHA-256 et la décompresse dans `orcaslicer/` du dossier de données
+(environ 650 Mo), elle survit donc aux mises à jour de l'image. L'avancement s'affiche sur la carte. **Désinstaller**
+supprime ce dossier ; les profils de découpe et les G-codes découpés restent. L'image Docker contient déjà les
+bibliothèques système dont OrcaSlicer a besoin. Les sauvegardes n'incluent jamais OrcaSlicer.
+
+**Où OrcaSlicer est cherché :** la variable `KOBRALINK_ORCASLICER`, puis la copie installée par Kobralink, puis
+l'installation standard (`/Applications` sur macOS, `Program Files` sur Windows, `/opt/orca-slicer` sur Linux), puis
+`orca-slicer` dans le `PATH`. La carte affiche la version trouvée, ou pourquoi il ne démarre pas (une bibliothèque
+manquante par exemple). Kobralink utilise son propre dossier de données OrcaSlicer, vide, et ne touche jamais à vos
+réglages OrcaSlicer.
 
 Les scripts de post-traitement enregistrés dans un 3MF sont toujours retirés avant le découpage.
 

@@ -427,6 +427,8 @@ export const api = {
 
     slicer: {
         status: () => request<SlicerStatusDto>('/api/v1/slicer/status'),
+        install: () => request<SlicerStatusDto>('/api/v1/slicer/install', { method: 'POST' }),
+        uninstall: () => request<void>('/api/v1/slicer/install', { method: 'DELETE' }),
         profiles: () => request<SliceProfileDto[]>('/api/v1/slicer/profiles'),
         importProfile: (file: File) => {
             const fd = new FormData();

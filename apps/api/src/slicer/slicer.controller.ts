@@ -14,6 +14,7 @@ import {
     UseInterceptors,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { Roles } from '@thallesp/nestjs-better-auth';
 import { BridgeRegistry } from '../bridge/bridge.registry';
 import { m } from '../i18n/locale';
 import { SlicerService } from './slicer.service';
@@ -33,6 +34,21 @@ export class SlicerController {
     @Get('status')
     status() {
         return this.slicer.status();
+    }
+
+    @Post('install')
+    @Roles(['admin'])
+    @HttpCode(202)
+    install() {
+        this.slicer.install();
+        return this.slicer.status();
+    }
+
+    @Delete('install')
+    @Roles(['admin'])
+    @HttpCode(204)
+    async uninstall() {
+        await this.slicer.uninstall();
     }
 
     @Get('profiles')

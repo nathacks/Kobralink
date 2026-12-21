@@ -189,6 +189,8 @@ export const slicerStatusQuery = queryOptions({
     queryKey: ['slicer', 'status'],
     queryFn: api.slicer.status,
     staleTime: 5 * 60_000,
+    refetchInterval: (q) =>
+        q.state.data?.install.state === 'downloading' || q.state.data?.install.state === 'extracting' ? 1000 : false,
 });
 
 export const sliceProfilesQuery = queryOptions({ queryKey: ['slicer', 'profiles'], queryFn: api.slicer.profiles });
