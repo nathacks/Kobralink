@@ -81,7 +81,7 @@ l'installazione standard (`/Applications` su macOS, `Program Files` su Windows, 
 `orca-slicer` nel `PATH`. La scheda mostra la versione trovata, o perché non si avvia (una libreria mancante, per
 esempio). Kobralink usa una propria cartella dati di OrcaSlicer, vuota, e non tocca mai le tue impostazioni di OrcaSlicer.
 
-Gli script di post-elaborazione salvati in un 3MF vengono sempre rimossi prima dello slicing.
+Gli script di post-elaborazione salvati in un 3MF vengono sempre rimossi prima dello slicing. I profili creati in Anycubic Slicer Next possono contenere valori rifiutati da OrcaSlicer (ad esempio `retraction_distances_when_cut` a 0): Kobralink li riporta nell'intervallo consentito e rifà lo slicing.
 
 ## Memoria della stampante
 

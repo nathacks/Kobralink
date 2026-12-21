@@ -14,15 +14,17 @@ import { managedBinary, OrcaInstaller, pickAsset } from '../src/slicer/orca-inst
 import {
     applyOverrides,
     CONFIG_ENTRY,
+    clampRanges,
     PlacementError,
     placeItems,
     profileSettings,
     profileSummary,
+    rangeErrors,
     readProjectConfig,
     withThumbnail,
     writeProjectConfig,
 } from '../src/slicer/project';
-import { SlicerService } from '../src/slicer/slicer.service';
+import { displayName, SlicerService } from '../src/slicer/slicer.service';
 
 installI18n();
 
@@ -228,6 +230,24 @@ describe('3MF settings', () => {
         );
     });
 
+    it('reads the out-of-range settings OrcaSlicer reports and clamps them', () => {
+        const out =
+            'run found error, exit\nParam values in 3mf/config error: \nretraction_distances_when_cut: 0 not in range [10, 18]\n' +
+            'wall_loops: 99 not in range [0, 50]\n';
+        const ranges = rangeErrors(out);
+        expect(ranges).toEqual([
+            { key: 'retraction_distances_when_cut', min: 10, max: 18 },
+            { key: 'wall_loops', min: 0, max: 50 },
+        ]);
+        expect(clampRanges({ retraction_distances_when_cut: ['0', '25'], wall_loops: '99' }, ranges)).toMatchObject({
+            retraction_distances_when_cut: ['10', '18'],
+            wall_loops: '50',
+        });
+        expect(rangeErrors('Model needs support')).toEqual([]);
+        expect(displayName('_local/f283b7c4-2c3c-40ae-ad7f-b9f6332ee2f1/PLA 0.20mm STD')).toBe('PLA 0.20mm STD');
+        expect(displayName('0.20mm Standard @Anycubic Kobra X')).toBe('0.20mm Standard @Anycubic Kobra X');
+    });
+
     it('adds the plate picture as a G-code thumbnail', () => {
         const gcode = Buffer.from('; HEADER_BLOCK_START\n; HEADER_BLOCK_END\nG1 X1\n');
         const out = withThumbnail(gcode, PNG);
@@ -261,6 +281,7 @@ done
 echo "$mode $(basename "$input")" >> "$FAKE_ORCA_LOG"
 if [ -f "$FAKE_ORCA_LOG.fail" ]; then echo "$input: Model needs support"; echo "run found error, exit"; exit 205; fi
 if [ "$mode" = export ]; then cp "$FAKE_ORCA_BARE" "$out/$name"; exit 0; fi
+if grep -q 'when_cut":\\["0"\\]' "$input"; then echo "Param values in 3mf/config error: "; echo "retraction_distances_when_cut: 0 not in range [10, 18]"; echo "run found error, exit"; exit 238; fi
 cp "$input" "$FAKE_ORCA_SEEN"
 printf '; HEADER_BLOCK_START\\n; estimated printing time (normal mode) = 1m 2s\\n; HEADER_BLOCK_END\\nG1 X1\\n' > "$out/plate_1.gcode"
 `;
@@ -416,6 +437,33 @@ describe('slicing jobs', () => {
         expect(strFromU8(seen['Metadata/model_settings.config'])).toContain('value="Cube"');
         expect(JSON.parse(strFromU8(seen[CONFIG_ENTRY]))).toMatchObject({ wall_loops: '4', post_process: [] });
         expect(saved.at(-1)).toMatchObject({ printerId: 'pr3', name: 'Plateau atelier.gcode' });
+    });
+
+    it('pulls settings OrcaSlicer rejects back into range and slices again', async () => {
+        const previous = profileConfig;
+        profileConfig = JSON.stringify({
+            ...CONFIG,
+            retraction_distances_when_cut: ['0'],
+            different_settings_to_system: ['a', 'b', ''],
+        });
+        try {
+            await svc.createJob('slicer.stl', Buffer.from('solid x'), {
+                printerId: 'pr4',
+                profileId: 'p1',
+                overrides: {},
+            });
+            await svc.whenIdle();
+        } finally {
+            profileConfig = previous;
+        }
+        expect(svc.listJobs('pr4')[0]).toMatchObject({ state: 'done', error: null });
+        const seen = readProjectConfig(fs.readFileSync(path.join(dir, 'seen.3mf')));
+        expect(seen?.retraction_distances_when_cut).toEqual(['10']);
+        expect(seen?.different_settings_to_system).toEqual([
+            'a;retraction_distances_when_cut',
+            'b;retraction_distances_when_cut',
+            'retraction_distances_when_cut',
+        ]);
     });
 
     it('refuses to slice when OrcaSlicer is missing', async () => {

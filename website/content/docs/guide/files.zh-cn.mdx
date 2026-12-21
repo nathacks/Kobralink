@@ -61,7 +61,7 @@ OrcaSlicer 的 GitHub 发布页下载最新的 Linux AppImage（约 200 MB，x64
 `/Applications`，Windows 为 `Program Files`，Linux 为 `/opt/orca-slicer`），最后是 `PATH` 中的 `orca-slicer`。卡片会显示找到的
 版本，或无法启动的原因（例如缺少某个库）。Kobralink 使用自己的空 OrcaSlicer 数据目录，不会改动你的 OrcaSlicer 设置。
 
-3MF 中保存的后处理脚本在切片前总是会被移除。
+3MF 中保存的后处理脚本在切片前总是会被移除。在 Anycubic Slicer Next 中制作的配置可能包含 OrcaSlicer 不接受的值（例如 `retraction_distances_when_cut` 为 0）：Kobralink 会把它们调回允许范围并重新切片。
 
 ## 打印机存储
 

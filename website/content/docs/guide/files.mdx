@@ -78,7 +78,7 @@ standard install (`/Applications` on macOS, `Program Files` on Windows, `/opt/or
 the `PATH`. The card shows the version found, or why it does not start (a missing library, for example). Kobralink uses
 its own empty OrcaSlicer data folder and never touches your OrcaSlicer settings.
 
-Post-processing scripts saved in a 3MF are always removed before slicing.
+Post-processing scripts saved in a 3MF are always removed before slicing. Profiles made in Anycubic Slicer Next can hold values OrcaSlicer refuses (for example `retraction_distances_when_cut` at 0): Kobralink brings them back into the allowed range and slices again.
 
 ## Printer storage
 

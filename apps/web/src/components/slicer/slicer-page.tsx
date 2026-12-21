@@ -215,8 +215,8 @@ function TargetCard({ printerId, profileId }: { printerId: string | null; profil
 
     return (
         <Card className="rounded-3xl">
-            <CardContent className="grid gap-3">
-                <div className="grid gap-1.5 text-sm font-medium">
+            <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-3">
+                <div className="grid min-w-0 gap-1.5 text-sm font-medium">
                     {m.plate_printer()}
                     <Select value={printerId ?? undefined} onValueChange={(v) => v && actions.setPrinter(v)}>
                         <SelectTrigger aria-label={m.plate_printer()} className="w-full rounded-full">
@@ -231,7 +231,7 @@ function TargetCard({ printerId, profileId }: { printerId: string | null; profil
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="grid gap-1.5 text-sm font-medium">
+                <div className="grid min-w-0 gap-1.5 text-sm font-medium">
                     {m.slice_profile()}
                     <Select value={profile?.id} onValueChange={(v) => v && actions.setProfile(v)}>
                         <SelectTrigger aria-label={m.slice_profile()} className="w-full rounded-full">
@@ -386,7 +386,7 @@ function TransformCard({ id, plate }: { id: string; plate: Plate }) {
             <CardHeader>
                 <CardTitle className="truncate text-base">{o.name}</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3">
+            <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-3">
                 <div className="grid grid-cols-3 gap-2">
                     <NumberField label="X" unit="mm" value={o.x} onCommit={(x) => actions.update(id, { x })} />
                     <NumberField label="Y" unit="mm" value={o.y} onCommit={(y) => actions.update(id, { y })} />
@@ -522,8 +522,8 @@ function SliceCard({ printerId, bad }: { printerId: string; bad: number }) {
 
     return (
         <Card className="rounded-3xl">
-            <CardContent className="grid gap-3">
-                <div className="grid gap-1.5 text-sm font-medium">
+            <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-3">
+                <div className="grid min-w-0 gap-1.5 text-sm font-medium">
                     {m.plate_name()}
                     <Input
                         aria-label={m.plate_name()}

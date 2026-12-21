@@ -26,10 +26,12 @@ import { orcaCandidates, orcaError, parseOrcaVersion, resolveOrca, runOrca, slic
 import { managedBinary, OrcaInstaller } from './orca-install';
 import {
     applyOverrides,
+    clampRanges,
     PlacementError,
     type PlateItem,
     ProjectTooLargeError,
     profileSummary,
+    rangeErrors,
     readPlateImages,
     readProjectConfig,
     type SliceConfig,
@@ -50,6 +52,8 @@ interface Job extends SliceJobDto {
 }
 
 export class SliceError extends Error {}
+
+export const displayName = (raw: string) => raw.replace(/^.*\//, '').trim().slice(0, 80) || raw.slice(0, 80);
 
 @Injectable()
 export class SlicerService {
@@ -133,7 +137,7 @@ export class SlicerService {
         const fallback = path.basename(filename).replace(/\.3mf$/i, '');
         const row = await this.prisma.client.sliceProfile.create({
             data: {
-                name: (name?.trim() || summary.processPreset || fallback).slice(0, 80),
+                name: displayName(name?.trim() || summary.processPreset || fallback),
                 config: JSON.stringify(sanitizeConfig(config)),
             },
         });
@@ -164,7 +168,7 @@ export class SlicerService {
             const row = await this.prisma.client.sliceProfile.findUnique({ where: { id: input.profileId } });
             if (!row) throw new NotFoundException(m.api_slicer_profile_not_found());
             config = applyOverrides(JSON.parse(row.config) as SliceConfig, input.overrides);
-            profileName = row.name;
+            profileName = displayName(row.name);
         } else if (!/\.3mf$/i.test(filename) || !readProjectConfig(data)) {
             throw new BadRequestException(m.api_slicer_no_settings());
         }
@@ -195,7 +199,7 @@ export class SlicerService {
             id: randomUUID(),
             printerId: input.printerId,
             modelName: input.name,
-            profileName: row.name,
+            profileName: displayName(row.name),
             state: 'queued',
             error: null,
             fileIds: [],
@@ -242,6 +246,9 @@ export class SlicerService {
             } else await fs.promises.writeFile(source, job.input);
             const images = ext === '.3mf' ? readPlateImages(job.input) : new Map<number, Uint8Array>();
             const project = path.join(dir, 'project.3mf');
+            let base: Uint8Array;
+            let config: SliceConfig;
+            let places: PlateItem[] | undefined;
             if (job.config) {
                 job.state = 'converting';
                 const out = await runOrca(bin, sliceArgs.toProject(dataDir, dir, 'bare.3mf', sources), {
@@ -250,24 +257,35 @@ export class SlicerService {
                 });
                 const bare = path.join(dir, 'bare.3mf');
                 if (out.code !== 0 || !fs.existsSync(bare)) throw fail(out);
-                await fs.promises.writeFile(
-                    project,
-                    writeProjectConfig(await fs.promises.readFile(bare), job.config, job.places ?? undefined),
-                );
+                base = await fs.promises.readFile(bare);
+                config = job.config;
+                places = job.places ?? undefined;
             } else {
-                const config = readProjectConfig(job.input);
-                if (!config) throw new SliceError(m.api_slicer_no_settings());
-                await fs.promises.writeFile(project, writeProjectConfig(job.input, sanitizeConfig(config)));
+                const own = readProjectConfig(job.input);
+                if (!own) throw new SliceError(m.api_slicer_no_settings());
+                base = job.input;
+                config = sanitizeConfig(own);
             }
+            await fs.promises.writeFile(project, writeProjectConfig(base, config, places));
             job.input = Buffer.alloc(0);
             job.parts = null;
             job.state = 'slicing';
             const outDir = path.join(dir, 'out');
             await fs.promises.mkdir(outDir, { recursive: true });
-            const res = await runOrca(bin, sliceArgs.slice(dataDir, outDir, project, !!job.config && !job.places), {
-                cwd: dir,
-                timeoutMs: this.timeoutMs,
-            });
+            const slice = () =>
+                runOrca(bin, sliceArgs.slice(dataDir, outDir, project, !!job.config && !job.places), {
+                    cwd: dir,
+                    timeoutMs: this.timeoutMs,
+                });
+            let res = await slice();
+            const ranges = res.code === 0 ? [] : rangeErrors(res.output);
+            if (ranges.length) {
+                this.log.warn(
+                    `Clamped out-of-range settings for ${job.modelName}: ${ranges.map((r) => r.key).join(', ')}`,
+                );
+                await fs.promises.writeFile(project, writeProjectConfig(base, clampRanges(config, ranges), places));
+                res = await slice();
+            }
             const plates = (await fs.promises.readdir(outDir))
                 .map((f) => Number(f.match(/^plate_(\d+)\.gcode$/)?.[1]))
                 .filter((n) => n > 0)
@@ -327,7 +345,7 @@ export class SlicerService {
     private toProfileDto(r: { id: string; name: string; config: string; createdAt: Date }): SliceProfileDto {
         return {
             id: r.id,
-            name: r.name,
+            name: displayName(r.name),
             ...profileSummary(JSON.parse(r.config) as SliceConfig),
             createdAt: r.createdAt.toISOString(),
         };

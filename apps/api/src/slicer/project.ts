@@ -156,6 +156,39 @@ export function profileSummary(config: SliceConfig) {
     };
 }
 
+export interface OrcaRange {
+    key: string;
+    min: number;
+    max: number;
+}
+
+export function rangeErrors(output: string): OrcaRange[] {
+    return [...output.matchAll(/^\s*([a-z0-9_]+): \S+ not in range \[(-?[\d.]+), (-?[\d.]+)\]/gm)].map((m) => ({
+        key: m[1],
+        min: Number(m[2]),
+        max: Number(m[3]),
+    }));
+}
+
+export function clampRanges(config: SliceConfig, ranges: OrcaRange[]): SliceConfig {
+    const next = { ...config };
+    for (const { key, min, max } of ranges) {
+        const fit = (v: unknown) => {
+            const n = Number.parseFloat(String(v));
+            return Number.isFinite(n) ? String(Math.min(max, Math.max(min, n))) : String(min);
+        };
+        const value = next[key];
+        next[key] = Array.isArray(value) ? value.map(fit) : fit(value);
+    }
+    const diff = next.different_settings_to_system;
+    if (Array.isArray(diff)) {
+        next.different_settings_to_system = diff.map((slot) =>
+            [...new Set([...String(slot).split(';').filter(Boolean), ...ranges.map((r) => r.key)])].join(';'),
+        );
+    }
+    return next;
+}
+
 export function profileSettings(config: SliceConfig): SliceSettingValues {
     const out: SliceSettingValues = {};
     for (const def of SLICE_SETTINGS) {
